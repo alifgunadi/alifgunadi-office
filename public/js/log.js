@@ -37,3 +37,16 @@ function renderLog(entries) {
   }
   while (logEl.childElementCount > entries.length) logEl.lastElementChild.remove();
 }
+
+// "Hari ini": the day's counts from the server (activities, failures, desks that worked). Hidden when the server sends none (an older server)
+// or when nothing has happened today. The numbers are clamped, since they come from the network.
+const todayEl = document.getElementById('today');
+function updateToday(t) {
+  if (!todayEl) return;
+  const n = (v) => Math.max(0, Math.min(999999, Math.floor(Number(v)) || 0));
+  const act = t ? n(t.activities) : 0;
+  if (!act) { todayEl.hidden = true; return; }
+  const text = 'Hari ini: ' + act + ' aktivitas, ' + n(t.failures) + ' gagal, ' + n(t.desks) + ' agent aktif';
+  if (todayEl.textContent !== text) todayEl.textContent = text;
+  todayEl.hidden = false;
+}

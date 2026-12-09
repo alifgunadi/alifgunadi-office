@@ -260,3 +260,16 @@ describe('snapshot', () => {
     assert.ok(Array.isArray(snap.log));
   });
 });
+
+describe('today counts', () => {
+  it('counts activities, failures and desks for the day, as numbers only', () => {
+    const o = createOffice();
+    o.handle({ hook_event_name: 'PreToolUse', tool_name: 'Read', file: 'a.js' });
+    const t = o.snapshot().today;
+    assert.ok(t.activities >= 1);
+    assert.equal(typeof t.failures, 'number');
+    assert.ok(t.desks >= 1);
+    assert.deepEqual(Object.keys(t).sort(), ['activities', 'desks', 'failures']);
+    o.dispose();
+  });
+});

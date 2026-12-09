@@ -39,17 +39,17 @@ describe('petCandidates', () => {
     for (const [x, y] of edge) assert.ok(x >= 0 && y >= 0, 'nothing off the floor');
   });
 
-  it('puts the owner's spots first (they get a bonus), skipping the ones that are blocked', () => {
+  it("puts the owner's spots first (they get a bonus), skipping the ones that are blocked", () => {
     const g = grid([{ x0: 190, y0: 200, x1: 260, y1: 230 }]);
     const owner = { x: 200, y: 150, spots: [[200, 210], [300, 150]] }; // the first spot is inside furniture
     const list = candidates(g, { x: 340, y: 150 }, owner);
-    assert.deepEqual(list[0], [300, 150]);
+    assert.deepEqual(Array.from(list[0]), [300, 150]); // arrays made in the vm are of another realm: copy them before deepEqual
     assert.ok(!list.some(([x, y]) => x === 200 && y === 210), 'a blocked spot is not offered');
   });
 
   it('gives nothing when the owner is boxed in on every ring', () => {
     const g = grid([{ x0: 0, y0: 0, x1: 400, y1: 300 }]);
-    assert.deepEqual(candidates(g, { x: 10, y: 10 }, { x: 200, y: 150 }), []);
+    assert.equal(candidates(g, { x: 10, y: 10 }, { x: 200, y: 150 }).length, 0);
   });
 });
 

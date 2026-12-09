@@ -123,6 +123,7 @@ internal sealed class MainForm : Form
         core.DocumentTitleChanged += (_, _) =>
         {
             if (_showingPage && !string.IsNullOrWhiteSpace(core.DocumentTitle)) Text = core.DocumentTitle;
+            FlashIfNeedsYou(core.DocumentTitle);
         };
         core.NavigationStarting += OnNavigationStarting;
         core.NavigationCompleted += OnNavigationCompleted;
@@ -319,6 +320,17 @@ internal sealed class MainForm : Form
         base.Dispose(disposing);
     }
 
+    /// <summary>
+    /// The page puts "(!) ..." in its title while an agent needs an approval or an answer (public/js/alert.js). When this window is not the
+    /// active one, the taskbar button flashes until the window is brought forward. The page never talks to the host: only its title is read.
+    /// </summary>
+    private void FlashIfNeedsYou(string? title)
+    {
+        if (!_showingPage || title is null || !title.StartsWith("(!)", StringComparison.Ordinal)) return;
+        if (IsDisposed || !IsHandleCreated || ReferenceEquals(Form.ActiveForm, this)) return;
+        NativeMethods.FlashTaskbar(Handle);
+    }
+
     private void BeginInvokeSafe(Action action)
     {
         if (IsDisposed || !IsHandleCreated) return;
@@ -335,6 +347,37 @@ internal sealed class MainForm : Form
 
 internal static class NativeMethods
 {
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct FLASHWINFO
+    {
+        public uint cbSize;
+        public IntPtr hwnd;
+        public uint dwFlags;
+        public uint uCount;
+        public uint dwTimeout;
+    }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool FlashWindowEx(ref FLASHWINFO pwfi);
+
+    private const uint FLASHW_TRAY = 0x2;          // flash the taskbar button
+    private const uint FLASHW_TIMERNOFG = 0xC;     // ...until the window comes to the foreground
+
+    /// <summary>Flash the taskbar button of the window until the user brings it forward.</summary>
+    internal static void FlashTaskbar(IntPtr hwnd)
+    {
+        var info = new FLASHWINFO
+        {
+            cbSize = (uint)System.Runtime.InteropServices.Marshal.SizeOf<FLASHWINFO>(),
+            hwnd = hwnd,
+            dwFlags = FLASHW_TRAY | FLASHW_TIMERNOFG,
+            uCount = uint.MaxValue,
+            dwTimeout = 0,
+        };
+        FlashWindowEx(ref info);
+    }
+
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     internal static extern IntPtr MonitorFromPoint(Point pt, uint flags);
 

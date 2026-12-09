@@ -53,6 +53,7 @@ function alertNotify(kind) {
 
 // Called with the desks on every state update (net.js).
 function updateAlert(desks) {
+  if (typeof replayActive !== 'undefined' && replayActive) return; // a replay must not ring or change the title
   const main = desks.find((d) => d.id === MAIN_ID);
   const kind = alertKind(main);
   const r = alertStep(alertSt, Date.now(), { kind, away: alertAway(), enabled: alertOn });

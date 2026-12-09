@@ -41,6 +41,7 @@ module.exports = [
       const [fx, fy] = await val(page, FLOOR);
       await page.click(...(await client(page, fx, fy)));
       await page.waitFor(`mainAgent().man && mainAgent().man.mode === 'walking'`);
+      await page.waitFor(`mainAgent().loc === 'walking'`); // loc is set by the next frame (control.js updateMain): do not read it in between
       assert.equal(await val(page, `mainAgent().s > 0.5`), true, 'away from the desk (the chair slides out)');
       const loc = (await man(page)).loc;
       assert.equal(loc, 'walking');
@@ -76,6 +77,7 @@ module.exports = [
       const p = await val(page, `(() => { const q = layout.byId.get('lead-qa'); return deskFront(q); })()`);
       await clickWorld(page, p[0], p[1]);
       await page.waitFor(`mainAgent().man && mainAgent().man.mode === 'conversing'`);
+      await page.waitFor(`mainAgent().loc === 'talking to Lead QA'`); // loc is set by the next frame (control.js updateMain): do not read it in between
       const m = await man(page);
       assert.equal(m.id, 'lead-qa');
       assert.ok(Math.hypot(m.x - p[0], m.y - p[1]) < 2);

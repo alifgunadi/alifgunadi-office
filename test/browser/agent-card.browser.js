@@ -20,6 +20,8 @@ module.exports = [
       assert.ok(Number(await val(page, `document.querySelectorAll('#agent-card-log li').length`)) >= 1);
       await val(page, `document.getElementById('agent-card-close').click(); true`);
       assert.equal(await val(page, `document.getElementById('agent-card').hidden`), true);
+      await page.post({ hook_event_name: 'SubagentStop', session_id: 's-card', agent_id: 'lead-qa', agent_type: 'lead-qa' });
+      await page.post({ hook_event_name: 'SessionEnd', session_id: 's-card' }); // nobody keeps working for the tests that follow
     },
   },
   {

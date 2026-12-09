@@ -226,6 +226,7 @@ function render(t) {
   for (const it of depthSort(list)) safe(it.draw);
   for (const f of layout.tags) safe(f); // extra overlays that must be drawn last (none at the moment; desk name plaques are part of the desk)
   safe(() => drawNavMarks(t));
+  safe(() => drawFlights(performance.now()));
   drawOverlays(cssW);
   safe(drawHoverTip);
 }
@@ -247,7 +248,7 @@ function renderNow() {
 }
 function isBusy() {
   for (const a of agents.values()) if (a.dir !== 0 || a.st || a.status === 'working') return true;
-  return pet.moving;
+  return pet.moving || flights.length > 0;
 }
 function frame(t) {
   rafId = 0;

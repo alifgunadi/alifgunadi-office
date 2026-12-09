@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 
 const val = (page, expr) => page.evaluate(expr);
 const PET_SPOT_NOSE_TEST = 40; // PET_SPOT_NOSE in pet.js, with some room
-const FLOOR = `(() => { const nav = layoutNav(layout); for (let y = layout.H - 20; y > 40; y -= 12) for (let x = layout.W * 0.45; x < layout.W * 0.95; x += 24) { if (!navFree(nav, x, y)) continue; const s = pj(x, y, 0), h = hitTest(s[0] * sc, s[1] * sc); if (h && h.kind === 'floor') return [x, y]; } return null; })()`;
+const FLOOR = `JSON.stringify((() => { const nav = layoutNav(layout); for (let y = layout.H - 20; y > 40; y -= 12) for (let x = layout.W * 0.45; x < layout.W * 0.95; x += 24) { if (!navFree(nav, x, y)) continue; const s = pj(x, y, 0), h = hitTest(s[0] * sc, s[1] * sc); if (h && h.kind === 'floor') return [x, y]; } return null; })())`;
 const distToOwner = (page) => val(page, `(() => { const a = mainAgent(); return Math.hypot(pet.x - a.x, pet.y - a.y); })()`);
 
 module.exports = [
@@ -15,7 +15,7 @@ module.exports = [
       await page.waitFor(`pet.ready`);
       const r = JSON.parse(await val(page, `JSON.stringify({ free: navFree(layoutNav(layout), pet.x, pet.y), d: Math.hypot(pet.x - mainAgent().x, pet.y - mainAgent().y) })`));
       assert.equal(r.free, true, 'it stands on free floor');
-      assert.ok(r.d <= 100, 'it is near him ' + r.d);
+      assert.ok(r.d <= 170, 'it is near him ' + r.d); // beside the desk plate while he sits: a nose length (PET_SPOT_NOSE) farther than before
     },
   },
   {

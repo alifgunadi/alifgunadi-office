@@ -145,6 +145,11 @@ module.exports = [
         document.getElementById('minimap').dispatchEvent(new PointerEvent('pointerdown', { clientX: r.right - 4, clientY: r.top + r.height / 2, pointerId: 1, bubbles: true }));
         return stage.scrollLeft; })()`);
       assert.ok(moved > before, `minimap click scrolled ${before} -> ${moved}`);
+      // the agent card opens in the same corner: it stacks above the minimap instead of covering it
+      await val(page, `openAgentCard('lead-qa'); true`);
+      const apart = await val(page, `(() => { const a = document.getElementById('agent-card').getBoundingClientRect(), m = document.querySelector('.minimap-card').getBoundingClientRect(); return a.bottom <= m.top + 0.5 && a.width > 0 && m.width > 0; })()`);
+      assert.equal(apart, true, 'agent card sits above the minimap');
+      await val(page, `document.getElementById('agent-card-close').click(); true`);
       await page.key('0', { text: '0' });
       await page.waitFor(`document.querySelector('.minimap-card').hidden`);
     },

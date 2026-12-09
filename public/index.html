@@ -21,6 +21,7 @@
       <ul class="popover popover--menu menu-pop" id="gear-pop" role="menu" aria-label="Pengaturan" hidden>
         <li role="none"><button class="menu-item" id="btn-toon" type="button" role="menuitemcheckbox" aria-checked="false" title="Cel shading: hard bands of light and an outline, instead of soft gradients">Gaya Toon</button></li>
         <li role="none"><button class="menu-item" id="btn-alert" type="button" role="menuitemcheckbox" aria-checked="true" title="Tab title, sound and notification when an agent needs your approval or input">Alert saat butuh kamu</button></li>
+        <li role="none"><button class="menu-item" id="btn-replay" type="button" role="menuitemcheckbox" aria-checked="false" title="Play the recent activity again, faster">Putar ulang aktivitas</button></li>
         <li role="none"><button class="menu-item" id="btn-restart" type="button" role="menuitem" title="Restart the server and reload this page">Restart</button></li>
         <li role="none"><button class="menu-item is-danger" id="btn-stop" type="button" role="menuitem" title="Stop the server until a new Claude Code session or start-office.ps1">Stop</button></li>
       </ul>
@@ -36,6 +37,12 @@
       <div class="stage-wrap">
         <div class="stage" tabindex="0"><canvas id="office" role="img"
             aria-label="Office floorplan with agent desks and their status"></canvas></div>
+        <div class="replay-bar" id="replay-bar" role="status" hidden>
+          <span id="replay-text">Replay</span>
+          <button class="btn btn--sm btn--secondary" id="replay-speed" type="button" aria-label="Kecepatan replay">10x</button>
+          <button class="btn btn--sm" id="replay-stop" type="button">Berhenti</button>
+        </div>
+        <div class="dock">
         <section class="agent-card" id="agent-card" role="region" aria-labelledby="agent-card-title" hidden>
           <div class="agent-card-head">
             <span class="agent-card-dot" id="agent-card-dot" aria-hidden="true"></span>
@@ -47,6 +54,11 @@
           <ol class="agent-card-log" id="agent-card-log" aria-label="Aktivitas terakhir" tabindex="0"></ol>
           <p class="agent-card-empty" id="agent-card-empty" hidden>Belum ada aktivitas.</p>
         </section>
+        <div class="minimap-card" hidden>
+          <div class="camera-head"><span>PETA</span><span>Geser untuk pan</span></div>
+          <canvas id="minimap" role="img" aria-label="Peta kantor: tarik untuk menggeser tampilan"></canvas>
+        </div>
+        </div>
         <button class="chip legend-toggle" id="legend-toggle" type="button" aria-expanded="false" aria-controls="legend">5 zona · ketuk</button>
         <ul class="legend" id="legend" aria-label="Office zones"></ul>
         <div class="focus-wrap">
@@ -85,10 +97,6 @@
             <p class="camera-hint">Q/E putar · +/− zoom · 0 reset</p>
           </div>
         </section>
-        <div class="minimap-card" hidden>
-          <div class="camera-head"><span>PETA</span><span>Geser untuk pan</span></div>
-          <canvas id="minimap" role="img" aria-label="Peta kantor: tarik untuk menggeser tampilan"></canvas>
-        </div>
         <div class="toast" id="toast" role="status" hidden></div>
         <div class="me-card" id="me-card">
           <div class="avatar" aria-hidden="true">A</div>
@@ -124,6 +132,7 @@
         <p class="empty" id="tasks-empty">Belum ada tugas aktif.</p>
       </section>
       <section class="panel" id="panel-activity" role="tabpanel" aria-labelledby="tab-activity">
+        <p class="today" id="today" aria-label="Rekap hari ini" hidden></p>
         <p class="empty" id="activity-empty" hidden>Belum ada aktivitas. Peristiwa dari Claude Code, Antigravity dan OpenCode muncul di sini.</p>
         <ul id="log" role="log" aria-label="Activity log" aria-live="off"></ul>
       </section>
@@ -166,6 +175,10 @@
   <script src="/js/session.js"></script>
   <script src="/js/tasklist.js"></script>
   <script src="/js/agent-card.js"></script>
+  <script src="/js/flights-logic.js"></script>
+  <script src="/js/flights.js"></script>
+  <script src="/js/replay-logic.js"></script>
+  <script src="/js/replay.js"></script>
   <script src="/js/alert-logic.js"></script>
   <script src="/js/alert.js"></script>
   <script src="/js/responsive.js"></script>

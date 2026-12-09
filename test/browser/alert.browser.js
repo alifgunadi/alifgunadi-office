@@ -29,6 +29,8 @@ module.exports = [
       assert.equal(await val(page, `document.title`), await val(page, `ALERT_BASE_TITLE`));
       await val(page, `document.getElementById('btn-alert').click(); true`); // back on
       await page.post({ hook_event_name: 'PreToolUse', session_id: 's-alert', tool_name: 'Read', tool_input: { file_path: 'a.js' } });
+      await page.post({ hook_event_name: 'Stop', session_id: 's-alert' });
+      await page.post({ hook_event_name: 'SessionEnd', session_id: 's-alert' });
     },
   },
 ];

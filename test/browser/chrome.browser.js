@@ -40,15 +40,15 @@ module.exports = [
         stopColor: getComputedStyle(document.getElementById('btn-stop')).color, stopBg: getComputedStyle(document.getElementById('btn-stop')).backgroundColor })`));
       assert.deepEqual([m.exp, m.role], ['true', 'menu']);
       assert.deepEqual(m.items, ['Restart', 'Stop']);
-      assert.equal(m.focus, 'btn-restart');
+      assert.equal(m.focus, 'btn-toon'); // the menu has the two switches (toon style, alert) above Restart and Stop
       assert.equal(m.stopBg, 'rgb(253, 236, 236)', 'Stop has the danger background');
       // keys: arrows move (and wrap), Escape closes and gives the focus back to the gear
       await page.key('ArrowDown');
-      assert.equal(await val(page, `document.activeElement.id`), 'btn-stop');
+      assert.equal(await val(page, `document.activeElement.id`), 'btn-alert');
       await page.key('End');
       assert.equal(await val(page, `document.activeElement.id`), 'btn-stop');
       await page.key('ArrowDown');
-      assert.equal(await val(page, `document.activeElement.id`), 'btn-restart');
+      assert.equal(await val(page, `document.activeElement.id`), 'btn-toon');
       await page.key('Escape');
       assert.deepEqual(await val(page, `[document.getElementById('gear-pop').hidden, document.activeElement.id, document.getElementById('btn-settings').getAttribute('aria-expanded')]`), [true, 'btn-settings', 'false']);
       // a click outside closes it

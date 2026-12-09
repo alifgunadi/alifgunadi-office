@@ -12,7 +12,7 @@ module.exports = [
   {
     name: 'characters: a character seated at the desk has the same height at every camera turn (side views included), not the height of a standing one',
     async run(page) {
-      await page.waitFor(`agents.get('main') && agents.get('main').s <= 0.5 && agents.get('main').chair > 0.9`, 10000);
+      await page.waitFor(`agents.get('main') && agents.get('main').s <= 0.5 && agents.get('main').chair < 0.1`, 10000);
       const heights = [];
       try {
         for (const rot of [0, 1, 2, 3]) {

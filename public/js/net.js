@@ -82,6 +82,7 @@ let pendingData = null;
 let serverState = null; // the last state the server sent; the desks shown are this plus the status of the tasks in the task store
 function applyPending() {
   if (pendingData === null) return;
+  if (typeof replayActive !== 'undefined' && replayActive) { pendingData = null; return; } // a replay is on the floor: the live state comes back when it stops (replay.js)
   const data = pendingData;
   pendingData = null;
   try {
@@ -90,6 +91,7 @@ function applyPending() {
     if (applyServerTasks(serverState.tasks)) renderTasks(false);
     else if (session.authed && !Array.isArray(serverState.tasks)) leaveRealMode(); // this stream is not logged in any more
     rebuildDesks();
+    updateToday(serverState && serverState.today);
   } catch (err) {
     console.error('Invalid state message', err);
   }
@@ -105,7 +107,9 @@ function rebuildDesks() {
       merged[id] = view ? { ...d, status: view.status, activity: view.activity } : d;
     }
     desks = orderDesks(merged);
+    const prevDeskMap = deskMap;
     deskMap = new Map(desks.map((d) => [d.id, d]));
+    noteFlights(prevDeskMap, deskMap); // a paper plane for a desk that starts or finishes work (flights.js)
     // Rebuild the layout only when the set of desks changes; status updates just feed the animation.
     const sig = desks.map((d) => d.id).join('|');
     if (sig !== idSig) { idSig = sig; layoutDirty = true; }

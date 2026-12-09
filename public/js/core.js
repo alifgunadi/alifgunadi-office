@@ -47,6 +47,9 @@ const camera = { rot: 0, zoom: 1, walls: 'cut' };
 
 const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
+// The name shown for a desk (it used to be defined in dock.js, which the "Fokus ke meja" chips of responsive.js still need).
+const nameOf = (id) => roleOf(id).label;
+
 function roleOf(id) {
   id = String(id ?? '');
   if (hasOwn(ROLES, id)) return ROLES[id];
