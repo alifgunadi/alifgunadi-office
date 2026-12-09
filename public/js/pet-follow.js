@@ -7,9 +7,11 @@ const PET_GAP = 30;        // how far from the owner the pet likes to stand
 const PET_SLACK = 14;      // it only starts walking when it is farther than PET_GAP + PET_SLACK, so it does not shuffle for every step he takes
 const PET_STOP = 4;        // a walk ends when the pet is within PET_GAP + PET_STOP of the owner
 const PET_RING_STEPS = 8;  // places tried around the owner on each ring
+const PET_REPLAN = 48;     // a place chosen for the owner is dropped when he has moved this far from where he was then
+const PET_SPOT_BONUS = 120; // owner.spots (places the pet likes, e.g. beside the walkway in front of his desk while he sits) win over a ring place that is up to this much nearer to the pet
 
-// Places the pet could stand next to the owner: free cells on rings of PET_GAP and 2 * PET_GAP around him,
-// the ones closest to the pet first (the inner ring is preferred). The caller tries them in order until one has a path.
+// Places the pet could stand next to the owner: owner.spots (optional [[x, y], ...]) and free cells on rings of PET_GAP and 2 * PET_GAP
+// around him, the ones closest to the pet first (the inner ring is preferred). The caller tries them in order until one has a path.
 function petCandidates(g, pet, owner) {
   const out = [], seen = new Set();
   for (const ring of [1, 2]) {
@@ -23,6 +25,13 @@ function petCandidates(g, pet, owner) {
       out.push({ x, y, score: Math.hypot(x - pet.x, y - pet.y) + (ring > 1 ? 40 : 0) });
     }
   }
+  for (const [x, y] of owner.spots || []) {
+    if (!navFree(g, x, y)) continue;
+    const key = Math.floor(x / g.cell) + ':' + Math.floor(y / g.cell);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ x, y, score: Math.hypot(x - pet.x, y - pet.y) - PET_SPOT_BONUS });
+  }
   out.sort((a, b) => a.score - b.score);
   return out.map((c) => [c.x, c.y]);
 }
@@ -30,6 +39,12 @@ function petCandidates(g, pet, owner) {
 // Is the pet far enough from the owner that it should walk to him?
 function petNeedsWalk(pet, owner) {
   return Math.hypot(pet.x - owner.x, pet.y - owner.y) > PET_GAP + PET_SLACK;
+}
+
+// Is the pet standing at the place it chose (goal = { x, y, for: { x, y } }) for an owner who has not moved away from where he was then?
+// Then it stays, even when that place is farther than PET_GAP + PET_SLACK from him (in front of his desk, say).
+function petSettled(pet, goal, owner) {
+  return !!goal && Math.hypot(pet.x - goal.x, pet.y - goal.y) <= 6 && Math.hypot(owner.x - goal.for.x, owner.y - goal.for.y) <= PET_REPLAN;
 }
 
 // Is it close enough that a walk in progress should end?

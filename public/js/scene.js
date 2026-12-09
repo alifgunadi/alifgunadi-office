@@ -33,11 +33,12 @@ function drawAgent(a, p) {
     if (!a.man.moving) { const f = facingOf(a.man.facing[0], a.man.facing[1]); face = f.face; side = f.side; flip = f.flip; } else flip = a.flip;
   }
   const v = pj(a.x, a.y, z);
-  drawChar(role, v[0], v[1], {
+  shading = SMOOTH_SHADING; shadeFlip = !!flip;
+  try { drawChar(role, v[0], v[1], {
     pose, face, anim, side, flip, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k: p.k * P.cs,
     status: st, sleepy: atDesk && st === 'idle',
     speak: !!(ch && ch.speak), look: ch ? ch.look : 0, laugh: !!(ch && ch.laugh), nod: !!(ch && ch.nod),
-  }, a);
+  }, a); } finally { shading = false; } // the flat helpers are for everything else on the page
 }
 
 // Which way a character looks on screen when it faces a world direction: toward the viewer, away, or sideways (flip = left).
@@ -223,7 +224,7 @@ function render(t) {
   const petIt = petItem();
   if (petIt) list.push(petIt);
   for (const it of depthSort(list)) safe(it.draw);
-  for (const f of layout.tags) safe(f); // desk name pills (camera turns other than 0)
+  for (const f of layout.tags) safe(f); // extra overlays that must be drawn last (none at the moment; desk name plaques are part of the desk)
   safe(() => drawNavMarks(t));
   drawOverlays(cssW);
   safe(drawHoverTip);

@@ -14,7 +14,18 @@ module.exports = [
       await page.waitFor(`pet.ready`);
       const r = JSON.parse(await val(page, `JSON.stringify({ free: navFree(layoutNav(layout), pet.x, pet.y), d: Math.hypot(pet.x - mainAgent().x, pet.y - mainAgent().y) })`));
       assert.equal(r.free, true, 'it stands on free floor');
-      assert.ok(r.d <= 90, 'it is near him ' + r.d);
+      assert.ok(r.d <= 100, 'it is near him ' + r.d);
+    },
+  },
+  {
+    name: 'pet: while he sits at his desk it stands in front of the desk, where the desk does not hide it',
+    async run(page) {
+      await page.waitFor(`pet.ready && !mainAgent().man && !pet.moving`);
+      await page.sleep(800);
+      const r = JSON.parse(await val(page, `JSON.stringify((() => { const p = layout.byId.get(MAIN_ID), f = deskFront(p); return { dx: Math.abs(pet.x - f[0]), dy: pet.y - f[1], k: p.k, face: pet.face }; })())`));
+      assert.ok(r.dx >= 50 * r.k && r.dx <= 90 * r.k, 'beside the name plate, not in front of it ' + r.dx);
+      assert.ok(r.dy >= 0 && r.dy <= 14 * r.k, 'in the walkway in front of the desk, clear of it ' + r.dy);
+      assert.equal(r.face[1], 0, 'it looks along the desk, so its head does not go into it');
     },
   },
   {
@@ -24,7 +35,7 @@ module.exports = [
       assert.ok(target, 'a free floor spot');
       assert.equal(await val(page, `commandMove(${target[0]}, ${target[1]})`), true);
       await page.waitFor(`mainAgent().man && mainAgent().man.mode === 'standing'`, 15000);
-      await page.waitFor(`!pet.moving && Math.hypot(pet.x - mainAgent().x, pet.y - mainAgent().y) <= PET_GAP + PET_SLACK + 6`, 15000);
+      await page.waitFor(`!pet.moving && Math.hypot(pet.x - mainAgent().x, pet.y - mainAgent().y) <= 2 * PET_GAP + 6`, 15000);
       assert.equal(await val(page, `navFree(layoutNav(layout), pet.x, pet.y)`), true);
       assert.ok((await distToOwner(page)) >= 10, 'it does not stand on top of him');
     },
@@ -40,7 +51,7 @@ module.exports = [
       assert.ok(target);
       await val(page, `commandMove(${target[0]}, ${target[1]}); true`);
       await page.waitFor(`mainAgent().man && mainAgent().man.mode === 'standing'`, 15000);
-      await page.waitFor(`Math.hypot(pet.x - mainAgent().x, pet.y - mainAgent().y) <= PET_GAP + PET_SLACK + 6`, 15000);
+      await page.waitFor(`Math.hypot(pet.x - mainAgent().x, pet.y - mainAgent().y) <= 2 * PET_GAP + 6`, 15000);
       await val(page, `document.getElementById('cam-left').click(); true`);
       await page.waitFor(`camera.rot === 0`);
     },
@@ -54,7 +65,7 @@ module.exports = [
         const target = JSON.parse(await val(page, FLOOR));
         assert.ok(target);
         await val(page, `commandMove(${target[0]}, ${target[1]}); true`);
-        await page.waitFor(`Math.hypot(pet.x - mainAgent().x, pet.y - mainAgent().y) <= PET_GAP + PET_SLACK + 6 && !pet.moving`, 8000);
+        await page.waitFor(`Math.hypot(pet.x - mainAgent().x, pet.y - mainAgent().y) <= 2 * PET_GAP + 6 && !pet.moving`, 8000);
       } finally { await page.viewport(1440, 900, { reducedMotion: false }); }
     },
   },

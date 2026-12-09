@@ -14,6 +14,11 @@ function polyFill(pts, fill) {
   ctx.moveTo(pts[0][0], pts[0][1]);
   for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
   ctx.closePath();
+  if (shading) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const q of pts) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }
+    fill = shadeLinear(fill, x0, y0, x1, y1);
+  }
   ctx.fillStyle = fill;
   ctx.fill();
 }
@@ -46,7 +51,7 @@ function headFront(role, hy, o, live, t) {
   const look = o.look || 0, ex = look * 1.8, ink = '#1f2937';
   rr(-3.2, hy + 6.5, 6.4, 7, 2, mix(skin, -0.12)); // neck
   circle(-8.5, hy + 1.6, 1.8, mix(skin, -0.06)); circle(8.5, hy + 1.6, 1.8, mix(skin, -0.06));
-  if (f) { ctx.beginPath(); ctx.ellipse(0, hy + 0.3, 8.2, 9.7, 0, 0, TAU); ctx.fillStyle = skin; ctx.fill(); }
+  if (f) { ctx.beginPath(); ctx.ellipse(0, hy + 0.3, 8.2, 9.7, 0, 0, TAU); fillBlob(skin, 0, hy + 0.3, 8.2, 9.7); }
   else rr(-8.7, hy - 9, 17.4, 19, 7.6, skin);
   outline();
   if (role.stubble) {
@@ -55,7 +60,8 @@ function headFront(role, hy, o, live, t) {
     ctx.fillStyle = '#3b2a20'; ctx.fill();
     ctx.globalAlpha = 1;
   }
-  // hair cap with hairline
+  // hair cap with hairline (one gradient for all the hair on the head, so overlapping pieces do not show a seam)
+  const hg = shading ? shadeLinear(hair, -11, hy - 13, 11, hy + 11) : hair;
   ctx.beginPath();
   ctx.moveTo(-10.4, hy + 0.5);
   ctx.arc(0, hy, 10.4, Math.PI, TAU);
@@ -63,20 +69,20 @@ function headFront(role, hy, o, live, t) {
   ctx.quadraticCurveTo(7.5, hy - 4.5, hs === 'side' ? 3 : 0, hy - 6.4);
   ctx.quadraticCurveTo(-7.5, hy - 4.5, -10.4, hy + 0.5);
   ctx.closePath();
-  ctx.fillStyle = hair; ctx.fill();
+  ctx.fillStyle = hg; ctx.fill();
   const sweep = () => {
     ctx.beginPath();
     ctx.moveTo(-5, hy - 9.8); ctx.quadraticCurveTo(4, hy - 10, 10, hy - 2); ctx.lineTo(10.2, hy + 0.5);
     ctx.quadraticCurveTo(6, hy - 4, -1, hy - 5.6); ctx.closePath();
-    ctx.fillStyle = hair; ctx.fill();
+    ctx.fillStyle = hg; ctx.fill();
   };
   if (hs === 'side') {
     sweep();
     ctx.strokeStyle = mix(hair, 0.4); ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-4, hy - 10); ctx.lineTo(-2.6, hy - 6.8); ctx.stroke();
   } else if (hs === 'quiff') {
-    ctx.beginPath(); ctx.ellipse(2, hy - 10.8, 7, 3.8, -0.15, 0, TAU); ctx.fillStyle = hair; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(2, hy - 10.8, 7, 3.8, -0.15, 0, TAU); ctx.fillStyle = hg; ctx.fill();
   } else if (hs === 'undercut') {
-    ctx.beginPath(); ctx.ellipse(0, hy - 9.2, 8.4, 4.2, 0, 0, TAU); ctx.fillStyle = hair; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(0, hy - 9.2, 8.4, 4.2, 0, 0, TAU); ctx.fillStyle = hg; ctx.fill();
     rr(-10.4, hy - 3, 3, 7, 1.5, mix(hair, 0.25)); rr(7.4, hy - 3, 3, 7, 1.5, mix(hair, 0.25));
   } else if (hs === 'wave') {
     circle(-4.6, hy - 7, 2.7, hair); circle(0.6, hy - 7.8, 2.9, hair); circle(5.6, hy - 6.2, 2.5, hair);
@@ -154,15 +160,16 @@ function headFront(role, hy, o, live, t) {
 // head seen from behind: hair covers everything
 function headBack(role, hy) {
   const f = role.g === 'f', hair = role.hair, hs = role.hs;
+  const hgB = shading ? shadeLinear(hair, -10, hy - 13, 10, hy + 11) : hair;
   rr(-3.2, hy + 6.5, 6.4, 7, 2, mix(role.skin, -0.12));
   circle(-8.5, hy + 1.6, 1.8, role.skin); circle(8.5, hy + 1.6, 1.8, role.skin);
-  if (f) { ctx.beginPath(); ctx.ellipse(0, hy + 0.3, 8.8, 9.9, 0, 0, TAU); ctx.fillStyle = hair; ctx.fill(); }
-  else rr(-9, hy - 9.4, 18, 19.4, 8, hair);
-  if (hs === 'undercut') { rr(-9, hy + 1, 18, 8, 4, mix(hair, 0.25)); ctx.beginPath(); ctx.ellipse(0, hy - 6.5, 8.6, 4.6, 0, 0, TAU); ctx.fillStyle = hair; ctx.fill(); }
-  else if (hs === 'quiff') { ctx.beginPath(); ctx.ellipse(1.5, hy - 10.4, 7, 3.4, 0, 0, TAU); ctx.fillStyle = hair; ctx.fill(); }
+  if (f) { ctx.beginPath(); ctx.ellipse(0, hy + 0.3, 8.8, 9.9, 0, 0, TAU); ctx.fillStyle = hgB; ctx.fill(); }
+  else rr(-9, hy - 9.4, 18, 19.4, 8, hgB);
+  if (hs === 'undercut') { rr(-9, hy + 1, 18, 8, 4, mix(hair, 0.25)); ctx.beginPath(); ctx.ellipse(0, hy - 6.5, 8.6, 4.6, 0, 0, TAU); ctx.fillStyle = hgB; ctx.fill(); }
+  else if (hs === 'quiff') { ctx.beginPath(); ctx.ellipse(1.5, hy - 10.4, 7, 3.4, 0, 0, TAU); ctx.fillStyle = hgB; ctx.fill(); }
   else if (hs === 'wave') { circle(-4.6, hy - 9, 2.6, hair); circle(0.6, hy - 9.8, 2.8, hair); circle(5.6, hy - 8.4, 2.4, hair); }
   else if (hs === 'bun') { circle(0, hy - 11.8, 4.4, hair); }
-  else if (hs === 'pony') { ctx.beginPath(); ctx.ellipse(0, hy + 11, 3.4, 9, 0, 0, TAU); ctx.fillStyle = hair; ctx.fill(); circle(0, hy + 2.5, 1.8, role.color); }
+  else if (hs === 'pony') { ctx.beginPath(); ctx.ellipse(0, hy + 11, 3.4, 9, 0, 0, TAU); ctx.fillStyle = hgB; ctx.fill(); circle(0, hy + 2.5, 1.8, role.color); }
   hairShine(hair, 0, hy, 8.4);
 }
 
@@ -184,7 +191,7 @@ function torsoFront(role, tt) {
     ctx.beginPath();
     ctx.moveTo(-10.5, tt + 4); ctx.quadraticCurveTo(-10.9, tt, -7, tt); ctx.lineTo(7, tt); ctx.quadraticCurveTo(10.9, tt, 10.5, tt + 4);
     ctx.lineTo(8.7, tt + 21); ctx.lineTo(-8.7, tt + 21); ctx.closePath();
-    ctx.fillStyle = col; ctx.fill();
+    fillLin(col, -11, tt, 11, tt + 21);
   } else {
     rr(-11, tt, 22, 21, 6, col);
   }
@@ -226,16 +233,26 @@ function drawChar(role, X, Y, o, a) {
     const still = o.pose !== 'walk';
     const sw = still ? 0 : Math.sin(o.ph), cw = still ? 0 : Math.cos(o.ph), sp = still ? 3 : 0;
     const lb = o.laugh && live ? Math.sin(t / 55) * 1.2 : 0;
-    const bob = -Math.abs(cw) * 2.4 + lb + (still && live ? Math.sin(t / 700 + o.seed) * 0.6 : 0);
-    const hip = -13 + bob, sh = -30 + bob, hs = role.hs;
+    // sitting (at a desk or on the sofa) seen from the side: the hips are at the seat, the thighs go forward, the shins go down
+    const seated = o.pose === 'sit';
+    const bob = seated ? lb + (live ? Math.sin(t / 650 + o.seed) * 0.9 : 0) : -Math.abs(cw) * 2.4 + lb + (still && live ? Math.sin(t / 700 + o.seed) * 0.6 : 0);
+    const hip = (seated ? -2 : -13) + bob, sh = (seated ? -20 : -30) + bob, hs = role.hs;
+    // a seated leg: thigh forward to the knee at x = kx, shin down, shoe (col = thigh colour, shin = shin colour)
+    const seatedLeg = (kx, thigh, shin) => {
+      limb(0, hip, kx, hip, 6, thigh);
+      limb(kx, hip, kx, hip + 12, 5.6, shin);
+      circle(kx + 1.6, hip + 14, 3.2, shoe);
+    };
     const nfx = sw * 7 + sp, nfy = -Math.max(0, cw) * 3.5, ffx = -sw * 7 - sp, ffy = -Math.max(0, -cw) * 3.5;
-    const hyc = -43 + bob;
-    ctx.fillStyle = 'rgba(31,42,55,0.18)';
-    ctx.beginPath(); ctx.ellipse(0, 1, 11, 4, 0, 0, TAU); ctx.fill();
+    const hyc = sh - 13; // standing: -43 + bob
+    if (!seated) groundBlob(0, 1, 11, 4);
     limb(0, sh, sw * 6, sh + 11, armW, mix(col, -0.3));
     circle(sw * 6, sh + 11.5, 2.6, skin);
-    limb(0, hip, ffx, ffy, 6, f ? mix(pants, -0.15) : '#2b3441');
-    circle(ffx + 1.5, ffy, 3.2, shoe);
+    if (seated) seatedLeg(13, f ? mix(skirt, -0.15) : '#2b3441', f ? mix(pants, -0.15) : '#2b3441'); // the far leg
+    else {
+      limb(0, hip, ffx, ffy, 6, f ? mix(pants, -0.15) : '#2b3441');
+      circle(ffx + 1.5, ffy, 3.2, shoe);
+    }
     // hair behind the head
     if (f) {
       if (hs === 'long' || hs === 'wavy') { rr(-11.5, hyc - 9, 13, 27, 6, hair); if (hs === 'wavy') { circle(-10, hyc + 16, 2.6, hair); circle(-5, hyc + 18, 2.4, hair); } }
@@ -248,18 +265,19 @@ function drawChar(role, X, Y, o, a) {
       rr(-9.5, hyc - 7, 6, 10, 3, hair);
     }
     torsoSide: {
-      rr(-7, -33 + bob, 14, 21, 6, col);
+      rr(-7, sh - 3, 14, 21, 6, col);
       outline();
-      const tt = -33 + bob;
+      const tt = sh - 3;
       if (role.outfit === 'tie') polyFill([[5, tt + 3], [7, tt + 3.5], [6.6, tt + 14], [5.2, tt + 15]], mix(col, -0.5));
       else if (role.outfit === 'blazer') polyFill([[3.2, tt], [7, tt + 2], [7, tt + 17], [4.4, tt + 12]], mix(col, -0.3));
       else if (role.outfit === 'polo') rr(2.4, tt - 1, 5, 3.2, 1.2, mix(col, 0.3));
       else if (role.outfit === 'dress') rr(-7, tt + 13, 14, 2.4, 1, mix(col, -0.3));
     }
-    if (f) polyFill([[-7.2, hip - 2], [7.2, hip - 2], [9.2, hip + 7], [-9.2, hip + 7]], skirt);
+    if (f && seated) polyFill([[-7.2, hip - 3], [7.2, hip - 3], [12.5, hip + 0.5], [12.5, hip + 4.5], [-7.2, hip + 4.5]], skirt); // the skirt over the thighs
+    else if (f) polyFill([[-7.2, hip - 2], [7.2, hip - 2], [9.2, hip + 7], [-9.2, hip + 7]], skirt);
     // neck and head
     rr(-2, hyc + 7, 5, 6, 2, mix(skin, -0.12));
-    ctx.beginPath(); ctx.ellipse(1.5, hyc, 8.6, 9.7, 0, 0, TAU); ctx.fillStyle = skin; ctx.fill(); outline();
+    ctx.beginPath(); ctx.ellipse(1.5, hyc, 8.6, 9.7, 0, 0, TAU); fillBlob(skin, 1.5, hyc, 8.6, 9.7); outline();
     circle(10.1, hyc + 1.6, 1.5, skin);
     circle(0.4, hyc + 0.8, 1.6, mix(skin, -0.12));
     if (role.stubble) {
@@ -267,7 +285,7 @@ function drawChar(role, X, Y, o, a) {
     }
     // hair on top
     ctx.beginPath(); ctx.moveTo(-8.4, hyc + 0.5); ctx.arc(1.5, hyc - 1.5, 10.2, Math.PI * 0.97, TAU); ctx.lineTo(11.4, hyc - 2); ctx.quadraticCurveTo(7, hyc - 5.4, 2, hyc - 4.8); ctx.quadraticCurveTo(-3, hyc - 3, -4.5, hyc + 1.5); ctx.closePath();
-    ctx.fillStyle = hair; ctx.fill();
+    ctx.fillStyle = shading ? shadeLinear(hair, -9, hyc - 13, 12, hyc + 9) : hair; ctx.fill(); // the pieces that follow reuse this fill
     if (hs === 'quiff') { ctx.beginPath(); ctx.ellipse(6.6, hyc - 10.6, 5.2, 3, -0.3, 0, TAU); ctx.fill(); }
     else if (hs === 'undercut') { ctx.beginPath(); ctx.ellipse(2.6, hyc - 9.6, 7, 3.2, 0, 0, TAU); ctx.fill(); }
     else if (hs === 'wave') { circle(6.2, hyc - 6.8, 2.5, hair); circle(2, hyc - 9, 2.7, hair); }
@@ -295,13 +313,17 @@ function drawChar(role, X, Y, o, a) {
       ctx.strokeStyle = f ? '#d4506b' : '#8a4b3a'; ctx.lineWidth = f ? 1.6 : 1.2; ctx.beginPath(); ctx.arc(7.2, ey + 4.4, 2, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
     }
     // legs (near), then arm
-    limb(0, hip, nfx, nfy, 6, f ? pants : pants);
-    circle(nfx + 1.5, nfy, 3.2, shoe);
+    if (seated) seatedLeg(10.5, f ? skirt : pants, pants); // the near leg
+    else {
+      limb(0, hip, nfx, nfy, 6, pants);
+      circle(nfx + 1.5, nfy, 3.2, shoe);
+    }
     let nx = -sw * 6, ny = sh + 11;
+    if (seated) { nx = 9; ny = hip - 7 + (o.anim === 'type' && live && Math.floor(t / 140 + o.seed) % 2 ? 1.5 : 0); } // the hand on the desk, typing
     if (still && o.speak && live) { const g = Math.sin(t / 230 + o.seed) * 3; nx = 7 + g; ny = sh + 6 - Math.abs(g); }
     limb(0, sh, nx, ny, armW, col);
     circle(nx, ny + 0.5, 2.6, skin);
-    top = -54 + bob;
+    top = sh - 24;
   } else {
     const sit = o.pose === 'sit', back = o.face === 'back';
     const lb = o.laugh && live ? Math.sin(t / 55) * 1.3 : 0;
@@ -310,8 +332,7 @@ function drawChar(role, X, Y, o, a) {
     const b = sit ? 0 : -13;
     const tt = b - 22 + br, hy = b - 32 + br + nod;
     if (!sit) {
-      ctx.fillStyle = 'rgba(31,42,55,0.18)';
-      ctx.beginPath(); ctx.ellipse(0, 1, 12, 4.5, 0, 0, TAU); ctx.fill();
+      groundBlob(0, 1, 12, 4.5);
     }
     const thigh = f ? skirt : pants;
     if (sit) {

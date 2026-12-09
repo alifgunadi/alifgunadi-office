@@ -39,6 +39,14 @@ describe('petCandidates', () => {
     for (const [x, y] of edge) assert.ok(x >= 0 && y >= 0, 'nothing off the floor');
   });
 
+  it('puts the owner's spots first (they get a bonus), skipping the ones that are blocked', () => {
+    const g = grid([{ x0: 190, y0: 200, x1: 260, y1: 230 }]);
+    const owner = { x: 200, y: 150, spots: [[200, 210], [300, 150]] }; // the first spot is inside furniture
+    const list = candidates(g, { x: 340, y: 150 }, owner);
+    assert.deepEqual(list[0], [300, 150]);
+    assert.ok(!list.some(([x, y]) => x === 200 && y === 210), 'a blocked spot is not offered');
+  });
+
   it('gives nothing when the owner is boxed in on every ring', () => {
     const g = grid([{ x0: 0, y0: 0, x1: 400, y1: 300 }]);
     assert.deepEqual(candidates(g, { x: 10, y: 10 }, { x: 200, y: 150 }), []);
@@ -55,6 +63,19 @@ describe('petNeedsWalk / petArrived', () => {
     assert.equal(arrived(run('PET_GAP + PET_STOP')), true);
     assert.equal(arrived(run('PET_GAP + PET_STOP + 1')), false);
     assert.ok(run('PET_STOP < PET_SLACK'), 'a walk ends before a new one could begin');
+  });
+});
+
+describe('petSettled', () => {
+  const settled = (pet, goal, owner) => run(`petSettled(${JSON.stringify(pet)}, ${JSON.stringify(goal)}, ${JSON.stringify(owner)})`);
+  const goal = { x: 100, y: 100, for: { x: 100, y: 40 } };
+  it('is true at the chosen place while the owner stays near where he was', () => {
+    assert.equal(settled({ x: 103, y: 100 }, goal, { x: 110, y: 45 }), true);
+  });
+  it('is false away from the place, with no goal, or once the owner has moved on', () => {
+    assert.equal(settled({ x: 130, y: 100 }, goal, { x: 100, y: 40 }), false);
+    assert.equal(settled({ x: 100, y: 100 }, null, { x: 100, y: 40 }), false);
+    assert.equal(settled({ x: 100, y: 100 }, goal, { x: 300, y: 40 }), false);
   });
 });
 
