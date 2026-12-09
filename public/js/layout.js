@@ -462,9 +462,10 @@ function addDesk(L, p) {
     const c = chairOf(), dx = 9 * k * c, dy = 16 * k * c;
     box(X(-20) + dx, Y(56) + dy, X(20) + dx, Y(62) + dy, 8, 36, '#4b5563', { noShadow: true });
   });
-  // The owner's name: flat on the front panel (vertical plane, so the text stays upright) or, when that panel faces away, a pill
-  // on screen. Dimmed when the owner is away from the desk.
-  const nameplate = (onPanel) => {
+  // The owner's name plaque is fixed to the front panel (+y) of the desk. It turns with the desk: it is seen from the front and at a slant
+  // from the side, and not at all while that panel faces away from the viewer. Dimmed when the owner is away from the desk.
+  const nameplate = () => {
+    if (!plusYVisible()) return;
     const a = agents.get(id), away = !!a && a.s > 0.5;
     const role = roleOf(id), text = plaqueText(id, role.label);
     let fs = 18;
@@ -472,10 +473,10 @@ function addDesk(L, p) {
     let tw = ctx.measureText(text).width;
     if (tw > 124) { fs = Math.max(13, fs * 124 / tw); ctx.font = '800 ' + fs + 'px ' + FONT; tw = ctx.measureText(text).width; }
     const pw = Math.min(146, tw + 26), ph = 25;
-    const o = onPanel ? pj(X(0) - pw * k / 2, Y(124) + 0.2, 29) : pj(X(0), Y(112), 0);
+    const o = pj(X(0) - pw * k / 2, Y(124) + 0.2, 29);
     ctx.save();
-    if (onPanel) ctx.transform(P.c * P.K * k, P.s * P.K * P.tilt * k, 0, P.zk * k, o[0], o[1]);
-    else { ctx.translate(o[0] - pw * k / 2, o[1] + 6 * k); ctx.scale(k, k); }
+    const q0 = pj(0, 0, 0), q1 = pj(1, 0, 0); // where one world unit along the panel goes on the screen (true view, no straightening)
+    ctx.transform((q1[0] - q0[0]) * k, (q1[1] - q0[1]) * k, 0, P.zk * k, o[0], o[1]);
     ctx.globalAlpha = away ? 0.6 : 1;
     rr(0, 0, pw, ph, 6, '#ffffff');
     rr(0, 0, pw, ph, 6);
@@ -507,10 +508,6 @@ function addDesk(L, p) {
       vface(Y(110), X(-24), X(24), 41, 44.5, '#e5e7eb');
       vface(Y(110), X(-24), X(-24) + Math.max(4, 48 * hp) * k, 41, 44.5, STATUS_COLOR[st] || STATUS_COLOR.idle);
     }
-    // At camera turn 0 the name plaque lies on the front panel of the desk (see nameplate).
-    if (P.rot === 0) nameplate(true);
+    nameplate(); // fixed to the front panel (see nameplate)
   });
-  // At the other camera turns that panel faces away from the viewer (hidden or mirrored), so the name goes on a pill under the
-  // desk instead, drawn after everything else so no desk covers it.
-  if (P.rot !== 0) L.tags.push(() => nameplate(false));
 }

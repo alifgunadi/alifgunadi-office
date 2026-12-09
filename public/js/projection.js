@@ -123,9 +123,16 @@ function box(x0, y0, x1, y1, z0, z1, col, o) {
   o = o || {};
   if (!o.noShadow) groundShadow(x0, y0, x1, y1, z1);
   const g = !!o.glass;
-  fillPoly(sideFace(FRONT_SIDE[P.rot], x0, y0, x1, y1, z0, z1), g ? 'rgba(160,215,240,0.30)' : col);
-  if (P.s > 0) fillPoly(sideFace(FLANK_SIDE[P.rot], x0, y0, x1, y1, z0, z1), g ? 'rgba(120,190,225,0.38)' : (o.flank || mix(col, -0.22)));
-  fillPoly([pj(x0, y0, z1), pj(x1, y0, z1), pj(x1, y1, z1), pj(x0, y1, z1)], g ? 'rgba(235,248,255,0.65)' : (o.top || mix(col, 0.16)));
+  // o.smooth (the pet): each face gets a soft vertical gradient instead of one flat colour (shading.js)
+  const sm = !!o.smooth && SMOOTH_SHADING && !g;
+  const front = sideFace(FRONT_SIDE[P.rot], x0, y0, x1, y1, z0, z1);
+  fillPoly(front, g ? 'rgba(160,215,240,0.30)' : sm ? smoothFace(front, col, 0.5) : col);
+  if (P.s > 0) {
+    const flank = sideFace(FLANK_SIDE[P.rot], x0, y0, x1, y1, z0, z1), fc = o.flank || mix(col, -0.22);
+    fillPoly(flank, g ? 'rgba(120,190,225,0.38)' : sm ? smoothFace(flank, fc, 0.5) : fc);
+  }
+  const topFace = [pj(x0, y0, z1), pj(x1, y0, z1), pj(x1, y1, z1), pj(x0, y1, z1)], tc = o.top || mix(col, 0.16);
+  fillPoly(topFace, g ? 'rgba(235,248,255,0.65)' : sm ? smoothFace(topFace, tc, 0.35) : tc);
   if (g) {
     ctx.strokeStyle = 'rgba(255,255,255,0.9)';
     ctx.lineWidth = 1;

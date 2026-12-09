@@ -1,7 +1,7 @@
 'use strict';
 
-// ---------- the Tasks tab: cards for the tasks of the dock, the filters, and the clock of the simulated runner ----------
-// Without a login the tasks are the "Mode simulasi" of the dock: they live only in this page and nothing is executed anywhere.
+// ---------- the Tasks tab: cards for the tasks, the filters, and the clock of the simulated runner ----------
+// The page has no prompt box any more, so the tab is hidden and the local store stays empty; tasks only arrive from the server in real mode.
 // In real mode (session.js) the tasks come from the server and this list only shows them; cancel and output go through the server.
 
 const taskStore = OfficeTasks.createStore();
@@ -179,7 +179,6 @@ taskListEl.addEventListener('click', (e) => {
       OfficeTasks.cancel(taskStore, id, Date.now());
       announce('Tugas untuk ' + roleOf(t.deskId).label + ' dibatalkan');
       break;
-    case 'answer': if (typeof openDockFor === 'function') openDockFor(t.deskId, id); break;
     case 'open': commandForDesk(t.deskId); break;
     default: break;
   }

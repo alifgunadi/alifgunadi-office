@@ -11,20 +11,20 @@ function rr(x, y, w, h, r, fill) {
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
-  if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+  if (fill) { ctx.fillStyle = shading ? shadeLinear(fill, x, y, x + w, y + h) : fill; ctx.fill(); }
 }
 
 function circle(x, y, r, fill) {
   ctx.beginPath();
   ctx.arc(x, y, r, 0, TAU);
-  ctx.fillStyle = fill;
+  ctx.fillStyle = shading ? shadeRadial(fill, x, y, r, r) : fill;
   ctx.fill();
 }
 
 function limb(x0, y0, x1, y1, w, col) {
   ctx.lineCap = 'round';
   ctx.lineWidth = w;
-  ctx.strokeStyle = col;
+  ctx.strokeStyle = shading ? shadeLimb(col, x0, y0, x1, y1, w) : col;
   ctx.beginPath();
   ctx.moveTo(x0, y0);
   ctx.lineTo(x1, y1);

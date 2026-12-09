@@ -206,10 +206,9 @@ function menuItem(label, onClick, { checked, danger } = {}) {
   return b;
 }
 
-// Settings, Restart and Stop live in the gear menu only (below), so this menu has what the gear does not.
+// Restart and Stop live in the gear menu only (below), so this menu has what the gear does not.
 function buildMenu() {
   menuList.textContent = '';
-  menuItem('Folder & Runner', () => { closeMenu(false); setDockState('expanded'); document.getElementById('dock-folder').focus(); });
   menuItem(MOTION_OVERRIDE_NOTE, () => { setUserReduce(!userReducesMotion()); buildMenu(); menuList.querySelector('[aria-checked]').focus(); }, { checked: userReducesMotion() });
   menuItem('Tentang', () => { closeMenu(false); aboutDlg.showModal(); });
 }
@@ -243,7 +242,7 @@ document.getElementById('about-close').addEventListener('click', () => aboutDlg.
 aboutDlg.addEventListener('close', () => { if (document.contains(menuBtn) && mqPhone.matches) menuBtn.focus(); });
 aboutDlg.addEventListener('mousedown', (e) => { if (e.target === aboutDlg) aboutDlg.close(); });
 
-// ---- gear menu (every width): Folder induk (the settings dialog), Restart and Stop. The actions themselves are in net.js and settings.js.
+// ---- gear menu (every width): Restart and Stop. The actions themselves are in net.js.
 const gearBtn = document.getElementById('btn-settings');
 const gearList = document.getElementById('gear-pop');
 const gearItems = [...gearList.children];
@@ -291,7 +290,6 @@ function askStop() {
 }
 
 gearBtn.addEventListener('click', () => (gearList.hidden ? openGear() : closeGear(true)));
-document.getElementById('gear-folder').addEventListener('click', () => { closeGear(false); openSettings(gearBtn); });
 gearList.addEventListener('click', (e) => {
   const b = e.target.closest ? e.target.closest('button') : null;
   if (!b || b.closest('.confirm-row') || (b.id === 'btn-stop' && mqPhone.matches)) return; // the Stop question keeps the menu open

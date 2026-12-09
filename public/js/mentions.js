@@ -1,4 +1,4 @@
-// @mention parsing for the prompt dock: who a prompt is addressed to. Plain JavaScript that works as a classic browser script
+// @mention parsing: who a prompt is addressed to (used by the server for POST /prompts). Plain JavaScript that works as a classic browser script
 // (global OfficeMentions) and as a Node module (so the server can use the same rules later and the tests need no browser).
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory(require('./roles-shared'));
@@ -8,7 +8,7 @@
 
   const MAIN = roles.MAIN_DESK;
   // AlifGunadi (the main desk) cannot be @mentioned, so he is never in `targets`. He is the default instead: a prompt with no
-  // target at all is his own (the dock and the server both apply that, see effectiveTargets in dock.js and POST /prompts).
+  // target at all is his own (the server applies that in POST /prompts).
   const AGENT_IDS = roles.ROLE_IDS.filter((id) => id !== MAIN);
   const DIVISION_LABELS = { product: 'Product', eng: 'Engineering', qa: 'QA' };
   const DIVISION_ALIASES = { product: ['product'], eng: ['eng', 'engineering'], qa: ['qa'] };
@@ -44,7 +44,7 @@
   }
 
   // Who a text is addressed to. targets is deduplicated and keeps the order they were first mentioned in.
-  // Unknown @words are plain text, listed in unknown so the dock can warn.
+  // Unknown @words are plain text, listed in unknown so a client can warn.
   function resolve(text, guestIds) {
     const mentions = [], unknown = [], targets = [];
     let everyone = false;
@@ -61,7 +61,7 @@
     return { targets, mentions, unknown, everyone };
   }
 
-  // The @word being typed at the caret, so the dock knows when to offer suggestions: { start, end, query } or null.
+  // The @word being typed at the caret, so a client knows when to offer suggestions: { start, end, query } or null.
   function activeMention(text, caret) {
     let i = caret;
     while (i > 0 && /[A-Za-z0-9_-]/.test(text[i - 1])) i--;

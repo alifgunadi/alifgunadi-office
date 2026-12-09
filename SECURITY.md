@@ -24,11 +24,11 @@ directly. Please do not post details in a public issue first.
 
 ## Starting agents from the page (the runner)
 
-The page can send a prompt to the server, which runs it as a program on this PC. That is the one thing in AlifGunadi Office that does more
+The server can run a prompt (sent to `POST /prompts` by a logged-in client; the page itself has no prompt box any more) as a program on this PC. That is the one thing in AlifGunadi Office that does more
 than show activity, so it is **off by default** and strict when on.
 
 - **Off unless you switch it on** in the server's environment: `ALIFGUNADI_OFFICE_RUNNER=claude` (or `custom`), and at least one folder (see
-  **Which folders** below). Without the runner, `POST /prompts` answers 409 and the page stays a viewer with the simulation.
+  **Which folders** below). Without the runner, `POST /prompts` answers 409.
 - **Login with a per-user token.** The server makes a random 256-bit token in `%LOCALAPPDATA%\AlifGunadiOffice\token` (or
   `ALIFGUNADI_OFFICE_TOKEN_FILE`), readable by your account. `start-office.ps1` and the desktop app open the page with the token in the
   address fragment (`/#token=...`); the page posts it to `/auth`, removes it from the address bar and receives a session cookie
@@ -54,9 +54,9 @@ than show activity, so it is **off by default** and strict when on.
   exercised with the stand-in program so far.
 - **Which folders.** The page names a folder only by id; the server turns the id into a path and checks it again at every run.
   The folders come from one of these, strongest first: (1) `ALIFGUNADI_OFFICE_WORKSPACES=name=C:\path;other=D:\path`, a fixed list that
-  the page cannot change; (2) a **parent folder chosen in the Settings dialog** (saved in `%LOCALAPPDATA%\AlifGunadiOffice\settings.json`, or
+  the page cannot change; (2) a **parent folder set through `POST /settings/root`** (saved in `%LOCALAPPDATA%\AlifGunadiOffice\settings.json`, or
   `ALIFGUNADI_OFFICE_SETTINGS_FILE`, outside the repository); (3) the first entry of `ALIFGUNADI_OFFICE_ROOTS`. **By default there are none**: until
-  you choose a parent folder, the dock has no folder to run in. With (2) and (3) every ordinary sub-folder of the parent folder is a
+  you choose a parent folder, there is no folder to run in. With (2) and (3) every ordinary sub-folder of the parent folder is a
   workspace (not names that start with a dot, `node_modules`, links, more than 200, or **this checkout**, so a prompt cannot edit
   `hook.js` and friends, which Claude Code runs in every session). **Opt-in:** `ALIFGUNADI_OFFICE_ALLOW_CHECKOUT=1` lifts that last rule so
   agents can work on this program's own code. In `plan` mode that is read-only and harmless; with an edit mode (`acceptEdits`, `auto`,
@@ -65,7 +65,7 @@ than show activity, so it is **off by default** and strict when on.
   choose a parent folder that holds only what you want to expose, or use a fixed list.
   **Choosing the folder is a power of the login.** Anyone holding the session cookie can point the runner at another parent folder
   (the accepted risk of a replayed cookie, see below, now includes that). If you do not want the page to have it, set
-  `ALIFGUNADI_OFFICE_WORKSPACES`: the choice is then locked and the dialog is read-only.
+  `ALIFGUNADI_OFFICE_WORKSPACES`: the choice is then locked and `POST /settings/root` refuses to change it.
   A chosen parent folder must be a real folder you can read. It is refused as `too_broad` when it is a drive root, a system folder, the
   home folder or anything above it, another profile (`C:\Users\*`), `AppData`, `Documents`, `Desktop`, `Downloads` or `OneDrive` of the home folder,
   or anything inside a folder whose name starts with a dot (`.ssh`, `.aws`). Paths are compared by their real, long name (the native
@@ -76,7 +76,7 @@ than show activity, so it is **off by default** and strict when on.
   The settings file is trusted like the token file: another process of your own account can edit it (and can read the token anyway).
   A file that cannot be read or understood means **no folders** (not a wider default) until a folder is chosen again.
   Between the run-time check and the start of the program a folder could still be swapped for a link by someone who can write to the
-  parent folder; that needs the access this program already trusts you with. The dialog only lists and chooses folders; it never runs anything.
+  parent folder; that needs the access this program already trusts you with. Choosing a folder only lists folders; it never runs anything.
 - **Context from links (Jira, Figma, Penpot).** Off unless a token is set in the server's environment: `JIRA_EMAIL`, `JIRA_API_TOKEN` and
   `JIRA_SITE` (your own site, e.g. `acme.atlassian.net`), `FIGMA_ACCESS_TOKEN`, `PENPOT_ACCESS_TOKEN` (and `PENPOT_BASE_URL` for a
   self-hosted Penpot). When a prompt holds such a link, the server (never the page) reads it, read-only, and puts a few short fields in front of the
@@ -101,8 +101,7 @@ than show activity, so it is **off by default** and strict when on.
   forget them. What is read back is checked field by field (ids, statuses, lengths; unknown fields and odd values are dropped), tasks
   older than a week and anything over 100 tasks or 1 MiB are not kept, and a task that was queued or running when the server went away
   comes back as "interrupted": nothing is run again after a restart. A file that cannot be read or understood is set aside as `.bad` with a
-  warning, and a disk that is full or locked only produces a warning. The page also keeps its Folder, its Runner and the text you were
-  typing in this browser's `localStorage` (`alifgunadi-office.dock`, never sent anywhere; it is shown as text, never as markup).
+  warning, and a disk that is full or locked only produces a warning.
 - **Limits:** one running task per desk, 3 programs at once, 10 minutes each (the whole process tree is killed; a program that does
   not end after the kill is given up after 8 seconds), 40 open tasks in all, 64 KiB of output kept, 4000 characters per prompt, 20
   prompts a minute, 40 desks per prompt (each desk is a separate run of the prompt, which costs API usage). The office does not

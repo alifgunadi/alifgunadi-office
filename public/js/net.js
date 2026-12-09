@@ -9,7 +9,6 @@ let restarting = false;
 function setStatus(text, live) {
   connEl.textContent = text;
   connEl.className = live ? 'on' : '';
-  if (typeof onConnectionChange === 'function') onConnectionChange(!!live); // the dock disables Kirim while the server is not reachable
 }
 
 function setButtons(enabled) {
@@ -80,7 +79,7 @@ canvas.addEventListener('pointerleave', () => { mouse = null; if (reduced) reque
 
 // Messages are kept and applied once per frame, so a burst of events costs one update.
 let pendingData = null;
-let serverState = null; // the last state the server sent; the desks shown are this plus the simulated tasks of the dock
+let serverState = null; // the last state the server sent; the desks shown are this plus the status of the tasks in the task store
 function applyPending() {
   if (pendingData === null) return;
   const data = pendingData;
@@ -96,7 +95,7 @@ function applyPending() {
   }
 }
 
-// Desks as the server reports them, with the status of a desk replaced while a simulated task of the dock runs on it.
+// Desks as the server reports them, with the status of a desk replaced while a task of the task store runs on it.
 function rebuildDesks() {
   if (!serverState) return;
   try {

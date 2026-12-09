@@ -23,7 +23,7 @@ module.exports = [
     },
   },
   {
-    name: 'top bar: title, live pill and the gear; the gear menu lists Folder induk, Restart and Stop (Stop in the danger colours)',
+    name: 'top bar: title, live pill and the gear; the gear menu lists Restart and Stop (Stop in the danger colours)',
     async run(page) {
       const r = JSON.parse(await val(page, `JSON.stringify({
         title: document.querySelector('.topbar h1').textContent, conn: document.getElementById('conn').textContent,
@@ -39,16 +39,16 @@ module.exports = [
         items: [...document.querySelectorAll('#gear-pop [role=menuitem]')].map((b) => b.textContent), focus: document.activeElement.id,
         stopColor: getComputedStyle(document.getElementById('btn-stop')).color, stopBg: getComputedStyle(document.getElementById('btn-stop')).backgroundColor })`));
       assert.deepEqual([m.exp, m.role], ['true', 'menu']);
-      assert.deepEqual(m.items, ['Folder induk', 'Restart', 'Stop']);
-      assert.equal(m.focus, 'gear-folder');
+      assert.deepEqual(m.items, ['Restart', 'Stop']);
+      assert.equal(m.focus, 'btn-restart');
       assert.equal(m.stopBg, 'rgb(253, 236, 236)', 'Stop has the danger background');
       // keys: arrows move (and wrap), Escape closes and gives the focus back to the gear
       await page.key('ArrowDown');
-      assert.equal(await val(page, `document.activeElement.id`), 'btn-restart');
+      assert.equal(await val(page, `document.activeElement.id`), 'btn-stop');
       await page.key('End');
       assert.equal(await val(page, `document.activeElement.id`), 'btn-stop');
       await page.key('ArrowDown');
-      assert.equal(await val(page, `document.activeElement.id`), 'gear-folder');
+      assert.equal(await val(page, `document.activeElement.id`), 'btn-restart');
       await page.key('Escape');
       assert.deepEqual(await val(page, `[document.getElementById('gear-pop').hidden, document.activeElement.id, document.getElementById('btn-settings').getAttribute('aria-expanded')]`), [true, 'btn-settings', 'false']);
       // a click outside closes it
@@ -72,22 +72,17 @@ module.exports = [
     },
   },
   {
-    name: 'tabs: Activity is selected first; arrows, Home and End move the selection with a roving tabindex',
+    name: 'tabs: Activity is the only visible tab and stays selected; the hidden Tasks tab is skipped by the arrow keys',
     async run(page) {
-      const state = () => val(page, `JSON.stringify({ sel: ['tab-tasks', 'tab-activity'].map(i => document.getElementById(i).getAttribute('aria-selected')), idx: ['tab-tasks', 'tab-activity'].map(i => document.getElementById(i).tabIndex), tasksHidden: document.getElementById('panel-tasks').hidden, actHidden: document.getElementById('panel-activity').hidden, focus: document.activeElement.id })`).then(JSON.parse);
+      const state = () => val(page, `JSON.stringify({ sel: ['tab-tasks', 'tab-activity'].map(i => document.getElementById(i).getAttribute('aria-selected')), idx: ['tab-tasks', 'tab-activity'].map(i => document.getElementById(i).tabIndex), tasksTab: document.getElementById('tab-tasks').getClientRects().length, tasksHidden: document.getElementById('panel-tasks').hidden, actHidden: document.getElementById('panel-activity').hidden, focus: document.activeElement.id })`).then(JSON.parse);
       let s = await state();
-      assert.deepEqual([s.sel, s.idx, s.tasksHidden, s.actHidden], [['false', 'true'], [-1, 0], true, false]);
+      assert.deepEqual([s.sel, s.idx, s.tasksTab, s.tasksHidden, s.actHidden], [['false', 'true'], [-1, 0], 0, true, false]);
       await val(page, `document.getElementById('tab-activity').focus()`);
-      await page.key('ArrowLeft');
-      s = await state();
-      assert.deepEqual([s.sel, s.idx, s.tasksHidden, s.actHidden, s.focus], [['true', 'false'], [0, -1], false, true, 'tab-tasks']);
-      await page.key('ArrowRight');
-      s = await state();
-      assert.deepEqual([s.sel, s.focus], [['false', 'true'], 'tab-activity']);
-      await page.key('Home');
-      assert.equal((await state()).focus, 'tab-tasks');
-      await page.key('End');
-      assert.equal((await state()).focus, 'tab-activity');
+      for (const k of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+        await page.key(k);
+        s = await state();
+        assert.deepEqual([s.sel, s.focus], [['false', 'true'], 'tab-activity'], k);
+      }
     },
   },
   {
@@ -130,7 +125,7 @@ module.exports = [
       assert.deepEqual([r.gear, r.tab], [44, 44]);
       await val(page, `document.getElementById('btn-settings').click(); true`);
       const items = await val(page, `[...document.querySelectorAll('#gear-pop [role=menuitem]')].map((b) => b.getBoundingClientRect().height)`);
-      assert.ok(items.length === 3 && items.every((h) => h >= 44), 'menu items ' + items);
+      assert.ok(items.length === 2 && items.every((h) => h >= 44), 'menu items ' + items);
       await val(page, `document.getElementById('btn-settings').click(); true`);
       await page.viewport(1440, 900, { touch: false });
     },

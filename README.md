@@ -154,8 +154,9 @@ the program name of a shell command (no `VAR=value` prefixes, directories or arg
 Never prompts, file contents, or full commands. The server binds to 127.0.0.1 only, checks the `Host` and `Origin` headers, and rejects
 requests without the `X-AlifGunadi-Office` header, so web pages in your browser cannot read or inject events. It also drops every field it does not know.
 
-## Starting tasks from the page (optional, off by default)
-The prompt dock normally runs as a **simulation**. To let it really run an agent, switch the runner on in the server's environment and
+## Starting tasks through the server API (optional, off by default)
+The page no longer has a prompt box: it is a viewer. The server can still run an agent for a client that posts to `POST /prompts` with a session cookie
+(the page's Tasks tab is hidden, so such tasks only show in the AlifGunadi card's load counter). Switch the runner on in the server's environment and
 open the office through `start-office.ps1` or the desktop app (they log you in with a per-user token):
 
 ```powershell
@@ -164,20 +165,16 @@ $env:ALIFGUNADI_OFFICE_WORKSPACES = "alifgunadi-office=C:\projects\alifgunadi-of
 powershell -File stop-office.ps1; powershell -File start-office.ps1   # restart so the server sees them
 ```
 
-Instead of a fixed list you can leave `ALIFGUNADI_OFFICE_WORKSPACES` out: then every sub-folder of a **parent folder** is a folder to work in. Pick
-the parent folder in **Pengaturan** (the gear in the header, then "Folder induk", or "Ubah folder induk…" in the Folder menu), or set `ALIFGUNADI_OFFICE_ROOTS`; until
+Instead of a fixed list you can leave `ALIFGUNADI_OFFICE_WORKSPACES` out: then every sub-folder of a **parent folder** is a folder to work in. Set
+the parent folder with `ALIFGUNADI_OFFICE_ROOTS` (or `POST /settings/root`); until
 you do there is no folder to run in. This checkout itself is not offered unless you set `ALIFGUNADI_OFFICE_ALLOW_CHECKOUT=1` (so agents can work on
 the office's own code; read [SECURITY.md](SECURITY.md) first, and keep the default `plan` mode unless you want edits). New project folders show up without a restart.
 
-Links to Jira, Figma and Penpot in a prompt can be read by the server as read-only context (set the tokens, see [SECURITY.md](SECURITY.md)); they show as chips under the input and in the Konteks tab.
-
-**Trusting a folder.** In real mode the office asks "Percayai folder ini?" when you choose a folder in the dock and again at the first send to a
-folder you have not trusted yet. The dialog says what a run may do (read-only `plan`, or that it can change files). The answer lasts for that page only:
-reload the page or log in again and it asks again. It is a confirmation for you at the screen, not a lock on the server.
+Links to Jira, Figma and Penpot in a prompt can be read by the server as read-only context (set the tokens, see [SECURITY.md](SECURITY.md)).
 
 The task list is kept across restarts (tasks that were open come back as "Terputus"; nothing is run again).
 
-The dock then lists those folders and runners, tasks come from the server, and a card can show the program's output and cancel it.
+Tasks come from the server and can be listed with `GET /tasks`, read with `GET /tasks/:id/output` and cancelled with `POST /tasks/:id/cancel`.
 `claude` runs read-only (`--permission-mode plan`) unless `ALIFGUNADI_OFFICE_RUNNER_PERMISSION` says otherwise. Read
 [SECURITY.md](SECURITY.md) first: this is the one feature that runs programs for you.
 
@@ -235,7 +232,7 @@ the next time the server is started (one old generation is kept). `ALIFGUNADI_OF
 `ALIFGUNADI_OFFICE_DATA_DIR` moves the log and the stop marker somewhere else (the tests use it).
 
 ## Restart / Stop from the page
-Both are in the gear menu (Pengaturan) in the header, with "Folder induk" for the settings dialog.
+Both are in the gear menu (Pengaturan) in the header.
 - **Restart**: the server starts a fresh instance (new code) and the page reloads automatically.
 - **Stop**: the server stops and stays stopped (prompts in an open session will not revive it)
   until a new Claude Code session starts or you run `start-office.ps1`.
