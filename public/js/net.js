@@ -115,6 +115,7 @@ function rebuildDesks() {
     queueAnnouncements(desks);
     updateChrome(desks);
     updateAlert(desks);
+    updateAgentCard();
     if (!desks.length) { ariaKey = ''; canvas.setAttribute('aria-label', 'Office floorplan. No agents yet.'); }
     dirty = true;
   } catch (err) {

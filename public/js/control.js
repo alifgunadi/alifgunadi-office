@@ -180,6 +180,7 @@ function commandHome() {
 // One entry for the keyboard list of agents: the same as clicking that desk.
 function commandForDesk(id) {
   const ok = id === MAIN_ID ? commandHome() : commandTalk(id);
+  if (typeof openAgentCard === 'function') openAgentCard(id);
   if (!ok) showToast(NO_ROUTE_TEXT);
   return ok;
 }
@@ -338,6 +339,7 @@ canvas.addEventListener('click', (e) => {
   if (hit.kind === 'floor') ok = commandMove(hit.x, hit.y);
   else if (hit.kind === 'own') ok = commandHome();
   else ok = commandTalk(hit.id);
+  if ((hit.kind === 'desk' || hit.kind === 'own') && typeof openAgentCard === 'function') openAgentCard(hit.id); // the card shows even when the walk is refused
   if (!ok) refuse([hit.x, hit.y], hit.kind === 'floor' ? BLOCKED_TEXT : NO_ROUTE_TEXT);
 });
 

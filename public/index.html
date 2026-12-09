@@ -36,6 +36,17 @@
       <div class="stage-wrap">
         <div class="stage" tabindex="0"><canvas id="office" role="img"
             aria-label="Office floorplan with agent desks and their status"></canvas></div>
+        <section class="agent-card" id="agent-card" role="region" aria-labelledby="agent-card-title" hidden>
+          <div class="agent-card-head">
+            <span class="agent-card-dot" id="agent-card-dot" aria-hidden="true"></span>
+            <h2 class="agent-card-title" id="agent-card-title"></h2>
+            <span class="badge" id="agent-card-status"></span>
+            <button class="icon-btn icon-btn--sm" id="agent-card-close" type="button" aria-label="Tutup detail agent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+          </div>
+          <p class="agent-card-meta" id="agent-card-meta"></p>
+          <ol class="agent-card-log" id="agent-card-log" aria-label="Aktivitas terakhir" tabindex="0"></ol>
+          <p class="agent-card-empty" id="agent-card-empty" hidden>Belum ada aktivitas.</p>
+        </section>
         <button class="chip legend-toggle" id="legend-toggle" type="button" aria-expanded="false" aria-controls="legend">5 zona · ketuk</button>
         <ul class="legend" id="legend" aria-label="Office zones"></ul>
         <div class="focus-wrap">
@@ -153,6 +164,8 @@
   <script src="/js/pet.js"></script>
   <script src="/js/session.js"></script>
   <script src="/js/tasklist.js"></script>
+  <script src="/js/agent-detail.js"></script>
+  <script src="/js/agent-card.js"></script>
   <script src="/js/alert-logic.js"></script>
   <script src="/js/alert.js"></script>
   <script src="/js/responsive.js"></script>
