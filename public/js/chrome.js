@@ -17,8 +17,8 @@ const LEGEND_ZONES = [['trainer', 'CEO Office'], ['product', 'Product'], ['eng',
 
 // Tabs (WAI-ARIA tabs pattern: roving tabindex, arrows, Home/End). Both panels stay in the DOM: a hidden panel is
 // still updated, so the activity log keeps filling while another tab is showing.
-const tabButtons = [document.getElementById('tab-tasks'), document.getElementById('tab-activity'), document.getElementById('tab-context')];
-const visibleTabs = () => tabButtons.filter((t) => !t.hidden); // the Konteks tab only exists in real mode
+const tabButtons = [document.getElementById('tab-tasks'), document.getElementById('tab-activity')];
+const visibleTabs = () => tabButtons.filter((t) => !t.hidden); // the Tasks tab is hidden: the page has no way to start a task
 
 function selectTab(button, focus) {
   for (const tab of tabButtons) {
@@ -44,7 +44,7 @@ for (const tab of tabButtons) {
   });
 }
 
-// Task filters: one pressed at a time. Nothing to filter yet (the task list arrives with the prompt dock).
+// Task filters: one pressed at a time.
 for (const chip of document.querySelectorAll('.filters .chip')) {
   chip.addEventListener('click', () => {
     for (const other of document.querySelectorAll('.filters .chip')) other.setAttribute('aria-pressed', String(other === chip));

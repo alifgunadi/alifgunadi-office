@@ -1,6 +1,6 @@
-// The task model of the prompt dock: tasks per desk, a queue, and a simulated runner. Plain JavaScript usable in the page
-// (global OfficeTasks) and in Node (tests). Until the server can run tasks for real, the page runs this model itself:
-// the dock says "Mode simulasi" and nothing is executed. A real runner will replace only the simulated steps (`step`).
+// The task model: tasks per desk, a queue, and a simulated runner. Plain JavaScript usable in the page
+// (global OfficeTasks) and in Node (tests). The server uses it for real tasks; the page keeps a local store with a
+// simulated clock (`step`) that stays empty now that the page has no prompt box.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.OfficeTasks = factory();

@@ -1,7 +1,7 @@
 'use strict';
 
 // ---------- login and "real mode" ----------
-// The page starts as a viewer (and the simulation of the dock). When the server knows this browser (a session cookie made by opening the
+// The page starts as a viewer. When the server knows this browser (a session cookie made by opening the
 // office through the launcher, which hands over a one-time-readable token in the address fragment) and has a runner switched on, the page
 // switches to real mode: prompts are sent to the server, and the tasks come from the server. The token is only ever in the fragment:
 // it is read once, removed from the address bar at once and posted to /auth; the page keeps nothing of it.
@@ -32,7 +32,6 @@ function applyServerTasks(list) {
 
 function enterRealMode() {
   taskStore.tasks = []; // the simulated tasks of this page are not real work
-  if (typeof onRealMode === 'function') onRealMode();
   if (serverState && applyServerTasks(serverState.tasks)) tasksChanged();
 }
 
@@ -59,6 +58,5 @@ function leaveRealMode() {
   session.authed = false;
   session.real = false;
   taskStore.tasks = [];
-  if (typeof onRealMode === 'function') onRealMode();
   tasksChanged();
 }

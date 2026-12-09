@@ -197,6 +197,7 @@ function render(t) {
   lastT = t;
   animT = reduced ? 0 : t;
   try { updateAgents(dt, t, gap > 2000); } catch (err) { warnOnce(err); }
+  try { updatePet(dt, t, gap > 2000); } catch (err) { warnOnce(err); }
   try { computeChat(animT); } catch (err) { warnOnce(err); }
   refreshAria();
 
@@ -219,6 +220,8 @@ function render(t) {
       sb: [f[0] - 22 * ck, f[1] - 70 * ck - 12, f[0] + 22 * ck, f[1] + 10], draw: () => drawAgent(a, p),
     });
   }
+  const petIt = petItem();
+  if (petIt) list.push(petIt);
   for (const it of depthSort(list)) safe(it.draw);
   for (const f of layout.tags) safe(f); // desk name pills (camera turns other than 0)
   safe(() => drawNavMarks(t));
@@ -243,7 +246,7 @@ function renderNow() {
 }
 function isBusy() {
   for (const a of agents.values()) if (a.dir !== 0 || a.st || a.status === 'working') return true;
-  return false;
+  return pet.moving;
 }
 function frame(t) {
   rafId = 0;

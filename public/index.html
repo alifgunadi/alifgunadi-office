@@ -19,7 +19,6 @@
     <div class="controls gear-wrap">
       <button id="btn-settings" class="icon-btn" type="button" aria-label="Pengaturan" title="Pengaturan" aria-haspopup="menu" aria-expanded="false" aria-controls="gear-pop"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19.4 13.5a7.7 7.7 0 0 0 0-3l1.9-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 1.9 1.5a7.7 7.7 0 0 0 0 3l-1.9 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/></svg></button>
       <ul class="popover popover--menu menu-pop" id="gear-pop" role="menu" aria-label="Pengaturan" hidden>
-        <li role="none"><button class="menu-item" id="gear-folder" type="button" role="menuitem">Folder induk</button></li>
         <li role="none"><button class="menu-item" id="btn-restart" type="button" role="menuitem" title="Restart the server and reload this page">Restart</button></li>
         <li role="none"><button class="menu-item is-danger" id="btn-stop" type="button" role="menuitem" title="Stop the server until a new Claude Code session or start-office.ps1">Stop</button></li>
       </ul>
@@ -78,34 +77,6 @@
           <canvas id="minimap" role="img" aria-label="Peta kantor: tarik untuk menggeser tampilan"></canvas>
         </div>
         <div class="toast" id="toast" role="status" hidden></div>
-        <section class="dock" id="dock" role="region" aria-label="Prompt dan perintah agent" data-state="compact">
-          <p class="dock-sim" id="dock-sim"><strong>Mode simulasi.</strong> Tugas ditampilkan di sini, tetapi belum dijalankan oleh agent sungguhan.</p>
-          <p class="dock-who" id="dock-who" hidden></p>
-          <div class="dock-row">
-            <span class="dock-at" aria-hidden="true">@</span>
-            <ul class="dock-chips" id="dock-chips" aria-label="Target"></ul>
-            <div class="dock-field">
-              <textarea id="dock-input" rows="1" maxlength="4000" placeholder="Ketik tugas atau @mention agent / divisi…" aria-label="Tugas untuk agent (Ctrl+Enter untuk kirim)" role="combobox" aria-autocomplete="list" aria-haspopup="listbox" aria-expanded="false" aria-controls="mention-list" aria-describedby="dock-hint"></textarea>
-              <ul class="popover" id="mention-list" role="listbox" aria-label="Saran @mention" hidden></ul>
-            </div>
-            <div class="dock-pick expanded-only">
-              <button class="btn btn--secondary btn--lg dock-select" id="dock-folder" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="folder-list"><span>Folder</span> <strong id="dock-folder-name">alifgunadi-office</strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <ul class="popover popover--menu" id="folder-list" role="listbox" aria-label="Folder kerja" tabindex="-1" hidden></ul>
-            </div>
-            <div class="dock-pick expanded-only">
-              <button class="btn btn--secondary btn--lg dock-select" id="dock-runner" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="runner-list"><span>Runner</span> <strong id="dock-runner-name">claude</strong><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <ul class="popover popover--menu" id="runner-list" role="listbox" aria-label="Runner" tabindex="-1" hidden></ul>
-            </div>
-            <button class="btn btn--primary btn--lg dock-send" id="dock-send" type="button">Kirim</button>
-          </div>
-          <ul class="context-chips" id="context-chips" aria-label="Konteks dari tautan" aria-live="polite" hidden></ul>
-          <p class="dock-hint" id="dock-hint" role="status" aria-live="polite"></p>
-          <div class="dock-confirm" id="dock-confirm" role="group" aria-label="Konfirmasi" hidden>
-            <span id="dock-confirm-text">Kirim tugas ini ke semua 11 agent?</span>
-            <button class="btn btn--secondary" id="confirm-cancel" type="button">Batal</button>
-            <button class="btn btn--primary" id="confirm-send" type="button">Kirim ke semua</button>
-          </div>
-        </section>
         <div class="me-card" id="me-card">
           <div class="avatar" aria-hidden="true">A</div>
           <div class="who">
@@ -125,9 +96,8 @@
       <button class="sheet-handle" id="sheet-toggle" type="button" aria-expanded="false" aria-controls="side-panel-body" aria-label="Buka panel tugas dan aktivitas"><span aria-hidden="true"></span></button>
       <div class="side-body" id="side-panel-body">
       <div class="tabs" role="tablist" aria-label="Side panel">
-        <button class="tab" id="tab-tasks" role="tab" type="button" aria-selected="false" aria-controls="panel-tasks" tabindex="-1">Tasks <span class="badge badge--count" id="tasks-count" hidden>0</span></button>
+        <button class="tab" id="tab-tasks" role="tab" type="button" aria-selected="false" aria-controls="panel-tasks" tabindex="-1" hidden>Tasks <span class="badge badge--count" id="tasks-count" hidden>0</span></button>
         <button class="tab" id="tab-activity" role="tab" type="button" aria-selected="true" aria-controls="panel-activity">Activity</button>
-        <button class="tab" id="tab-context" role="tab" type="button" aria-selected="false" aria-controls="panel-context" tabindex="-1" hidden>Konteks <span class="badge badge--count" id="context-count" hidden>0</span></button>
       </div>
       <section class="panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden>
         <div class="filters" role="group" aria-label="Filter tugas">
@@ -138,11 +108,7 @@
         </div>
         <ul class="task-list" id="task-list" aria-label="Daftar tugas"></ul>
         <p class="task-pos" id="task-pos" aria-live="polite" hidden></p>
-        <p class="empty" id="tasks-empty">Belum ada tugas aktif. Klik meja agent atau ketik @mention di bawah untuk mulai.</p>
-      </section>
-      <section class="panel" id="panel-context" role="tabpanel" aria-labelledby="tab-context" hidden>
-        <ul class="context-list" id="context-list" aria-label="Konteks integrasi"></ul>
-        <p class="empty" id="context-empty">Belum ada konteks. Tempel tautan Jira, Figma atau Penpot di prompt; server membacanya (hanya baca) bila tokennya sudah diatur.</p>
+        <p class="empty" id="tasks-empty">Belum ada tugas aktif.</p>
       </section>
       <section class="panel" id="panel-activity" role="tabpanel" aria-labelledby="tab-activity">
         <p class="empty" id="activity-empty" hidden>Belum ada aktivitas. Peristiwa dari Claude Code, Antigravity dan OpenCode muncul di sini.</p>
@@ -151,22 +117,6 @@
       </div>
     </aside>
   </div>
-  <dialog id="trust-dialog" class="dialog" aria-labelledby="trust-title" aria-describedby="trust-lead trust-folder">
-    <form method="dialog" class="dialog-form" id="trust-form">
-      <header class="dialog-head">
-        <h2 id="trust-title">Percayai folder ini?</h2>
-      </header>
-      <div class="dialog-body">
-        <p class="dialog-lead"><strong id="trust-folder"></strong></p>
-        <p class="dialog-lead" id="trust-lead"></p>
-      </div>
-      <footer class="dialog-foot">
-        <span class="dialog-spacer"></span>
-        <button class="btn btn--secondary" id="trust-cancel" type="button">Batal</button>
-        <button class="btn btn--primary" id="trust-confirm" type="button">Percayai</button>
-      </footer>
-    </form>
-  </dialog>
   <dialog id="about-dialog" class="dialog" aria-labelledby="about-title">
     <form method="dialog" class="dialog-form" id="about-form">
       <header class="dialog-head">
@@ -176,27 +126,6 @@
       <div class="dialog-body">
         <p class="dialog-lead">AlifGunadi Office menampilkan agent Claude Code, Antigravity dan OpenCode sebagai kantor pixel-art yang hidup. Server berjalan hanya di komputer ini (127.0.0.1) dan hook hanya mengirim nama peristiwa, id, nama alat dan nama berkas, tanpa isi.</p>
       </div>
-    </form>
-  </dialog>
-  <dialog id="settings-dialog" class="dialog" aria-labelledby="settings-title" aria-describedby="settings-lead">
-    <form method="dialog" class="dialog-form" id="settings-form" novalidate>
-      <header class="dialog-head">
-        <h2 id="settings-title">Pengaturan</h2>
-        <button class="icon-btn icon-btn--sm" id="settings-close" type="button" aria-label="Tutup pengaturan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-      </header>
-      <div class="dialog-body">
-        <label class="dialog-label" for="settings-root">Folder induk</label>
-        <p class="dialog-lead" id="settings-lead">Setiap sub-folder di dalamnya menjadi satu pilihan Folder di dock. Folder baru muncul tanpa restart.</p>
-        <input class="dialog-input" id="settings-root" type="text" spellcheck="false" autocomplete="off" placeholder="C:\projects" aria-describedby="settings-source settings-status">
-        <p class="dialog-source" id="settings-source"></p>
-        <p class="dialog-status" id="settings-status" role="status" aria-live="polite" data-kind=""></p>
-      </div>
-      <footer class="dialog-foot">
-        <button class="btn btn--secondary" id="settings-reset" type="button">Kembalikan ke bawaan</button>
-        <span class="dialog-spacer"></span>
-        <button class="btn btn--secondary" id="settings-cancel" type="button">Batal</button>
-        <button class="btn btn--primary" id="settings-save" type="submit">Simpan</button>
-      </footer>
     </form>
   </dialog>
   <script src="/js/roles-shared.js"></script>
@@ -217,11 +146,10 @@
   <script src="/js/chrome.js"></script>
   <script src="/js/camera.js"></script>
   <script src="/js/control.js"></script>
+  <script src="/js/pet-follow.js"></script>
+  <script src="/js/pet.js"></script>
   <script src="/js/session.js"></script>
   <script src="/js/tasklist.js"></script>
-  <script src="/js/dock.js"></script>
-  <script src="/js/settings.js"></script>
-  <script src="/js/context.js"></script>
   <script src="/js/responsive.js"></script>
   <script src="/js/net.js"></script>
 </body>

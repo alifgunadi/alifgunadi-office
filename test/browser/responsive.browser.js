@@ -41,8 +41,6 @@ module.exports = [
         assert.equal(await val(page, `getComputedStyle(document.querySelector('.minimap-card')).display`), 'none');
         assert.equal(await val(page, `getComputedStyle(document.getElementById('menu-pop')).display`), 'none');
         assert.equal(await val(page, `getComputedStyle(document.querySelector('.menu-wrap')).display`), 'none', 'the hamburger is for phones');
-        const dk = await rect(page, '#dock'), st = await rect(page, '.stage');
-        assert.ok(dk.t >= st.b - 1, 'the dock is below the stage ' + JSON.stringify({ dk, st }));
         assert.equal(await val(page, `document.getElementById('cam-walls-cycle').textContent`), 'Dinding: Potong');
         // the camera still turns and zooms
         await val(page, `document.getElementById('cam-right').click(); true`);
@@ -86,11 +84,11 @@ module.exports = [
         assert.ok(open.h > 300 && open.t < 800 - 300, 'opened ' + JSON.stringify(open));
         assert.ok(open.h <= 800 * 0.5 + 1, 'the open sheet is at most half the screen, so the floor stays in sight ' + JSON.stringify(open));
         assert.equal(await val(page, `getComputedStyle(document.querySelector('.filters')).display`), 'flex');
-        await val(page, `document.getElementById('tab-tasks').focus(); true`);
+        await val(page, `document.getElementById('tab-activity').focus(); true`);
         await page.key('Escape');
         await page.waitFor(`!document.getElementById('side-panel').classList.contains('is-open')`);
         assert.equal(await val(page, `document.activeElement.id`), 'sheet-toggle');
-        await val(page, `document.getElementById('tab-tasks').click(); true`);
+        await val(page, `document.getElementById('tab-activity').click(); true`);
         await page.waitFor(`document.getElementById('side-panel').classList.contains('is-open')`);
         await page.viewport(1440, 900, { touch: false });
         await page.waitFor(`!document.getElementById('side-panel').classList.contains('is-open')`);
@@ -235,17 +233,17 @@ module.exports = [
         assert.ok(btn.w >= 44 && btn.h >= 44, 'menu button size ' + JSON.stringify(btn));
         await val(page, `document.getElementById('btn-menu').click(); true`);
         assert.equal(await val(page, `document.getElementById('btn-menu').getAttribute('aria-expanded')`), 'true');
-        assert.deepEqual(await val(page, `[...document.querySelectorAll('#menu-pop .menu-item')].map((b) => b.textContent)`), ['Folder & Runner', 'Gerak berkurang', 'Tentang'], 'Settings, Restart and Stop are in the gear menu, not here');
-        assert.equal(await val(page, `document.activeElement.textContent`), 'Folder & Runner');
-        await page.key('ArrowDown');
+        assert.deepEqual(await val(page, `[...document.querySelectorAll('#menu-pop .menu-item')].map((b) => b.textContent)`), ['Gerak berkurang', 'Tentang'], 'Restart and Stop are in the gear menu, not here');
         assert.equal(await val(page, `document.activeElement.textContent`), 'Gerak berkurang');
+        await page.key('ArrowDown');
+        assert.equal(await val(page, `document.activeElement.textContent`), 'Tentang');
         // the gear menu: Stop asks first, and Batal comes back to the menu without stopping anything
         await val(page, `document.getElementById('btn-menu').click(); window.__stopped = 0; window.__stop = stopServer; stopServer = async () => { window.__stopped++; }; document.getElementById('btn-settings').click(); document.getElementById('btn-stop').click(); true`);
         assert.match(await val(page, `document.querySelector('#gear-pop .confirm-row').textContent`), /Hentikan server/);
         assert.equal(await val(page, `document.getElementById('gear-pop').hidden`), false);
         await val(page, `document.querySelector('#gear-pop .confirm-row .btn--secondary').click(); true`);
         assert.equal(await val(page, `window.__stopped`), 0);
-        assert.equal(await val(page, `document.querySelectorAll('#gear-pop [role=menuitem]').length`), 3);
+        assert.equal(await val(page, `document.querySelectorAll('#gear-pop [role=menuitem]').length`), 2);
         await val(page, `document.getElementById('btn-stop').click(); document.querySelector('#gear-pop .confirm-row .btn--danger').click(); true`);
         assert.equal(await val(page, `window.__stopped`), 1, 'Stop after the confirmation');
         await val(page, `stopServer = window.__stop; true`);
@@ -258,10 +256,6 @@ module.exports = [
         await page.key('Escape');
         assert.equal(await val(page, `document.getElementById('menu-pop').hidden`), true);
         assert.equal(await val(page, `document.activeElement.id`), 'btn-menu');
-        // Folder induk opens the dialog from the gear menu
-        await val(page, `document.getElementById('btn-settings').click(); document.getElementById('gear-folder').click(); true`);
-        await page.waitFor(`document.getElementById('settings-dialog').open`);
-        await val(page, `closeSettings(); true`);
         // Tentang
         await val(page, `document.getElementById('btn-menu').click(); [...document.querySelectorAll('#menu-pop .menu-item')].find((b) => b.textContent === 'Tentang').click(); true`);
         await page.waitFor(`document.getElementById('about-dialog').open`);
@@ -314,8 +308,8 @@ module.exports = [
       try {
         await phone(page);
         await page.waitFor(`layout.cols === 0`);
-        // the busiest state: the dock open with a target, the sheet open with task cards
-        await val(page, `dockInput.focus(); dock.chips = ['lead-qa']; renderChips(); setDockState('expanded'); OfficeTasks.enqueue(taskStore, { text: 'x', targets: ['lead-qa', 'lead-ui'], folder: 'f', runner: 'claude' }, Date.now()); tasksChanged(); selectTab(tabButtons[0], false); setSheet(true); true`);
+        // the busiest state: the sheet open with task cards
+        await val(page, `OfficeTasks.enqueue(taskStore, { text: 'x', targets: ['lead-qa', 'lead-ui'], folder: 'f', runner: 'claude' }, Date.now()); tasksChanged(); selectTab(tabButtons[0], false); setSheet(true); true`);
         await page.sleep(500);
         const small = await val(page, `(() => {
           const out = [];

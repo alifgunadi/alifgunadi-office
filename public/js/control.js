@@ -210,7 +210,6 @@ function finishWalk(a) {
     m.mode = 'conversing';
     m.facing = [0, -1]; // looks at the owner behind the desk
     announce('AlifGunadi menghampiri ' + roleOf(t.id).label);
-    if (typeof onConversationStart === 'function') onConversationStart(t.id);
   } else {
     m.mode = 'standing';
   }

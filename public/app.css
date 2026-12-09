@@ -517,195 +517,6 @@ aside {
   border: 0;
 }
 
-/* ---------- prompt dock (over the bottom of the stage) ---------- */
-
-.dock {
-  position: absolute;
-  left: calc(2 * var(--space-4) + 200px); /* clear of the AlifGunadi card */
-  right: calc(var(--space-4) + 17px);
-  bottom: var(--space-4);
-  max-width: 820px;
-  margin: 0 auto;
-  padding: var(--space-3);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  background: var(--color-paper);
-  border-radius: var(--radius-16);
-  box-shadow: var(--shadow-float);
-}
-
-.dock-sim {
-  margin: 0;
-  padding: var(--space-1) var(--space-3);
-  font-size: var(--fs-11);
-  line-height: var(--lh-14);
-  color: var(--color-waiting-fg);
-  background: var(--color-waiting-bg);
-  border-radius: var(--radius-8);
-}
-
-.dock-who {
-  margin: 0;
-  font-size: var(--fs-13);
-  line-height: var(--lh-16);
-  font-weight: 800;
-}
-
-.dock-row {
-  display: flex;
-  flex-wrap: wrap; /* the targets take their own line, so the text field is never squeezed to a sliver */
-  align-items: center;
-  gap: var(--space-2);
-  min-width: 0;
-}
-
-.dock-at {
-  flex: none;
-  width: var(--ctl-24);
-  text-align: center;
-  font-weight: 800;
-  color: var(--color-muted);
-}
-
-.dock[data-state="compact"] .dock-chips,
-.dock[data-state="compact"] .expanded-only,
-.dock[data-state="compact"] .dock-hint:empty,
-.dock[data-state="compact"] .dock-who {
-  display: none;
-}
-
-.dock-chips {
-  display: flex;
-  flex: 1 1 calc(100% - var(--ctl-24) - var(--space-2)); /* next to the @, on a line of their own */
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.dock-chips:empty {
-  display: none;
-}
-
-.target-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  height: var(--ctl-32);
-  padding: 0 var(--space-1) 0 var(--space-3);
-  font-size: var(--fs-12);
-  line-height: var(--lh-16);
-  font-weight: 800;
-  color: var(--color-danger-fg);
-  background: var(--color-danger-bg);
-  border: 1px solid var(--color-danger-border);
-  border-radius: var(--radius-pill);
-}
-
-.target-chip button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--ctl-24);
-  height: var(--ctl-24);
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  background: transparent;
-  border: 0;
-  border-radius: 50%;
-  cursor: pointer;
-}
-
-.dock-field {
-  position: relative;
-  flex: 1 1 280px;
-  min-width: 200px;
-}
-
-.dock-field textarea {
-  display: block;
-  width: 100%;
-  min-height: var(--ctl-36);
-  max-height: 120px;
-  padding: 7px var(--space-3);
-  font: 500 var(--fs-13) / var(--lh-20) var(--font);
-  color: var(--color-ink);
-  background: var(--color-wash);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-8);
-  resize: none;
-}
-
-.dock-field textarea[aria-invalid="true"] {
-  border-color: var(--color-danger-fg);
-  background: var(--color-paper);
-}
-
-.dock-pick {
-  position: relative;
-  flex: none;
-}
-
-.dock-select {
-  max-width: 190px;
-}
-
-.dock-select strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 110px;
-}
-
-.dock-select svg {
-  width: 16px;
-  height: 16px;
-  flex: none;
-}
-
-.dock-send {
-  flex: none;
-  min-width: 108px; /* the label changes to "Mengirim…" without the layout moving */
-}
-
-.dock-hint {
-  margin: 0;
-  min-height: 0;
-  font-size: var(--fs-12);
-  line-height: var(--lh-16);
-  font-weight: 700;
-  color: var(--color-muted);
-}
-
-.dock-hint[data-kind="error"] {
-  color: var(--color-danger-fg);
-}
-
-.dock-hint[data-kind="ok"] {
-  color: var(--color-done-fg);
-}
-
-.dock-hint[data-kind="preview"] {
-  color: var(--color-done-fg);
-}
-
-.dock-confirm {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  font-weight: 800;
-  background: var(--color-wash);
-  border-radius: var(--radius-12);
-}
-
-.dock-confirm span {
-  flex: 1;
-  min-width: 160px;
-}
 
 .popover {
   position: absolute;
@@ -726,61 +537,6 @@ aside {
 
 .popover--menu {
   min-width: 220px;
-}
-
-.popover .group {
-  padding: var(--space-2) var(--space-2) var(--space-1);
-  font-size: var(--fs-11);
-  line-height: var(--lh-14);
-  font-weight: 800;
-  letter-spacing: .04em;
-  text-transform: uppercase;
-  color: var(--color-muted);
-}
-
-.popover [role="option"] {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  min-height: var(--ctl-32);
-  padding: 0 var(--space-2);
-  font-size: var(--fs-13);
-  line-height: var(--lh-16);
-  font-weight: 700;
-  border-radius: var(--radius-8);
-  cursor: pointer;
-}
-
-.popover [role="option"] small {
-  font-weight: 500;
-  color: var(--color-muted);
-}
-
-.popover [role="option"].is-active,
-.popover [role="option"]:hover {
-  background: var(--color-running-bg);
-  color: var(--color-running-fg);
-}
-
-.popover [role="option"][aria-selected="true"]::after {
-  content: "✓";
-  margin-left: auto;
-}
-
-.popover [aria-disabled="true"] {
-  color: var(--color-disabled-fg);
-  cursor: default;
-}
-
-.popover .rule {
-  height: 1px;
-  margin: var(--space-1) 0;
-  background: var(--color-line);
-}
-
-@media (pointer: coarse), (any-pointer: coarse) {
-  .popover [role="option"] { min-height: var(--ctl-44); }
 }
 
 /* ---------- task cards (side panel) ---------- */
@@ -960,19 +716,9 @@ aside {
     flex-direction: column;
   }
 
-  /* the dock sits under the stage instead of over it, and the stage keeps the rest */
+  /* the stage keeps the rest */
   .stage-wrap {
     flex-direction: column;
-  }
-
-  .dock {
-    position: static;
-    flex: none;
-    max-width: none;
-    margin: 0;
-    border-radius: 0;
-    box-shadow: none;
-    border-top: 1px solid var(--color-line);
   }
 
   .me-card {
@@ -1100,27 +846,11 @@ aside {
   .legend {
     max-width: calc(100% - 300px);
   }
-
-  .dock {
-    padding: var(--space-2);
-  }
-
-  .dock[data-state="compact"] .dock-row {
-    min-height: var(--ctl-44);
-  }
-
-  .dock[data-state="compact"] .dock-field textarea {
-    min-height: var(--ctl-44);
-  }
-
-  .dock[data-state="compact"] .btn--lg {
-    --btn-h: var(--ctl-44);
-  }
 }
 
 @media (max-width: 900px) {
   :root {
-    /* how much of the bottom sheet shows when it is closed: the grabber and the tabs, nothing else (the count is on the Tasks tab) */
+    /* how much of the bottom sheet shows when it is closed: the grabber and the tabs, nothing else */
     --peek-base: 108px;
     /* extra room kept clear at the bottom for a browser toolbar that floats over the page (iPhone Safari); set by responsive.js */
     --bar-clear: 0px;
@@ -1157,7 +887,7 @@ aside {
     margin: auto;
   }
 
-  /* below the stage: "Fokus ke meja" with a chip per desk, then the camera bar, then the dock */
+  /* below the stage: "Fokus ke meja" with a chip per desk, then the camera bar */
   .focus-wrap {
     display: flex;
     flex: none;
@@ -1234,64 +964,6 @@ aside {
     z-index: 6;
   }
 
-  .dock {
-    margin: 0 var(--space-3) var(--space-3);
-    border: 0;
-    border-radius: var(--radius-16);
-    box-shadow: var(--shadow-card);
-  }
-
-  /* target chip, field and send on the first line; Folder and Runner on the second */
-  .dock-row {
-    flex-wrap: wrap;
-  }
-
-  .dock-chips {
-    flex: none;
-    max-width: 100%;
-    order: 1;
-  }
-
-  .dock-field {
-    flex: 1 1 120px;
-    min-width: 0;
-    order: 2;
-  }
-
-  .dock-send {
-    flex: none;
-    min-width: 72px;
-    order: 3;
-  }
-
-  .dock-pick {
-    flex: 1 1 40%;
-    order: 4;
-  }
-
-  .dock-pick .dock-select {
-    width: 100%;
-    max-width: none;
-  }
-
-  .dock-at {
-    display: none;
-  }
-
-  .dock-field textarea {
-    min-height: var(--ctl-44);
-    scrollbar-width: none;
-  }
-
-  .target-chip {
-    height: var(--ctl-44);
-  }
-
-  .target-chip button {
-    width: var(--ctl-44);
-    height: var(--ctl-44);
-  }
-
   /* the side panel is a sheet over the bottom of the screen: a peek with the grabber and the tabs, opened to most of the height */
   aside {
     position: fixed;
@@ -1299,7 +971,7 @@ aside {
     right: 0;
     bottom: 0;
     z-index: 30;
-    height: min(50dvh, 440px); /* half the screen at most: the floor, the camera bar and the dock stay in sight */
+    height: min(50dvh, 440px); /* half the screen at most: the floor and the camera bar stay in sight */
     padding-top: 0;
     padding-bottom: var(--bar-clear);
     border-top: 1px solid var(--color-line);
@@ -1397,7 +1069,7 @@ html.reduce-motion *::after {
   }
 }
 
-/* ---------- settings dialog ---------- */
+/* ---------- dialogs (About) ---------- */
 
 .dialog {
   width: min(508px, calc(100vw - 2 * var(--space-4)));
@@ -1440,131 +1112,9 @@ html.reduce-motion *::after {
   gap: var(--space-2);
 }
 
-.dialog-label {
-  font-size: var(--fs-13);
-  line-height: var(--lh-16);
-  font-weight: 800;
-}
-
-.dialog-lead,
-.dialog-source,
-.dialog-status {
+.dialog-lead {
   margin: 0;
   font-size: var(--fs-12);
   line-height: var(--lh-16);
   color: var(--color-muted);
 }
-
-.dialog-status {
-  min-height: var(--lh-16);
-  font-weight: 700;
-}
-
-.dialog-status[data-kind="error"] { color: var(--color-danger-fg); }
-.dialog-status[data-kind="ok"] { color: var(--color-done-fg); }
-
-.dialog-input {
-  height: var(--ctl-36);
-  padding: 0 var(--space-3);
-  font: inherit;
-  font-size: var(--fs-13);
-  color: var(--color-ink);
-  background: var(--color-paper);
-  border: 1px solid var(--color-control-border);
-  border-radius: var(--radius-8);
-}
-
-.dialog-input[aria-invalid="true"] { border-color: var(--color-danger-border); }
-.dialog-input:disabled { background: var(--color-wash); color: var(--color-muted); }
-
-.dialog-foot {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-.dialog-spacer { flex: 1; }
-
-/* ---------- context from links (Jira, Figma, Penpot) ---------- */
-
-.context-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.context-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  min-height: var(--ctl-32);
-  max-width: 100%;
-  padding: 0 var(--space-1) 0 var(--space-3);
-  font-size: var(--fs-12);
-  line-height: var(--lh-16);
-  font-weight: 700;
-  color: var(--color-done-fg);
-  background: var(--color-done-bg);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-pill);
-}
-
-.context-chip.is-loading { color: var(--color-muted); background: var(--color-wash); }
-.context-chip.is-error { color: var(--color-danger-fg); background: var(--color-danger-bg); border-color: var(--color-danger-border); }
-
-.context-label {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.context-off {
-  flex: none;
-  min-height: var(--ctl-24);
-  padding: 0 var(--space-2);
-  font: inherit;
-  font-size: var(--fs-11);
-  font-weight: 800;
-  color: inherit;
-  background: transparent;
-  border: 1px solid currentColor;
-  border-radius: var(--radius-pill);
-  cursor: pointer;
-}
-
-@media (pointer: coarse), (any-pointer: coarse) {
-  .context-chip { min-height: var(--ctl-44); }
-  .context-off { min-height: var(--ctl-36); }
-}
-
-.context-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow-y: auto;
-  min-height: 0;
-}
-
-.context-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--space-3);
-  background: var(--color-paper);
-  border: 1px solid var(--color-line);
-  border-left: 4px solid var(--color-done-solid);
-  border-radius: var(--radius-12);
-  overflow-wrap: anywhere;
-}
-
-.context-item.is-error { border-left-color: var(--color-danger-border); }
-.context-item.is-loading { border-left-color: var(--color-muted); }
-.context-item small { color: var(--color-muted); }
