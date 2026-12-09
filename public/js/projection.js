@@ -118,6 +118,9 @@ function sideFace(side, x0, y0, x1, y1, z0, z1) {
 const FRONT_SIDE = ['+y', '+x', '-y', '-x'];
 const FLANK_SIDE = ['+x', '-y', '-x', '+y'];
 
+// The ink line round the face that was just filled (toon style of the pet, see shading.js).
+function boxInk() { ctx.lineWidth = 0.9; ctx.lineJoin = 'round'; ctx.strokeStyle = TOON_INK; ctx.stroke(); }
+
 // Extruded box: lit top, front face and shaded side face (which sides those are depends on the camera turn). o.glass = translucent; o.top / o.flank = exact colours of the top and the shaded side.
 function box(x0, y0, x1, y1, z0, z1, col, o) {
   o = o || {};
@@ -127,12 +130,15 @@ function box(x0, y0, x1, y1, z0, z1, col, o) {
   const sm = !!o.smooth && SMOOTH_SHADING && !g;
   const front = sideFace(FRONT_SIDE[P.rot], x0, y0, x1, y1, z0, z1);
   fillPoly(front, g ? 'rgba(160,215,240,0.30)' : sm ? smoothFace(front, col, 0.5) : col);
+  if (sm && TOON_SHADING) boxInk();
   if (P.s > 0) {
     const flank = sideFace(FLANK_SIDE[P.rot], x0, y0, x1, y1, z0, z1), fc = o.flank || mix(col, -0.22);
     fillPoly(flank, g ? 'rgba(120,190,225,0.38)' : sm ? smoothFace(flank, fc, 0.5) : fc);
+    if (sm && TOON_SHADING) boxInk();
   }
   const topFace = [pj(x0, y0, z1), pj(x1, y0, z1), pj(x1, y1, z1), pj(x0, y1, z1)], tc = o.top || mix(col, 0.16);
   fillPoly(topFace, g ? 'rgba(235,248,255,0.65)' : sm ? smoothFace(topFace, tc, 0.35) : tc);
+  if (sm && TOON_SHADING) boxInk();
   if (g) {
     ctx.strokeStyle = 'rgba(255,255,255,0.9)';
     ctx.lineWidth = 1;

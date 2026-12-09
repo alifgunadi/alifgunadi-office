@@ -8,11 +8,29 @@
 // switch is only on during drawChar. A colour that is not a plain #rrggbb or rgb(r, g, b) (a gradient, rgba) is used as it is.
 
 let SMOOTH_SHADING = true; // false: the characters are drawn flat again
+let TOON_SHADING = false;  // true (with SMOOTH_SHADING on): cel shading instead of soft gradients: hard bands of light, mid and shadow, and an ink outline
+const TOON_KEY = 'alifgunadi-office.toon';
+try { TOON_SHADING = localStorage.getItem(TOON_KEY) === '1'; } catch { /* storage blocked */ }
+const TOON_INK = 'rgba(38,24,28,0.9)', TOON_LINE = 1.15; // outline colour and width (in the units of the character, so it grows with the zoom)
 let shading = false;       // on while a character is drawn
 let shadeFlip = false;     // that character is mirrored (scale(-k, k)): the light must still come from the left of the screen
 
 const SHADE_HI = 0.26, SHADE_LO = 0.32; // how much lighter the lit side and how much darker the far side are than the colour itself
 const shadeCache = new Map();
+
+// Put the three colours on a gradient: soft (smooth) or in hard bands (toon). `bands` are the two places where the colour changes in toon.
+function addShadeStops(g, s, bands) {
+  if (!TOON_SHADING) { g.addColorStop(0, s.hi); g.addColorStop(0.5, s.mid); g.addColorStop(1, s.lo); return; }
+  const a = bands[0], b = bands[1];
+  g.addColorStop(0, s.hi); g.addColorStop(a, s.hi); g.addColorStop(a, s.mid); g.addColorStop(b, s.mid); g.addColorStop(b, s.lo); g.addColorStop(1, s.lo);
+}
+
+// The outline of the current path in toon mode (nothing otherwise).
+function toonInk() {
+  if (!shading || !TOON_SHADING) return;
+  ctx.lineWidth = TOON_LINE; ctx.lineJoin = 'round'; ctx.strokeStyle = TOON_INK;
+  ctx.stroke();
+}
 
 function parseShadeColor(c) {
   if (typeof c !== 'string') return null;
@@ -43,7 +61,7 @@ function shadeLinear(col, x0, y0, x1, y1) {
   const s = shadeStops(col);
   if (!s) return col;
   const g = ctx.createLinearGradient(shadeFlip ? x1 : x0, y0, shadeFlip ? x0 : x1, y1);
-  g.addColorStop(0, s.hi); g.addColorStop(0.5, s.mid); g.addColorStop(1, s.lo);
+  addShadeStops(g, s, [0.24, 0.62]);
   return g;
 }
 
@@ -54,7 +72,8 @@ function shadeRadial(col, cx, cy, rx, ry) {
   if (!s) return col;
   const R = Math.max(rx, ry) * 1.25, lx = shadeFlip ? 0.3 : -0.3;
   const g = ctx.createRadialGradient(cx + lx * rx, cy - 0.35 * ry, 0, cx, cy, R);
-  g.addColorStop(0, s.hi); g.addColorStop(0.55, s.mid); g.addColorStop(1, s.lo);
+  if (TOON_SHADING) addShadeStops(g, s, [0.3, 0.64]);
+  else { g.addColorStop(0, s.hi); g.addColorStop(0.55, s.mid); g.addColorStop(1, s.lo); }
   return g;
 }
 
@@ -71,17 +90,17 @@ function shadeLimb(col, x0, y0, x1, y1, w) {
   if (toLight < 0) { nx = -nx; ny = -ny; }
   const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, h = w / 2;
   const g = ctx.createLinearGradient(mx + nx * h, my + ny * h, mx - nx * h, my - ny * h);
-  g.addColorStop(0, s.hi); g.addColorStop(0.5, s.mid); g.addColorStop(1, s.lo);
+  addShadeStops(g, s, [0.3, 0.64]);
   return g;
 }
 
 // Fill the current path with a shaded colour: a blob (ellipse-like) or a box-like shape.
-function fillBlob(col, cx, cy, rx, ry) { ctx.fillStyle = shadeRadial(col, cx, cy, rx, ry); ctx.fill(); }
-function fillLin(col, x0, y0, x1, y1) { ctx.fillStyle = shadeLinear(col, x0, y0, x1, y1); ctx.fill(); }
+function fillBlob(col, cx, cy, rx, ry) { ctx.fillStyle = shadeRadial(col, cx, cy, rx, ry); ctx.fill(); toonInk(); }
+function fillLin(col, x0, y0, x1, y1) { ctx.fillStyle = shadeLinear(col, x0, y0, x1, y1); ctx.fill(); toonInk(); }
 
 // The soft contact shadow under a standing character: a radial fade instead of a flat ellipse. Local coordinates of the character.
 function groundBlob(x, y, rx, ry) {
-  if (!SMOOTH_SHADING) {
+  if (!SMOOTH_SHADING || TOON_SHADING) {
     ctx.fillStyle = 'rgba(31,42,55,0.18)';
     ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); ctx.fill();
     return;
@@ -104,6 +123,7 @@ function floorBlob(cx, cy, fw, rt, a, b) {
     const t = (i / 20) * TAU, u = Math.cos(t) * a, v = Math.sin(t) * b;
     pts.push(pj(x + fw[0] * u + rt[0] * v, y + fw[1] * u + rt[1] * v, 0));
   }
+  if (TOON_SHADING) { fillPoly(pts, 'rgba(31,42,55,0.2)'); return; } // a flat shadow, with a hard edge
   const c = pj(x, y, 0);
   let R = 1;
   for (const p of pts) R = Math.max(R, Math.hypot(p[0] - c[0], p[1] - c[1]));
@@ -121,6 +141,20 @@ function smoothFace(pts, col, amount) {
   for (const p of pts) { if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
   if (!(y1 - y0 > 0.5)) return col;
   const g = ctx.createLinearGradient(0, y0, 0, y1);
-  g.addColorStop(0, s.hi); g.addColorStop(0.5, s.mid); g.addColorStop(1, s.lo);
+  addShadeStops(g, s, [0.3, 0.7]);
   return g;
+}
+
+// The on/off item of the gear menu (the choice is kept in localStorage).
+if (typeof document !== 'undefined') {
+  const toonBtn = document.getElementById('btn-toon');
+  if (toonBtn) {
+    toonBtn.setAttribute('aria-checked', String(TOON_SHADING));
+    toonBtn.addEventListener('click', () => {
+      TOON_SHADING = !TOON_SHADING;
+      try { localStorage.setItem(TOON_KEY, TOON_SHADING ? '1' : '0'); } catch { /* storage blocked */ }
+      toonBtn.setAttribute('aria-checked', String(TOON_SHADING));
+      if (typeof renderNow === 'function' && typeof booted !== 'undefined' && booted) renderNow();
+    });
+  }
 }

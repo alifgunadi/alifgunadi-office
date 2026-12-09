@@ -1,6 +1,6 @@
 'use strict';
 
-// ---------- the pet: a small voxel Charizard that always follows AlifGunadi ----------
+// ---------- the pet: a small voxel dragon (an original design: obsidian scales, bone horns and spikes, glowing eyes) that always follows AlifGunadi ----------
 // It is made of axis-aligned boxes drawn with box() (projection.js), so it turns with the camera and takes its place in the depth sort
 // like any other item. It lives only in this page (nothing is sent to the server). Where it stands and which way it faces:
 // pet-follow.js. It walks on the same navigation grid as AlifGunadi, so it goes round desks and through doors.
@@ -8,13 +8,15 @@
 const PET_SPEED = 165;       // world units per second (a little faster than AlifGunadi, so it can catch up)
 const PET_TRIES = 5;         // candidate places tried per plan
 const PET_STRIDE = 0.11;
+const PET_SPOT_DX = 70;       // its place in front of the desk is this far (times the desk scale) to the side of the middle, beside the name plate...
+const PET_SPOT_NOSE = 36;    // ...and this much farther, because it faces the desk and its nose (about 40 long) must not cover the plate
 const PET_SCALE = 1.25;      // the model below is built in small units; this makes it a good deal taller than a person at a desk
 
 const pet = { ready: false, key: '', x: 0, y: 0, face: [0, 1], path: null, d: 0, moving: false, dist: 0, nextPlan: 0, goal: null };
 
 const PET_COLORS = {
-  body: '#f2873a', dark: '#d96a1c', snout: '#f6a55a', belly: '#f8e3b0', bellyLine: '#e3c27d', claw: '#f3ead2',
-  wing: '#2a8f9a', wingTip: '#52c0b6', flame: '#e63e2a', flameMid: '#f59a23', core: '#ffd84a', eye: '#1f2937', white: '#ffffff',
+  body: '#3b3e52', dark: '#22242f', scale: '#5d2434', belly: '#a24f30', bellyLine: '#7d3a22', bone: '#eadfc6',
+  wing: '#7a1f31', wingEdge: '#a82a3b', eye: '#ff4020', eyeCore: '#ffd84a', ember: '#ff7a1f',
 };
 
 function petCumulative(pts) {
@@ -31,7 +33,7 @@ function petOwner(a) {
   const p = layout.byId.get(MAIN_ID);
   if (p && !a.man && a.s <= 0.5) {
     const f = deskFront(p);
-    owner.spots = [[f[0] - 70 * p.k, f[1] + 6 * p.k], [f[0] + 70 * p.k, f[1] + 6 * p.k]];
+    owner.spots = [[f[0] - PET_SPOT_DX * p.k - PET_SPOT_NOSE, f[1] + 6 * p.k], [f[0] + PET_SPOT_DX * p.k + PET_SPOT_NOSE, f[1] + 6 * p.k]];
   }
   return owner;
 }
@@ -109,8 +111,15 @@ const petSettledFor = (owner) => !!pet.goal && Math.hypot(owner.x - pet.goal.for
 // The item for the depth sort of render() in scene.js, or null while there is nothing to draw.
 function petItem() {
   if (!pet.ready) return null;
-  const f = pjr(pet.x, pet.y, 0), vc = viewXY(pet.x, pet.y), vr = viewRect(pet.x - 18, pet.y - 18, pet.x + 18, pet.y + 18);
-  return { x0: vr[0], x1: vr[2], y0: vr[1], y1: vr[3], k: P.s > 0 ? vc[0] + vc[1] : vc[1], sb: [f[0] - 64, f[1] - 92, f[0] + 64, f[1] + 18], draw: drawPet };
+  // the sort rectangle is the real footprint (tail to nose, a little wider than the body), not a small square: a long animal beside a desk
+  // must be put in front of or behind the desk as a whole. Its tie-break key is the near corner of that footprint, not its middle: with the
+  // middle, a pet in front of the desk and to the left of AlifGunadi could be drawn before the desk (the head vanished behind it).
+  const fw = pet.face, rt = [-fw[1], fw[0]], S = PET_SCALE;
+  const ca = [-52 * S, -14 * S], cb = [32 * S, 14 * S];
+  const xa = pet.x + fw[0] * ca[0] + rt[0] * ca[1], ya = pet.y + fw[1] * ca[0] + rt[1] * ca[1];
+  const xb = pet.x + fw[0] * cb[0] + rt[0] * cb[1], yb = pet.y + fw[1] * cb[0] + rt[1] * cb[1];
+  const f = pjr(pet.x, pet.y, 0), vr = viewRect(Math.min(xa, xb), Math.min(ya, yb), Math.max(xa, xb), Math.max(ya, yb));
+  return { x0: vr[0], x1: vr[2], y0: vr[1], y1: vr[3], k: P.s > 0 ? vr[2] + vr[3] : vr[3], sb: [f[0] - 84, f[1] - 104, f[0] + 84, f[1] + 20], draw: drawPet };
 }
 
 function drawPet() {
@@ -129,64 +138,74 @@ function drawPet() {
 
   const t = animT, walking = pet.moving;
   const phase = pet.dist * PET_STRIDE;
-  const swing = walking ? Math.sin(phase) * 3.5 : 0;
-  const bob = walking ? Math.abs(Math.sin(phase)) * 1.6 : Math.sin(t / 600) * 0.5;
-  const flap = Math.sin(t / (walking ? 110 : 420)) * (walking ? 4 : 1.6);
-  const sway = Math.sin(t / 380) * 3, flick = Math.sin(t / 90) * 2.2;
+  const swing = walking ? Math.sin(phase) * 3.2 : 0;
+  const bob = walking ? Math.abs(Math.sin(phase)) * 1.4 : Math.sin(t / 700) * 0.5;
+  const flap = Math.sin(t / (walking ? 120 : 520)) * (walking ? 4.5 : 1.8);
+  const sway = Math.sin(t / 420) * 3, snarl = Math.sin(t / 900) > 0.92 ? 1.4 : 0; // now and then the jaw drops a little
 
-  // legs with claws, body, belly with its plates
-  for (const s of [-1, 1]) {
-    const v0 = s < 0 ? -10 : 3, v1 = s < 0 ? -3 : 10, sw = s * swing;
-    add(-5 + sw, 6 + sw, v0, v1, 0, 11, C.dark);
-    add(6 + sw, 9.5 + sw, v0 + 0.5, v1 - 0.5, 0, 3.2, C.claw);
+  // four legs (diagonal pairs swing together) ending in bone claws
+  for (const [u0, sx] of [[5, 1], [-15, -1]]) {
+    for (const s of [-1, 1]) {
+      const v0 = s < 0 ? -9.5 : 4, v1 = s < 0 ? -4 : 9.5, sw = s * sx * swing;
+      const front = sx > 0, len = front ? 7 : 9;
+      add(u0 + sw, u0 + len + sw, v0, v1, 3.5, 15, C.body);
+      add(u0 + len - 0.5 + sw, u0 + len + 3 + sw, v0 + 0.5, v1 - 0.5, 0, 3, C.bone);
+    }
   }
-  add(-10, 10, -10, 10, 9 + bob, 32 + bob, C.body);
-  add(10, 11.8, -7, 7, 10 + bob, 30 + bob, C.belly);
-  for (const z of [14, 19, 24]) add(10, 12.1, -7, 7, z + bob, z + 1.2 + bob, C.bellyLine);
-  // arms with claws
+  // body, chest plate with its ribs, belly
+  add(-15, 14, -7.5, 7.5, 12 + bob, 27 + bob, C.body);
+  add(14, 15.6, -5.5, 5.5, 13 + bob, 26 + bob, C.belly);
+  for (const z of [16, 20, 24]) add(14, 16, -5.5, 5.5, z + bob, z + 1 + bob, C.bellyLine);
+  add(-15, 14, -4.5, 4.5, 10.8 + bob, 12 + bob, C.belly);
+  // spine ridge: scale plates with bone spikes, tall at the shoulders and shrinking towards the tail
+  [[10, 5], [4, 6.5], [-2, 6], [-8, 5], [-13, 3.6]].forEach(([u, h]) => {
+    add(u - 2, u + 2, -2.6, 2.6, 27 + bob, 28.4 + bob, C.scale);
+    add(u - 1, u + 1, -1, 1, 28.4 + bob, 28.4 + h + bob, C.bone);
+  });
+  // neck rising in two steps, head, jaw, fangs, brow, glowing eyes, swept-back horns
+  add(11, 18, -5, 5, 24 + bob, 34 + bob, C.body);
+  add(14, 21, -4.6, 4.6, 32 + bob, 41 + bob, C.body);
+  add(12, 20, -1.2, 1.2, 41 + bob, 44 + bob, C.bone);   // neck spike
+  add(19, 27.5, -5, 5, 36 + bob, 44 + bob, C.body);      // the head
+  add(27.5, 31.4, -3.6, 3.6, 37.4 + bob, 42.2 + bob, C.dark); // the snout
+  add(26, 30.2, -3.2, 3.2, 34.4 - snarl + bob, 37.4 + bob, C.dark); // the lower jaw
+  add(29.6, 30.6, -2.8, -1.6, 35.2 - snarl + bob, 38 + bob, C.bone); // fangs
+  add(29.6, 30.6, 1.6, 2.8, 35.2 - snarl + bob, 38 + bob, C.bone);
+  add(27.5, 29.8, -2, 2, 36.4 - snarl + bob, 37.6 + bob, C.ember);   // the glow in its mouth
+  add(28, 31.6, -3.6, -0.6, 42.2 + bob, 43.6 + bob, C.scale);        // brow ridge: heavy and level, so it frowns
+  add(28, 31.6, 0.6, 3.6, 42.2 + bob, 43.6 + bob, C.scale);
   for (const s of [-1, 1]) {
-    const v0 = s < 0 ? -14 : 10, v1 = s < 0 ? -10 : 14;
-    add(1, 8, v0, v1, 18 + bob, 28 + bob, C.body);
-    add(8, 11, v0 + 0.8, v1 - 0.8, 19 + bob, 24 + bob, C.claw);
+    const e0 = s < 0 ? -3.6 : 1.2, e1 = s < 0 ? -1.2 : 3.6;
+    add(26.6, 31.8, e0, e1, 39.4 + bob, 41.4 + bob, C.eye);        // narrow slit, seen from the front
+    add(26.6, 31.9, e0 + 0.7, e1 - 0.7, 39.8 + bob, 40.9 + bob, C.eyeCore);
+    add(23, 27, s < 0 ? -5.8 : 5, s < 0 ? -5 : 5.8, 39.4 + bob, 41.4 + bob, C.eye); // seen from the side
+    const h0 = s < 0 ? -4.8 : 2.6, h1 = s < 0 ? -2.6 : 4.8;
+    add(15, 23, h0, h1, 44 + bob, 47 + bob, C.bone);               // horn base, rising
+    add(8, 15, h0 + 0.5, h1 - 0.5, 46.5 + bob, 49.5 + bob, C.bone);
+    add(2, 8, h0 + 1, h1 - 1, 49 + bob, 51.6 + bob, C.bone);       // its tip, far behind the head
   }
-  // neck, head, brow, snout, jaw, nostrils, horns, eyes
-  add(4, 12, -5, 5, 30 + bob, 41 + bob, C.body);
-  add(6, 18, -6.5, 6.5, 38 + bob, 51 + bob, C.body);
-  add(16, 19.6, -6, 6, 49.5 + bob, 51.5 + bob, C.dark);
-  add(18, 24, -4.2, 4.2, 39 + bob, 46.5 + bob, C.snout);
-  add(17, 23, -3.8, 3.8, 37 + bob, 39 + bob, C.dark);
-  add(24, 24.8, -2.4, -1.2, 43 + bob, 44.6 + bob, C.eye);
-  add(24, 24.8, 1.2, 2.4, 43 + bob, 44.6 + bob, C.eye);
-  for (const s of [-1, 1]) {
-    const v0 = s < 0 ? -5.2 : 2, v1 = s < 0 ? -2 : 5.2, p0 = s < 0 ? -5 : 3.4, p1 = s < 0 ? -3.4 : 5;
-    add(18, 18.9, v0, v1, 45.5 + bob, 49.5 + bob, C.white);       // the eye
-    add(18, 19.5, p0, p1, 46 + bob, 49 + bob, C.eye);               // the pupil
-    add(13, 16.5, s < 0 ? -7.4 : 6.5, s < 0 ? -6.5 : 7.4, 45 + bob, 49 + bob, C.eye); // seen from the side
-    const h0 = s < 0 ? -5.5 : 3, h1 = s < 0 ? -3 : 5.5;
-    add(-2, 8, h0, h1, 51 + bob, 54 + bob, C.dark);                 // horn
-    add(-5, -2, h0 + 0.4, h1 - 0.4, 53 + bob, 56 + bob, C.dark);   // its tip
-  }
-  // wings: a V on the back, three steps outwards, each with a dark spar on its top edge
+  // wings: big, angular, held up and open; dark spars on the edges, a barbed tip
   for (const s of [-1, 1]) {
     const w = (a, b) => (s < 0 ? [-b, -a] : [a, b]);
-    const lo = w(10, 12), mid = w(12, 14), tip = w(14 + flap * 0.4, 16 + flap * 0.4);
-    add(-13, 5, lo[0], lo[1], 24 + bob, 37 + bob, C.wing);
-    add(-13, 5, lo[0], lo[1], 36.2 + bob, 38 + bob, C.dark);
-    add(-12, 2, mid[0], mid[1], 34 + bob, 45 + bob, C.wing);
-    add(-12, 2, mid[0], mid[1], 44 + bob, 45.8 + bob, C.dark);
-    add(-11, -1, tip[0], tip[1], 43 + bob, 52 + bob + flap, C.wingTip);
-    add(-11, -1, tip[0], tip[1], 51 + bob + flap, 53 + bob + flap, C.dark);
+    const arm = w(7.5, 9.5), m1 = w(9.5, 12.5), m2 = w(12.5, 16 + flap * 0.5), m3 = w(16 + flap * 0.5, 19.5 + flap);
+    add(2, 7, arm[0], arm[1], 27 + bob, 38 + bob, C.dark);                      // the arm bone
+    add(-9, 5, m1[0], m1[1], 28 + bob, 36 + bob, C.wing);
+    add(-9, 5, m1[0], m1[1], 35.2 + bob, 37 + bob, C.dark);
+    add(-14, 0, m2[0], m2[1], 31 + bob, 41 + bob, C.wing);
+    add(-14, 0, m2[0], m2[1], 40.2 + bob, 42 + bob, C.dark);
+    add(-18, -5, m3[0], m3[1], 36 + bob + flap, 46 + bob + flap, C.wingEdge);
+    add(-21, -12, m3[0] + (s < 0 ? -0.6 : 0.6), m3[1] + (s < 0 ? -0.6 : 0.6), 45 + bob + flap, 49 + bob + flap, C.bone); // the barb
   }
-  // tail rising towards the flame at its end
-  add(-22, -10, -4.5 + sway * 0.3, 4.5 + sway * 0.3, 9, 18, C.body);
-  add(-31, -22, -3.6 + sway * 0.6, 3.6 + sway * 0.6, 10, 18, C.body);
-  add(-39, -31, -2.8 + sway, 2.8 + sway, 12, 20, C.dark);
-  add(-46, -39, -4 + sway, 4 + sway, 14, 25 + flick, C.flame);
-  add(-45, -40, -2.8 + sway, 2.8 + sway, 14, 30 + flick * 1.3, C.flameMid);
-  add(-44, -41, -1.6 + sway, 1.6 + sway, 14, 34 + flick * 1.6, C.core);
+  // tail: long, tapering, with bone spikes and a blade at the end
+  add(-24, -15, -4.4 + sway * 0.2, 4.4 + sway * 0.2, 14, 23, C.body);
+  add(-33, -24, -3.4 + sway * 0.5, 3.4 + sway * 0.5, 13, 21, C.body);
+  add(-41, -33, -2.6 + sway * 0.8, 2.6 + sway * 0.8, 12, 19, C.body);
+  [[-20, 6], [-29, 5], [-37, 4]].forEach(([u, h], n) => add(u - 1, u + 1, -1 + sway * (0.2 + n * 0.3), 1 + sway * (0.2 + n * 0.3), 22 - n * 1.6 + 0, 22 - n * 1.6 + h * 0.6, C.bone));
+  add(-47, -41, -3.8 + sway, 3.8 + sway, 12, 20, C.bone);   // the blade
+  add(-52, -47, -1.4 + sway, 1.4 + sway, 14, 18, C.bone);   // its point
 
   if (SMOOTH_SHADING) floorBlob(pet.x, pet.y, fw, rt, 36 * S, 15 * S);
-  else { const body = rect(-46, 24.8, -14, 14); groundShadow(body[0], body[1], body[2], body[3], 34 * S); }
+  else { const body = rect(-52, 31.9, -14, 14); groundShadow(body[0], body[1], body[2], body[3], 34 * S); }
   parts.sort((m, n) => m.k - n.k || m.z0 - n.z0);
   for (const p of parts) box(p.r[0], p.r[1], p.r[2], p.r[3], p.z0, p.z1, p.col, { noShadow: true, smooth: true });
 }

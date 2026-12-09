@@ -3,6 +3,7 @@
 // ---------- characters (screen space, origin = contact point with floor or seat) ----------
 
 function outline() {
+  if (shading && TOON_SHADING) { toonInk(); return; }
   ctx.lineWidth = 0.9;
   ctx.lineJoin = 'round';
   ctx.strokeStyle = 'rgba(31,42,55,0.3)';
@@ -21,6 +22,7 @@ function polyFill(pts, fill) {
   }
   ctx.fillStyle = fill;
   ctx.fill();
+  toonInk();
 }
 
 function hairShine(hair, cx, cy, r) {
@@ -222,6 +224,8 @@ function drawChar(role, X, Y, o, a) {
   const k = o.k, t = o.t, live = !reduced, skin = role.skin, hair = role.hair, col = role.color;
   const f = role.g === 'f';
   const pants = f ? (role.outfit === 'blazer' ? '#4b5563' : mix(skin, -0.04)) : (role.pants || '#374151');
+  // the far leg is a little darker. It is made from the base colour: mix() takes a #hex, and `pants` of a woman is already an rgb() string (that made the far leg black)
+  const farPants = f ? (role.outfit === 'blazer' ? mix('#4b5563', -0.15) : mix(skin, -0.16)) : '#2b3441';
   const skirt = mix(col, -0.28), shoe = f ? '#3f1d2b' : '#1f2937';
   const armW = f ? 4.2 : 5;
   let top;
@@ -248,9 +252,9 @@ function drawChar(role, X, Y, o, a) {
     if (!seated) groundBlob(0, 1, 11, 4);
     limb(0, sh, sw * 6, sh + 11, armW, mix(col, -0.3));
     circle(sw * 6, sh + 11.5, 2.6, skin);
-    if (seated) seatedLeg(13, f ? mix(skirt, -0.15) : '#2b3441', f ? mix(pants, -0.15) : '#2b3441'); // the far leg
+    if (seated) seatedLeg(13, f ? mix(col, -0.4) : '#2b3441', farPants); // the far leg
     else {
-      limb(0, hip, ffx, ffy, 6, f ? mix(pants, -0.15) : '#2b3441');
+      limb(0, hip, ffx, ffy, 6, farPants);
       circle(ffx + 1.5, ffy, 3.2, shoe);
     }
     // hair behind the head
@@ -273,6 +277,8 @@ function drawChar(role, X, Y, o, a) {
       else if (role.outfit === 'polo') rr(2.4, tt - 1, 5, 3.2, 1.2, mix(col, 0.3));
       else if (role.outfit === 'dress') rr(-7, tt + 13, 14, 2.4, 1, mix(col, -0.3));
     }
+    const nearLeg = () => { limb(0, hip, nfx, nfy, 6, pants); circle(nfx + 1.5, nfy, 3.2, shoe); };
+    if (f && !seated) nearLeg(); // a skirt hangs over the legs: they come out from under the hem (the other characters draw the near leg last, in front)
     if (f && seated) polyFill([[-7.2, hip - 3], [7.2, hip - 3], [12.5, hip + 0.5], [12.5, hip + 4.5], [-7.2, hip + 4.5]], skirt); // the skirt over the thighs
     else if (f) polyFill([[-7.2, hip - 2], [7.2, hip - 2], [9.2, hip + 7], [-9.2, hip + 7]], skirt);
     // neck and head
@@ -314,10 +320,7 @@ function drawChar(role, X, Y, o, a) {
     }
     // legs (near), then arm
     if (seated) seatedLeg(10.5, f ? skirt : pants, pants); // the near leg
-    else {
-      limb(0, hip, nfx, nfy, 6, pants);
-      circle(nfx + 1.5, nfy, 3.2, shoe);
-    }
+    else if (!f) nearLeg();
     let nx = -sw * 6, ny = sh + 11;
     if (seated) { nx = 9; ny = hip - 7 + (o.anim === 'type' && live && Math.floor(t / 140 + o.seed) % 2 ? 1.5 : 0); } // the hand on the desk, typing
     if (still && o.speak && live) { const g = Math.sin(t / 230 + o.seed) * 3; nx = 7 + g; ny = sh + 6 - Math.abs(g); }

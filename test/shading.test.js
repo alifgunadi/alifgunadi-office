@@ -94,3 +94,17 @@ describe('shadeLimb', () => {
     run('shading = false');
   });
 });
+
+describe('toon style', () => {
+  it('is off by default (soft gradients: 3 colour stops), and on it cuts the light into hard bands (two stops at the same place)', () => {
+    run('shading = true; shadeFlip = false; TOON_SHADING = false;');
+    const soft = run("shadeLinear('#3b82f6', 0, 0, 20, 20)");
+    assert.equal(soft.stops.length, 3);
+    run('TOON_SHADING = true;');
+    const toon = run("shadeLinear('#3b82f6', 0, 0, 20, 20)");
+    assert.equal(toon.stops.length, 6);
+    const edges = toon.stops.filter((s, i) => i > 0 && s[0] === toon.stops[i - 1][0]);
+    assert.equal(edges.length, 2, 'two hard edges: light to colour, colour to shadow');
+    run('TOON_SHADING = false; shading = false;');
+  });
+});
