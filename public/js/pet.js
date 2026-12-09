@@ -1,8 +1,9 @@
 'use strict';
 
-// ---------- the pet: a small voxel dragon (an original design: obsidian scales, bone horns and spikes, glowing eyes) that always follows AlifGunadi ----------
-// It is made of axis-aligned boxes drawn with box() (projection.js), so it turns with the camera and takes its place in the depth sort
-// like any other item. It lives only in this page (nothing is sent to the server). Where it stands and which way it faces:
+// ---------- the pet: a small dragon (an original design: obsidian scales, bone horns and spikes, glowing eyes) that always follows AlifGunadi ----------
+// It is made of rounded parts (tapering tubes, balls, a curved wing membrane) projected with pj() from a model in 3D points, shaded like the
+// people (shading.js) and sorted by depth among themselves, so it turns with the camera and takes its place in the depth sort like any
+// other item. It lives only in this page (nothing is sent to the server). Where it stands and which way it faces:
 // pet-follow.js. It walks on the same navigation grid as AlifGunadi, so it goes round desks and through doors.
 
 const PET_SPEED = 165;       // world units per second (a little faster than AlifGunadi, so it can catch up)
@@ -122,19 +123,25 @@ function petItem() {
   return { x0: vr[0], x1: vr[2], y0: vr[1], y1: vr[3], k: P.s > 0 ? vr[2] + vr[3] : vr[3], sb: [f[0] - 84, f[1] - 104, f[0] + 84, f[1] + 20], draw: drawPet };
 }
 
+// A capsule (the hull of two circles a and b, each [x, y, radius] in screen px) as the current path. Tapering tubes are chains of these.
+function petHull(a, b) {
+  const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+  ctx.beginPath();
+  if (L <= Math.abs(a[2] - b[2]) + 0.01) { const big = a[2] >= b[2] ? a : b; ctx.arc(big[0], big[1], big[2], 0, TAU); return; } // one circle swallows the other
+  const th = Math.atan2(dy, dx), ph = Math.acos((a[2] - b[2]) / L);
+  ctx.arc(a[0], a[1], a[2], th + ph, th + TAU - ph);
+  ctx.arc(b[0], b[1], b[2], th - ph, th + ph);
+  ctx.closePath();
+}
+
 function drawPet() {
   const fw = pet.face, rt = [-fw[1], fw[0]]; // forward and right in the world; the model is built in (u forward, v right, z up)
-  const C = PET_COLORS, S = PET_SCALE;
-  const parts = [];
-  const rect = (u0, u1, v0, v1) => {
-    const xa = pet.x + fw[0] * u0 * S + rt[0] * v0 * S, ya = pet.y + fw[1] * u0 * S + rt[1] * v0 * S;
-    const xb = pet.x + fw[0] * u1 * S + rt[0] * v1 * S, yb = pet.y + fw[1] * u1 * S + rt[1] * v1 * S;
-    return [Math.min(xa, xb), Math.min(ya, yb), Math.max(xa, xb), Math.max(yb, ya)];
-  };
-  const add = (u0, u1, v0, v1, z0, z1, col) => {
-    const r = rect(u0, u1, v0, v1), vr = viewRect(r[0], r[1], r[2], r[3]);
-    parts.push({ r, z0: z0 * S, z1: z1 * S, col, k: P.s > 0 ? (vr[0] + vr[2] + vr[1] + vr[3]) / 2 : (vr[1] + vr[3]) / 2 });
-  };
+  const C = PET_COLORS, S = PET_SCALE, K = P.K;
+  const world = (u, v) => [pet.x + (fw[0] * u + rt[0] * v) * S, pet.y + (fw[1] * u + rt[1] * v) * S];
+  const pt = (u, v, z) => { const w = world(u, v); return pj(w[0], w[1], z * S); };
+  // How near to the camera a point is: the viewing direction in view coordinates is (s/c, 1, tilt/(c*zk)) (the one that keeps a screen position).
+  const camA = P.s / P.c, camZ = P.tilt / (P.c * P.zk);
+  const depth = (u, v, z) => { const w = world(u, v), q = viewXY(w[0], w[1]); return camA * q[0] + q[1] + camZ * z * S; };
 
   const t = animT, walking = pet.moving;
   const phase = pet.dist * PET_STRIDE;
@@ -143,69 +150,123 @@ function drawPet() {
   const flap = Math.sin(t / (walking ? 120 : 520)) * (walking ? 4.5 : 1.8);
   const sway = Math.sin(t / 420) * 3, snarl = Math.sin(t / 900) > 0.92 ? 1.4 : 0; // now and then the jaw drops a little
 
-  // four legs (diagonal pairs swing together) ending in bone claws
-  for (const [u0, sx] of [[5, 1], [-15, -1]]) {
+  // ---- round primitives (screen space, shaded like the people: soft gradients, or bands and an ink line in toon style)
+  const inkOn = () => shading && TOON_SHADING;
+  const ball = (u, v, z, r, col) => {
+    const p = pt(u, v, z), R = r * S * K;
+    ctx.beginPath(); ctx.arc(p[0], p[1], R, 0, TAU);
+    fillBlob(col, p[0], p[1], R, R);
+  };
+  // a tapering tube through nodes [u, v, z, radius]: one capsule per pair; in toon style all the ink goes down first so no seam shows at the joints
+  const tube = (nodes, col) => {
+    const sp = nodes.map((n) => { const p = pt(n[0], n[1], n[2]); return [p[0], p[1], Math.max(0.3, n[3] * S * K)]; });
+    if (inkOn()) {
+      ctx.lineWidth = TOON_LINE * 2; ctx.lineJoin = 'round'; ctx.strokeStyle = TOON_INK;
+      for (let i = 0; i + 1 < sp.length; i++) { petHull(sp[i], sp[i + 1]); ctx.stroke(); }
+    }
+    for (let i = 0; i + 1 < sp.length; i++) {
+      petHull(sp[i], sp[i + 1]);
+      ctx.fillStyle = shadeLimb(col, sp[i][0], sp[i][1], sp[i + 1][0], sp[i + 1][1], sp[i][2] + sp[i + 1][2]);
+      ctx.fill();
+    }
+  };
+  const fillShape = (col, pts) => {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const p of pts) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }
+    fillLin(col, x0, y0, x1, y1);
+  };
+  const spike = (u, v, z, h, w, col) => { // a small horn standing on the back
+    const a = pt(u - w, v, z), b = pt(u + w, v, z), c = pt(u - w * 0.3, v, z + h);
+    ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.closePath();
+    fillShape(col, [a, b, c]);
+  };
+  const mid = (a, b, toward, f) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return [m[0] + (toward[0] - m[0]) * f, m[1] + (toward[1] - m[1]) * f]; };
+
+  const parts = [];
+  const part = (k, draw) => parts.push({ k, draw });
+
+  // four legs (diagonal pairs swing together): thigh, knee, paw and a bone toe
+  for (const [u0, sx] of [[5, 1], [-11, -1]]) {
     for (const s of [-1, 1]) {
-      const v0 = s < 0 ? -9.5 : 4, v1 = s < 0 ? -4 : 9.5, sw = s * sx * swing;
-      const front = sx > 0, len = front ? 7 : 9;
-      add(u0 + sw, u0 + len + sw, v0, v1, 3.5, 15, C.body);
-      add(u0 + len - 0.5 + sw, u0 + len + 3 + sw, v0 + 0.5, v1 - 0.5, 0, 3, C.bone);
+      const sw = s * sx * swing, front = sx > 0;
+      part(depth(u0, s * 12, 19.5), () => {
+        const pu = u0 + (front ? 3 : 1) + sw, pv = s * 6.6;
+        tube([[u0 + 1, s * 6.3, 16 + bob, front ? 3.7 : 4.4], [u0 + (front ? 2 : -1.5) + sw * 0.5, s * 6.8, 9, front ? 2.5 : 2.9], [pu, pv, 2.4, 2.5]], C.body);
+        tube([[pu, pv, 1.7, 2.1], [pu + 4.4, pv, 0.9, 0.55]], C.bone);
+      });
     }
   }
-  // body, chest plate with its ribs, belly
-  add(-15, 14, -7.5, 7.5, 12 + bob, 27 + bob, C.body);
-  add(14, 15.6, -5.5, 5.5, 13 + bob, 26 + bob, C.belly);
-  for (const z of [16, 20, 24]) add(14, 16, -5.5, 5.5, z + bob, z + 1 + bob, C.bellyLine);
-  add(-15, 14, -4.5, 4.5, 10.8 + bob, 12 + bob, C.belly);
-  // spine ridge: scale plates with bone spikes, tall at the shoulders and shrinking towards the tail
-  [[10, 5], [4, 6.5], [-2, 6], [-8, 5], [-13, 3.6]].forEach(([u, h]) => {
-    add(u - 2, u + 2, -2.6, 2.6, 27 + bob, 28.4 + bob, C.scale);
-    add(u - 1, u + 1, -1, 1, 28.4 + bob, 28.4 + h + bob, C.bone);
+
+  // body: belly peeking out underneath, then the barrel, a dark ridge along the back with bone spikes, tall at the shoulders and shrinking towards the tail
+  part(depth(0, 0, 19.5), () => {
+    tube([[-9, 0, 15.2 + bob, 6.2], [8, 0, 16 + bob, 7]], C.belly);
+    tube([[-9, 0, 18.8 + bob, 7], [1, 0, 19.6 + bob, 7.8], [9, 0, 20.5 + bob, 8.2]], C.body);
+    tube([[-10, 0, 25.6 + bob, 2.3], [10, 0, 27 + bob, 3]], C.scale);
+    [[10, 5], [4, 6.5], [-2, 6], [-8, 5], [-13, 3.6]].forEach(([u, h]) => spike(u, 0, 27.4 + bob - (u < -6 ? 1.2 : 0), h, 1.8, C.bone));
   });
-  // neck rising in two steps, head, jaw, fangs, brow, glowing eyes, swept-back horns
-  add(11, 18, -5, 5, 24 + bob, 34 + bob, C.body);
-  add(14, 21, -4.6, 4.6, 32 + bob, 41 + bob, C.body);
-  add(12, 20, -1.2, 1.2, 41 + bob, 44 + bob, C.bone);   // neck spike
-  add(19, 27.5, -5, 5, 36 + bob, 44 + bob, C.body);      // the head
-  add(27.5, 31.4, -3.6, 3.6, 37.4 + bob, 42.2 + bob, C.dark); // the snout
-  add(26, 30.2, -3.2, 3.2, 34.4 - snarl + bob, 37.4 + bob, C.dark); // the lower jaw
-  add(29.6, 30.6, -2.8, -1.6, 35.2 - snarl + bob, 38 + bob, C.bone); // fangs
-  add(29.6, 30.6, 1.6, 2.8, 35.2 - snarl + bob, 38 + bob, C.bone);
-  add(27.5, 29.8, -2, 2, 36.4 - snarl + bob, 37.6 + bob, C.ember);   // the glow in its mouth
-  add(28, 31.6, -3.6, -0.6, 42.2 + bob, 43.6 + bob, C.scale);        // brow ridge: heavy and level, so it frowns
-  add(28, 31.6, 0.6, 3.6, 42.2 + bob, 43.6 + bob, C.scale);
+
+  // neck rising in a curve
+  part(depth(13, 0, 30), () => {
+    tube([[8, 0, 22.5 + bob, 6], [12.5, 0, 30 + bob, 5], [18, 0, 37 + bob, 4.6]], C.body);
+    [[7.6, 29, 4.2], [11.2, 34.6, 3.6]].forEach(([u, z, h]) => spike(u, 0, z + bob, h, 1.4, C.bone));
+  });
+
+  // head: skull, snout, lower jaw, fangs, glow in the mouth, brow, eyes
+  part(depth(23, 0, 40.5), () => ball(23, 0, 40.5 + bob, 5.3, C.body));
+  part(depth(28, 0, 39.4), () => tube([[25.5, 0, 39.6 + bob, 3.7], [30.5, 0, 39.2 + bob, 2.7]], C.dark));
+  part(depth(27, 0, 36.3), () => tube([[23.5, 0, 36.2 - snarl + bob, 3], [29.6, 0, 36.4 - snarl + bob, 2]], C.dark));
+  part(depth(29.2, 0, 37.6), () => ball(29.2, 0, 37.6 - snarl * 0.5 + bob, 1.2, C.ember));
   for (const s of [-1, 1]) {
-    const e0 = s < 0 ? -3.6 : 1.2, e1 = s < 0 ? -1.2 : 3.6;
-    add(26.6, 31.8, e0, e1, 39.4 + bob, 41.4 + bob, C.eye);        // narrow slit, seen from the front
-    add(26.6, 31.9, e0 + 0.7, e1 - 0.7, 39.8 + bob, 40.9 + bob, C.eyeCore);
-    add(23, 27, s < 0 ? -5.8 : 5, s < 0 ? -5 : 5.8, 39.4 + bob, 41.4 + bob, C.eye); // seen from the side
-    const h0 = s < 0 ? -4.8 : 2.6, h1 = s < 0 ? -2.6 : 4.8;
-    add(15, 23, h0, h1, 44 + bob, 47 + bob, C.bone);               // horn base, rising
-    add(8, 15, h0 + 0.5, h1 - 0.5, 46.5 + bob, 49.5 + bob, C.bone);
-    add(2, 8, h0 + 1, h1 - 1, 49 + bob, 51.6 + bob, C.bone);       // its tip, far behind the head
+    part(depth(30.2, s * 2, 36.4), () => tube([[30.2, s * 2, 37.6 - snarl + bob, 0.9], [30.2, s * 2, 35.2 - snarl + bob, 0.15]], C.bone)); // fang
+    part(depth(26.4, s * 3.2, 41.6), () => { ball(26.4, s * 3.2, 41.6 + bob, 1.3, C.eye); ball(26.9, s * 3.2, 41.7 + bob, 0.6, C.eyeCore); });
+    part(depth(26.2, s * 2.8, 43.2), () => tube([[25, s * 1.2, 43.5 + bob, 1], [27.4, s * 4.4, 42.6 + bob, 0.8]], C.scale)); // heavy, level brow: it frowns
+    // swept-back horn
+    part(depth(12, s * 4, 49), () => tube([[20.5, s * 3.4, 45 + bob, 1.8], [14.5, s * 4.3, 48.6 + bob, 1.4], [8.5, s * 4, 51.3 + bob, 0.9], [3.5, s * 3.2, 52 + bob, 0.25]], C.bone));
   }
-  // wings: big, angular, held up and open; dark spars on the edges, a barbed tip
+
+  // wings: a curved membrane between bone fingers, scalloped at the back, held up and open
   for (const s of [-1, 1]) {
-    const w = (a, b) => (s < 0 ? [-b, -a] : [a, b]);
-    const arm = w(7.5, 9.5), m1 = w(9.5, 12.5), m2 = w(12.5, 16 + flap * 0.5), m3 = w(16 + flap * 0.5, 19.5 + flap);
-    add(2, 7, arm[0], arm[1], 27 + bob, 38 + bob, C.dark);                      // the arm bone
-    add(-9, 5, m1[0], m1[1], 28 + bob, 36 + bob, C.wing);
-    add(-9, 5, m1[0], m1[1], 35.2 + bob, 37 + bob, C.dark);
-    add(-14, 0, m2[0], m2[1], 31 + bob, 41 + bob, C.wing);
-    add(-14, 0, m2[0], m2[1], 40.2 + bob, 42 + bob, C.dark);
-    add(-18, -5, m3[0], m3[1], 36 + bob + flap, 46 + bob + flap, C.wingEdge);
-    add(-21, -12, m3[0] + (s < 0 ? -0.6 : 0.6), m3[1] + (s < 0 ? -0.6 : 0.6), 45 + bob + flap, 49 + bob + flap, C.bone); // the barb
+    part(depth(-6, s * 12, 34), () => {
+      const q = (u, v, z) => pt(u, s * v, z + bob);
+      const sh = q(4, 5.5, 28), wr = q(-1, 15, 45 + flap * 0.5), ta = q(-3, 24, 50 + flap), tb = q(-13, 21, 43 + flap), tc = q(-20, 14, 35 + flap * 0.5), rb = q(-9, 5, 25);
+      const c1 = mid(ta, tb, wr, 0.3), c2 = mid(tb, tc, wr, 0.3), c3 = mid(tc, rb, wr, 0.2);
+      ctx.beginPath();
+      ctx.moveTo(sh[0], sh[1]); ctx.lineTo(wr[0], wr[1]); ctx.lineTo(ta[0], ta[1]);
+      ctx.quadraticCurveTo(c1[0], c1[1], tb[0], tb[1]);
+      ctx.quadraticCurveTo(c2[0], c2[1], tc[0], tc[1]);
+      ctx.quadraticCurveTo(c3[0], c3[1], rb[0], rb[1]);
+      ctx.closePath();
+      fillShape(C.wing, [sh, wr, ta, tb, tc, rb]);
+      ctx.save(); ctx.beginPath(); // the lit rim along the scalloped edge
+      ctx.moveTo(ta[0], ta[1]);
+      ctx.quadraticCurveTo(c1[0], c1[1], tb[0], tb[1]);
+      ctx.quadraticCurveTo(c2[0], c2[1], tc[0], tc[1]);
+      ctx.quadraticCurveTo(c3[0], c3[1], rb[0], rb[1]);
+      ctx.lineWidth = 1.3 * S; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = C.wingEdge; ctx.stroke(); ctx.restore();
+      const w = (u, v, z, r) => [u, s * v, z + bob, r];
+      tube([w(4, 5.5, 28, 1.9), w(-1, 15, 45 + flap * 0.5, 1.2)], C.dark);                       // the arm bone
+      tube([w(-1, 15, 45 + flap * 0.5, 1.1), w(-3, 24, 50 + flap, 0.55)], C.dark);              // fingers
+      tube([w(-1, 15, 45 + flap * 0.5, 0.9), w(-13, 21, 43 + flap, 0.5)], C.dark);
+      tube([w(-1, 15, 45 + flap * 0.5, 0.8), w(-20, 14, 35 + flap * 0.5, 0.45)], C.dark);
+      tube([w(-3, 24, 50 + flap, 0.9), w(-7, 26.5, 52.8 + flap, 0.15)], C.bone);                 // the barb on the wing tip
+    });
   }
-  // tail: long, tapering, with bone spikes and a blade at the end
-  add(-24, -15, -4.4 + sway * 0.2, 4.4 + sway * 0.2, 14, 23, C.body);
-  add(-33, -24, -3.4 + sway * 0.5, 3.4 + sway * 0.5, 13, 21, C.body);
-  add(-41, -33, -2.6 + sway * 0.8, 2.6 + sway * 0.8, 12, 19, C.body);
-  [[-20, 6], [-29, 5], [-37, 4]].forEach(([u, h], n) => add(u - 1, u + 1, -1 + sway * (0.2 + n * 0.3), 1 + sway * (0.2 + n * 0.3), 22 - n * 1.6 + 0, 22 - n * 1.6 + h * 0.6, C.bone));
-  add(-47, -41, -3.8 + sway, 3.8 + sway, 12, 20, C.bone);   // the blade
-  add(-52, -47, -1.4 + sway, 1.4 + sway, 14, 18, C.bone);   // its point
+
+  // tail: long, tapering, swaying, with bone spikes on top and a leaf-shaped blade at the end
+  part(depth(-28, 0, 17), () => {
+    tube([[-11, 0, 17.5 + bob * 0.5, 5.2], [-20, sway * 0.2, 17.2, 4.4], [-29, sway * 0.5, 16.3, 3.4], [-38, sway * 0.8, 15.4, 2.5], [-46, sway, 15, 1.7]], C.body);
+    [[-18, 0.15, 21.4, 4.6], [-26, 0.4, 19.6, 3.8], [-34, 0.65, 17.8, 3]].forEach(([u, f, z, h]) => spike(u, sway * f, z, h, 1.5, C.bone));
+    const b = pt(-44, sway * 0.95, 15.2), tip = pt(-53, sway * 1.15, 15.2), l = pt(-48.5, sway * 1.05 + 4.4, 15.2), r = pt(-48.5, sway * 1.05 - 4.4, 15.2);
+    ctx.beginPath(); ctx.moveTo(b[0], b[1]);
+    ctx.quadraticCurveTo(l[0], l[1], tip[0], tip[1]);
+    ctx.quadraticCurveTo(r[0], r[1], b[0], b[1]);
+    ctx.closePath();
+    fillShape(C.bone, [b, tip, l, r]);
+  });
 
   if (SMOOTH_SHADING) floorBlob(pet.x, pet.y, fw, rt, 36 * S, 15 * S);
-  else { const body = rect(-52, 31.9, -14, 14); groundShadow(body[0], body[1], body[2], body[3], 34 * S); }
-  parts.sort((m, n) => m.k - n.k || m.z0 - n.z0);
-  for (const p of parts) box(p.r[0], p.r[1], p.r[2], p.r[3], p.z0, p.z1, p.col, { noShadow: true, smooth: true });
+  else { const a = world(-52, -14), b = world(31.9, 14); groundShadow(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), 34 * S); }
+  parts.sort((m, n) => m.k - n.k);
+  shading = SMOOTH_SHADING; shadeFlip = false;
+  try { for (const p of parts) p.draw(); } finally { shading = false; } // the flat helpers are for everything else on the page
 }
