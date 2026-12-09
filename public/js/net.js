@@ -114,6 +114,7 @@ function rebuildDesks() {
     syncFocusChips();
     queueAnnouncements(desks);
     updateChrome(desks);
+    updateAlert(desks);
     if (!desks.length) { ariaKey = ''; canvas.setAttribute('aria-label', 'Office floorplan. No agents yet.'); }
     dirty = true;
   } catch (err) {
@@ -144,6 +145,7 @@ function connect() {
   };
   source.onmessage = (msg) => {
     pendingData = msg.data;
+    if (document.hidden) applyPending(); // no animation frames while hidden, but the alert (alert.js) still has to see the new status
     requestRender();
   };
 }
