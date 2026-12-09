@@ -27,3 +27,9 @@ function agentDetail(log, desk, id, now) {
   const since = desk && typeof desk.updatedAt === 'number' ? agoText(now - desk.updatedAt) : '';
   return { id, status, activity: desk && desk.activity ? String(desk.activity) : '', since, recent, counts: { total: mine.length, failures, finished } };
 }
+
+// The load shown on the AlifGunadi card: the agents (every desk but his own) that are working out of all the agents at a desk.
+function agentLoad(desks) {
+  const list = (Array.isArray(desks) ? desks : []).filter((d) => d && d.id !== 'main');
+  return { active: list.filter((d) => d.status === 'working').length, total: list.length };
+}

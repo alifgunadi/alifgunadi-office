@@ -53,3 +53,13 @@ describe('agentDetail', () => {
     assert.equal(detail([null, 5, { desk: 'x', t: now }], null, 'x', now).counts.total, 1);
   });
 });
+
+describe('agentLoad', () => {
+  it('counts the agents that are working out of all agents, without AlifGunadi himself', () => {
+    ctx.__d = [{ id: 'main', status: 'working' }, { id: 'lead-qa', status: 'working' }, { id: 'lead-ux', status: 'idle' }, { id: 'lead-ui', status: 'done' }];
+    const r = vm.runInContext('agentLoad(__d)', ctx);
+    assert.equal(r.active, 1);
+    assert.equal(r.total, 3);
+    assert.deepEqual(JSON.parse(JSON.stringify(vm.runInContext('agentLoad(undefined)', ctx))), { active: 0, total: 0 });
+  });
+});

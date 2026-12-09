@@ -51,7 +51,7 @@ for (const chip of document.querySelectorAll('.filters .chip')) {
   });
 }
 
-// AlifGunadi card: the status of the main desk, and the task load (zero until tasks exist).
+// AlifGunadi card: the status of the main desk, and how many of the agents are working (agent-detail.js).
 const MAIN_STATE_TEXT = { working: 'Berjalan', waiting: 'Menunggu', done: 'Selesai', idle: 'Santai' };
 const meStateEl = document.getElementById('me-state');
 const meFillEl = document.getElementById('me-fill');
@@ -67,8 +67,8 @@ function updateChrome(list) {
   const status = (main && main.status) || 'idle';
   const label = MAIN_STATE_TEXT[status] || status;
   setText(meStateEl, main && main.activity ? label + ' · ' + main.activity : label);
-  const { active, total } = OfficeTasks.load(taskStore);
-  setText(meLoadEl, 'Tugas aktif ' + active + ' / ' + total);
+  const { active, total } = agentLoad(list);
+  setText(meLoadEl, 'Agent aktif ' + active + ' / ' + total);
   meFillEl.style.width = (total ? Math.round((active / total) * 100) : 0) + '%';
   const open = taskStore.tasks.filter((t) => !OfficeTasks.FINISHED.includes(t.status)).length;
   tasksCountEl.hidden = open === 0;
