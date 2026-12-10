@@ -19,7 +19,6 @@
     <div class="controls gear-wrap">
       <button id="btn-settings" class="icon-btn" type="button" aria-label="Pengaturan" title="Pengaturan" aria-haspopup="menu" aria-expanded="false" aria-controls="gear-pop"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19.4 13.5a7.7 7.7 0 0 0 0-3l1.9-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 1.9 1.5a7.7 7.7 0 0 0 0 3l-1.9 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/></svg></button>
       <ul class="popover popover--menu menu-pop" id="gear-pop" role="menu" aria-label="Pengaturan" hidden>
-        <li role="none"><button class="menu-item" id="btn-toon" type="button" role="menuitemcheckbox" aria-checked="false" title="Cel shading: hard bands of light and an outline, instead of soft gradients">Gaya Toon</button></li>
         <li role="none"><button class="menu-item" id="btn-alert" type="button" role="menuitemcheckbox" aria-checked="true" title="Tab title, sound and notification when an agent needs your approval or input">Alert saat butuh kamu</button></li>
         <li role="none"><button class="menu-item" id="btn-replay" type="button" role="menuitemcheckbox" aria-checked="false" title="Play the recent activity again, faster">Putar ulang aktivitas</button></li>
         <li role="none"><button class="menu-item" id="btn-restart" type="button" role="menuitem" title="Restart the server and reload this page">Restart</button></li>
@@ -92,18 +91,11 @@
           <div class="camera-head">
             <svg class="camera-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
             <span class="camera-title">KAMERA</span>
-            <output id="camera-readout" aria-live="polite">0° · 100%</output>
+            <output id="camera-readout" aria-live="polite">100%</output>
             <button class="camera-wallbtn" id="cam-walls-cycle" type="button" aria-label="Mode dinding: Potong. Ketuk untuk mengganti">Dinding: Potong</button>
             <button class="icon-btn icon-btn--sm" id="camera-min" type="button" aria-expanded="true" aria-controls="camera-body" aria-label="Minimalkan kamera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
           <div id="camera-body">
-            <div class="camera-row">
-              <button class="icon-btn icon-btn--lg" id="cam-left" type="button" aria-label="Putar kiri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-              <div class="compass" aria-hidden="true">
-                <svg id="camera-compass" viewBox="0 0 56 56"><path d="M28 10l6 16h-12z" fill="#d23c3c"/><path d="M28 46l-6-16h12z" fill="#9ca3af"/></svg>
-              </div>
-              <button class="icon-btn icon-btn--lg" id="cam-right" type="button" aria-label="Putar kanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-            </div>
             <div class="camera-row">
               <button class="icon-btn" id="cam-zoom-out" type="button" aria-label="Perkecil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <input type="range" id="cam-zoom" min="0" max="2" step="1" value="1" aria-label="Zoom" aria-valuetext="100%">
@@ -117,21 +109,10 @@
                 <button class="tab" type="button" role="radio" aria-checked="false" data-walls="down" tabindex="-1">Turun</button>
               </div>
             </div>
-            <p class="camera-hint">Q/E putar · +/− zoom · 0 reset</p>
+            <p class="camera-hint">+/− zoom · 0 reset</p>
           </div>
         </section>
         <div class="toast" id="toast" role="status" hidden></div>
-        <div class="me-card" id="me-card">
-          <div class="avatar" aria-hidden="true">A</div>
-          <div class="who">
-            <div class="name">AlifGunadi</div>
-            <div class="state" id="me-state">idle</div>
-          </div>
-          <div class="load">
-            <div class="load-bar"><div class="load-fill" id="me-fill"></div></div>
-            <div class="load-text" id="me-load">Agent aktif 0 / 0</div>
-          </div>
-        </div>
       </div>
       <ul id="agent-list" class="sr-only" aria-label="Agents"></ul>
       <div id="announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -142,6 +123,7 @@
       <div class="tabs" role="tablist" aria-label="Side panel">
         <button class="tab" id="tab-tasks" role="tab" type="button" aria-selected="false" aria-controls="panel-tasks" tabindex="-1" hidden>Tasks <span class="badge badge--count" id="tasks-count" hidden>0</span></button>
         <button class="tab" id="tab-activity" role="tab" type="button" aria-selected="true" aria-controls="panel-activity">Activity</button>
+        <button class="tab" id="tab-status" role="tab" type="button" aria-selected="false" aria-controls="panel-status" tabindex="-1">Status</button>
       </div>
       <section class="panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden>
         <div class="filters" role="group" aria-label="Filter tugas">
@@ -158,6 +140,19 @@
         <p class="today" id="today" aria-label="Rekap hari ini" hidden></p>
         <p class="empty" id="activity-empty" hidden>Belum ada aktivitas. Peristiwa dari Claude Code, Antigravity dan OpenCode muncul di sini.</p>
         <ul id="log" role="log" aria-label="Activity log" aria-live="off"></ul>
+      </section>
+      <section class="panel" id="panel-status" role="tabpanel" aria-labelledby="tab-status" hidden>
+        <div class="me-card" id="me-card">
+          <div class="avatar" aria-hidden="true">A</div>
+          <div class="who">
+            <div class="name">AlifGunadi</div>
+            <div class="state" id="me-state">idle</div>
+          </div>
+          <div class="load">
+            <div class="load-bar"><div class="load-fill" id="me-fill"></div></div>
+            <div class="load-text" id="me-load">Agent aktif 0 / 0</div>
+          </div>
+        </div>
       </section>
       </div>
     </aside>
@@ -185,7 +180,9 @@
   <script src="/js/characters.js"></script>
   <script src="/js/agents.js"></script>
   <script src="/js/nav.js"></script>
+  <script src="/js/town-style.js"></script>
   <script src="/js/layout.js"></script>
+  <script src="/js/render-cache.js"></script>
   <script src="/js/scene.js"></script>
   <script src="/js/log.js"></script>
   <script src="/js/a11y.js"></script>

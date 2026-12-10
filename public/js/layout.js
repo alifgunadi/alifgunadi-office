@@ -109,8 +109,8 @@ function drawFloorLabel(z) {
   const o = projectView(x, y, 0.5);
   ctx.save();
   ctx.transform(ax, ay, bxv * vs, byv * vs, o[0], o[1]);
-  rr(0, 0, w, ph, 8, 'rgba(255,255,255,0.6)');
-  ctx.fillStyle = '#1f2a37';
+  townSign(w, ph);
+  ctx.fillStyle = TOWN.signText;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.font = '800 ' + fs + 'px ' + FONT;
@@ -241,12 +241,13 @@ function buildLayout(list, cols) {
     const so = shadowOffset(18);
     flat(so[0], so[1], W + so[0], H + so[1], -SLAB, 'rgba(31,42,55,0.10)');
     if (stacked) box(0, 0, W, H, -SLAB, -2, CORRIDOR, { noShadow: true });
-    else box(0, 0, W, H, -SLAB, -2, '#97a3b8', { noShadow: true, flank: '#7e8ba3' }); // the thickness of the floor
+    else box(0, 0, W, H, -SLAB, -2, TOWN.stone, { noShadow: true, flank: TOWN.stoneFlank }); // the thickness of the floor
   });
   for (const z of L.zones) {
     L.floors.push(() => {
       if (!stacked) {
-        box(z.x, z.y, z.x + z.w, z.y + z.h, -2, 0, '#97a3b8', { noShadow: true, top: z.floor });
+        box(z.x, z.y, z.x + z.w, z.y + z.h, -2, 0, TOWN.stone, { noShadow: true, top: z.floor });
+        townFloor(z);
         const q = [pj(z.x, z.y, 0), pj(z.x + z.w, z.y, 0), pj(z.x + z.w, z.y + z.h, 0), pj(z.x, z.y + z.h, 0)];
         ctx.beginPath();
         q.forEach((c, i) => (i ? ctx.lineTo(c[0], c[1]) : ctx.moveTo(c[0], c[1])));
@@ -289,7 +290,7 @@ function buildLayout(list, cols) {
   const cs = [pj(0, 0, 0), pj(W, 0, 0), pj(0, H, 0), pj(W, H, 0)];
   const us = cs.map((c) => c[0]), vs = cs.map((c) => c[1]);
   const minU = Math.min(...us), maxU = Math.max(...us), minV = Math.min(...vs), maxV = Math.max(...vs);
-  const padX = 12, extra = (stacked ? WH : WX) * P.zk + 6;
+  const padX = 12, extra = (stacked ? WH : WX + (P.s === 0 ? 24 : 0)) * P.zk + 6;
   L.sceneW = maxU - minU + padX * 2;
   L.ox = padX - minU;
   L.sceneH = maxV - minV + extra + SLAB * P.zk + 16;
@@ -322,9 +323,9 @@ function addWalls(L, z) {
   // wall items are marked so a click on a wall (above the floor line it stands on) is refused (see hitTest in control.js)
   const wall = (side, x0, y0, x1, y1) => {
     const h = wallHeight(z, side), ext = z.ext[side];
-    const col = g ? '#8fcbe6' : plan ? (ext ? '#e9edf4' : z.stroke) : z.wall;
-    const o = g ? { glass: true, noShadow: true } : plan && ext ? { top: '#f8fafc', flank: '#c9d2e0' } : {};
-    addItem(L, x0, y0, x1, y1, () => { box(x0, y0, x1, y1, 0, h, col, o); if (plan && ext && h >= 30) drawWindows(side, x0, y0, x1, y1, h); }, h);
+    const col = g ? '#8fcbe6' : plan ? (ext ? TOWN.plaster : TOWN.ledge) : z.wall;
+    const o = g ? { glass: true, noShadow: true } : plan && ext ? { top: TOWN.plasterTop, flank: TOWN.trim } : plan ? { top: TOWN.ledgeTop, flank: TOWN.trim } : {};
+    addItem(L, x0, y0, x1, y1, () => { box(x0, y0, x1, y1, 0, h, col, o); if (plan && ext && h >= 30) { if (P.s === 0) { if (side === 'top') { townWindows(x0, x1, y1, h); townRoof(x0, y0, x1, y1, h); } } else drawWindows(side, x0, y0, x1, y1, h); } }, h);
     const it = L.items[L.items.length - 1]; it.wall = true; it.h = h;
   };
   const sk = z.skip, x0 = sk.left ? z.x : z.x + T;
@@ -349,7 +350,7 @@ function wallHeight(z, side) {
     const ext = z.ext[side];
     if (camera.walls === 'up') return ext ? WX : WH;
     const r = wallRole(side);
-    return r === 'N' || r === 'W' ? (ext ? WX : WL) : WF;
+    return r === 'N' || (r === 'W' && P.s > 0) ? (ext ? WX : WL) : WF; // seen from the front (s = 0) only the back wall is tall; the side walls are curbs
   }
   if (camera.walls === 'up') return g ? WG : WH;
   switch (wallRole(side)) {
@@ -360,6 +361,7 @@ function wallHeight(z, side) {
 }
 
 function drawPlant(x, y, r) {
+  if (P.s === 0) { drawBush(x, y, r); return; }
   const k = r / 12;
   box(x - 7, y - 7, x + 7, y + 7, 0, 11, '#b7794a');
   const c = pj(x, y, 11);
@@ -453,15 +455,18 @@ function addDesk(L, p) {
   const chairOf = () => { const a = agents.get(id); return a ? a.chair : 0; };
   L.obstacles.push({ x0: X(-18), y0: Y(62), x1: X(18), y1: Y(96), owner: id }); // the chair (the owner's own chair is free for the owner)
   L.ground.push(() => flat(X(-70), Y(20), X(70), Y(CH - 10), 0.3, 'rgba(255,255,255,0.28)'));
-  L.ground.push(() => {
+  const seat = () => {
     const c = chairOf(), dx = 9 * k * c, dy = 16 * k * c;
     box(X(-18) + dx, Y(62) + dy, X(18) + dx, Y(96) + dy, 0, SEAT, '#6b7280', { noShadow: true });
-  });
+  };
+  seat.dyn = true; // the chair slides with its owner: not part of the render cache (render-cache.js)
+  L.ground.push(seat);
   // chair back (behind the seated character)
   addItem(L, X(-20), Y(56), X(20), Y(62), () => {
     const c = chairOf(), dx = 9 * k * c, dy = 16 * k * c;
     box(X(-20) + dx, Y(56) + dy, X(20) + dx, Y(62) + dy, 8, 36, '#4b5563', { noShadow: true });
   });
+  L.items[L.items.length - 1].dyn = true;
   // The owner's name plaque is fixed to the front panel (+y) of the desk. It turns with the desk: it is seen from the front and at a slant
   // from the side, and not at all while that panel faces away from the viewer. Dimmed when the owner is away from the desk.
   const nameplate = () => {
@@ -510,4 +515,6 @@ function addDesk(L, p) {
     }
     nameplate(); // fixed to the front panel (see nameplate)
   });
+  // its look depends on whether the owner is at the desk and on the status: one cached sprite per state (render-cache.js)
+  L.items[L.items.length - 1].state = () => ((agents.get(id) || {}).s > 0.5 ? 'away' : 'home') + ((deskMap.get(id) || {}).status || 'idle');
 }

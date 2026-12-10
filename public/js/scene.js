@@ -208,13 +208,8 @@ function render(t) {
   try { updateReactions(t); } catch (err) { warnOnce(err); }
   refreshAria();
 
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, pw, ph);
-  ctx.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0);
-  noShadow();
-  ctx.globalAlpha = 1;
-  for (const f of layout.floors) safe(f);
-  for (const f of layout.ground) safe(f);
+  const cached = renderCacheStep(pw, ph); // the floors, the ground and the static furniture as bitmaps (render-cache.js)
+  drawStaticBase(cached, pw, ph);
 
   const list = layout.items.slice();
   for (const a of agents.values()) {
@@ -229,7 +224,7 @@ function render(t) {
   }
   const petIt = petItem();
   if (petIt) list.push(petIt);
-  for (const it of depthSort(list)) safe(it.draw);
+  for (const it of depthSort(list)) drawSortedItem(it);
   for (const f of layout.tags) safe(f); // extra overlays that must be drawn last (none at the moment; desk name plaques are part of the desk)
   safe(() => drawNavMarks(t));
   safe(() => drawFlights(performance.now()));
@@ -241,6 +236,7 @@ function render(t) {
 // (a state change, resize, pointer move) plus a slow tick for the idle-to-lounge timer. When no agent is working
 // or walking the animation is light, so it is drawn at about 30 fps; otherwise at most about 60 fps.
 let rafId = 0, lastDraw = 0, dirty = true, lastBusy = true;
+const FRAME_MS_NOW = 15, FRAME_MS_BUSY = 30, FRAME_MS_IDLE = 45; // least time between two frames (a frame is drawn on the first display refresh after it)
 function requestRender() {
   dirty = true;
   if (!booted) return;
@@ -253,7 +249,7 @@ function renderNow() {
   frame(performance.now());
 }
 function isBusy() {
-  for (const a of agents.values()) if (a.dir !== 0 || a.st || a.status === 'working') return true;
+  for (const a of agents.values()) if (a.dir !== 0 || a.st) return true; // walking; a character that only types at its desk is drawn at the slow rate
   return pet.moving || !!pet.ride || flights.length > 0 || emotes.size > 0 || pet.joy > performance.now() || petCareActive(performance.now());
 }
 function frame(t) {
@@ -261,8 +257,8 @@ function frame(t) {
   if (!booted || document.hidden) return;
   applyPending();
   if (reduced && !dirty) return;
-  // at most ~60 fps even on a 120/144 Hz display, ~30 fps when nothing is moving
-  if (!reduced && t - lastDraw < (lastBusy || dirty ? 15 : 30)) { rafId = requestAnimationFrame(frame); return; }
+  // ~30 fps while something moves (a click, a resize or a state change draws at once), ~20 fps when nothing does
+  if (!reduced && t - lastDraw < (dirty ? FRAME_MS_NOW : lastBusy ? FRAME_MS_BUSY : FRAME_MS_IDLE)) { rafId = requestAnimationFrame(frame); return; }
   dirty = false;
   lastDraw = t;
   try { render(t); } catch (err) { warnOnce(err); }

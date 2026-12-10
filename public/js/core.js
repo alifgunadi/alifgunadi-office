@@ -26,7 +26,7 @@ const FONT_E = ", 'Segoe UI Emoji', 'Apple Color Emoji', 'Noto Color Emoji'";
 
 const canvas = document.getElementById('office');
 const stage = document.querySelector('.stage');
-const ctx = canvas.getContext('2d');
+let ctx = canvas.getContext('2d'); // swapped for the context of a bitmap while render-cache.js draws one
 let desks = [];
 let deskMap = new Map();
 let idSig = '';

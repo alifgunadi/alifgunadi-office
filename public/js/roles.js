@@ -32,11 +32,11 @@ for (const [zone, ids] of Object.entries(ZONE_IDS)) for (const id of ids) ZONE_O
 // Rooms: floor colour, accent colour (legend, minimap, stacked walls) and the outline of the floor plan. Doors are placed by buildLayout
 // (layout.js): the wide floor plan puts them in the walls between rooms, the stacked layouts use a side gutter.
 const ZONES = {
-  trainer: { label: 'CEO Office', floor: '#f6e7c8', stroke: '#e2cfa3', wall: '#d9a441', glass: true },
-  product: { label: 'Product', floor: '#dce8fb', stroke: '#b9ccee', wall: '#6b9bd6' },
-  eng: { label: 'Engineering', floor: '#ddf1e4', stroke: '#b4dbc2', wall: '#6cb58a' },
-  qa: { label: 'Quality & Security', floor: '#f7dde0', stroke: '#e5b8be', wall: '#e0848f', glass: true },
-  lounge: { label: 'Lounge & Pantry', floor: '#efe6f7', stroke: '#d4c3e6', wall: '#9b8bd0' },
-  guest: { label: 'Guests', floor: '#eceef2', stroke: '#cfd5df', wall: '#a3acba' },
+  trainer: { label: 'CEO Office', floor: '#e6c58f', stroke: '#b98f55', wall: '#d9a441', glass: true },
+  product: { label: 'Product', floor: '#c9d3e6', stroke: '#8d9ab5', wall: '#6b9bd6' },
+  eng: { label: 'Engineering', floor: '#cfe3bf', stroke: '#8fae7a', wall: '#6cb58a' },
+  qa: { label: 'Quality & Security', floor: '#efc3b2', stroke: '#c98d78', wall: '#e0848f', glass: true },
+  lounge: { label: 'Lounge & Pantry', floor: '#ead9b8', stroke: '#bda57a', wall: '#9b8bd0' },
+  guest: { label: 'Guests', floor: '#d8d2c4', stroke: '#aaa291', wall: '#a3acba' },
 };
 
