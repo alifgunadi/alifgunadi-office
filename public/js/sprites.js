@@ -34,7 +34,7 @@ function spriteTq(o, live) {
 function spriteKey(a, o, live) {
   const ph = o.pose === 'walk' ? (((Math.round(o.ph / (Math.PI / 2)) % 4) + 4) % 4) : 0;
   const tq = spriteTq(o, live);
-  return a.id + '|' + o.pose + '|' + o.face + '|' + (o.side ? 1 : 0) + (o.walk4 ? 1 : 0) + (o.laugh ? 1 : 0) + (o.speak ? 1 : 0) + (o.nod ? 1 : 0) + (o.face === 'back' ? 0 : emotionIndex(o.emo)) +
+  return a.id + '|' + o.pose + '|' + o.face + '|' + (o.side ? 1 : 0) + (o.walk4 ? 1 : 0) + (o.laugh ? 1 : 0) + (o.speak ? 1 : 0) + (o.nod ? 1 : 0) + (o.face === 'back' ? 0 : emotionIndex(o.emo)) + (o.bow || 0) +
     '|' + (o.anim || '') + '|' + (o.look || 0) + '|' + (o.status || '') + '|' + ph + '|' + tq;
 }
 

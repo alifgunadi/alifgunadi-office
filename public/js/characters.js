@@ -285,15 +285,22 @@ function drawChar(role, X, Y, o, a) {
     };
     const nfx = sw * 7 + sp, nfy = -Math.max(0, cw) * 3.5, ffx = -sw * 7 - sp, ffy = -Math.max(0, -cw) * 3.5;
     const hyc = sh - 13; // standing: -43 + bob
+    // a bow (o.bow 0..2): the body above the hip leans forward about the hip, the legs stay
+    const bowA = o.pose === 'walk' ? 0 : (o.bow || 0) * 0.2;
+    const leanOn = () => { if (bowA) { ctx.save(); ctx.translate(0, hip); ctx.rotate(bowA); ctx.translate(0, -hip); } };
+    const leanOff = () => { if (bowA) ctx.restore(); };
     if (!seated && !o.bake) groundBlob(0, 1, 11, 4);
+    leanOn();
     limb(0, sh, sw * 6, sh + 11, armW, mix(col, -0.3));
     circle(sw * 6, sh + 11.5, 2.6, skin);
+    leanOff();
     if (seated) seatedLeg(13, f ? mix(col, -0.4) : '#2b3441', farPants); // the far leg
     else {
       limb(0, hip, ffx, ffy, 6, farPants);
       circle(ffx + 1.5, ffy, 3.2, shoe);
     }
     // hair behind the head
+    leanOn();
     ctx.save(); ctx.translate(1.5, hyc + 9); ctx.scale(HEAD_SCALE, HEAD_SCALE); ctx.translate(-1.5, -(hyc + 9));
     if (f) {
       if (hs === 'long' || hs === 'wavy') { rr(-11.5, hyc - 9, 13, 27, 6, hair); if (hs === 'wavy') { circle(-10, hyc + 16, 2.6, hair); circle(-5, hyc + 18, 2.4, hair); } }
@@ -315,11 +322,13 @@ function drawChar(role, X, Y, o, a) {
       else if (role.outfit === 'polo') rr(2.4, tt - 1, 5, 3.2, 1.2, mix(col, 0.3));
       else if (role.outfit === 'dress') rr(-7, tt + 13, 14, 2.4, 1, mix(col, -0.3));
     }
+    leanOff();
     const nearLeg = () => { limb(0, hip, nfx, nfy, 6, pants); circle(nfx + 1.5, nfy, 3.2, shoe); };
     if (f && !seated) nearLeg(); // a skirt hangs over the legs: they come out from under the hem (the other characters draw the near leg last, in front)
     if (f && seated) polyFill([[-7.2, hip - 3], [7.2, hip - 3], [12.5, hip + 0.5], [12.5, hip + 4.5], [-7.2, hip + 4.5]], skirt); // the skirt over the thighs
     else if (f) polyFill([[-7.2, hip - 2], [7.2, hip - 2], [9.2, hip + 7], [-9.2, hip + 7]], skirt);
     // neck and head (bigger, see HEAD_SCALE)
+    leanOn();
     ctx.save(); ctx.translate(1.5, hyc + 9); ctx.scale(HEAD_SCALE, HEAD_SCALE); ctx.translate(-1.5, -(hyc + 9));
     rr(-2, hyc + 7, 5, 6, 2, mix(skin, -0.12));
     ctx.beginPath(); ctx.ellipse(1.5, hyc, 8.6, 9.7, 0, 0, TAU); fillBlob(skin, 1.5, hyc, 8.6, 9.7); outline();
@@ -358,15 +367,19 @@ function drawChar(role, X, Y, o, a) {
       ctx.strokeStyle = f ? '#d4506b' : '#8a4b3a'; ctx.lineWidth = f ? 1.6 : 1.2; ctx.beginPath(); ctx.arc(7.2, ey + 4.4, 2, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
     }
     ctx.restore();
+    leanOff();
     // legs (near), then arm
     if (seated) seatedLeg(10.5, f ? skirt : pants, pants); // the near leg
     else if (!f) nearLeg();
     let nx = -sw * 6, ny = sh + 11;
     if (seated) { nx = 9; ny = hip - 7 + (o.anim === 'type' && live && Math.floor(t / 140 + o.seed) % 2 ? 1.5 : 0); } // the hand on the desk, typing
     if (still && o.speak && live) { const g = Math.sin(t / 230 + o.seed) * 3; nx = 7 + g; ny = sh + 6 - Math.abs(g); }
+    leanOn();
     limb(0, sh, nx, ny, armW, col);
     circle(nx, ny + 0.5, 2.6, skin);
+    leanOff();
     top = sh - 24 - HEAD_RISE;
+    if (bowA) top = hip + (top - hip) * Math.cos(bowA); // the head is lower when he bows
   } else {
     const sit = o.pose === 'sit', back = o.face === 'back', wk = o.pose === 'walk'; // wk: walking toward or away from the viewer
     const wsw = wk ? Math.sin(ph) : 0, wbob = wk ? Math.abs(Math.cos(ph)) * 2.2 : 0;
@@ -390,6 +403,9 @@ function drawChar(role, X, Y, o, a) {
       if (f) polyFill([[-9.6, b - 4], [9.6, b - 4], [11.8, b + 6], [-11.8, b + 6]], skirt);
     }
     if (o.speak && o.look) ctx.translate(o.look * 1.6, 0); // speaker leans toward the listener
+    // a bow (o.bow 0..2): seen from the front or the back the body above the hip is foreshortened and the head dips; the legs stay
+    const bow = o.pose === 'walk' ? 0 : (o.bow || 0), bowY = sit ? -2 : b, bowS = 1 - 0.13 * bow;
+    if (bow) { ctx.save(); ctx.translate(0, bowY); ctx.scale(1 + 0.04 * bow, bowS); ctx.translate(0, -bowY); }
     if (!back) headScaled(0, hy + 9, () => hairBackFront(role, hy));
     torsoFront(role, tt);
     // arms
@@ -437,8 +453,11 @@ function drawChar(role, X, Y, o, a) {
         ctx.globalAlpha = 1;
       }
     }
+    if (bow) ctx.translate(0, 2.5 * bow); // the head dips on top of the foreshortening
     headScaled(0, hy + 9, () => { if (back) { headBack(role, hy); hairOverBack(role, hy); } else headFront(role, hy, o, live, t); });
+    if (bow) ctx.restore();
     top = hy - 11 - HEAD_RISE;
+    if (bow) top = bowY + (top - bowY) * bowS + 2.5 * bow;
   }
   ctx.restore();
   a.hx = X;

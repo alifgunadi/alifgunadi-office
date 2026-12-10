@@ -86,3 +86,37 @@ describe('closeness (optional arguments)', () => {
     for (const t of ['-1', '9', 'NaN', 'undefined', "'x'"]) assert.equal(run(`interactReply('wave', 'lead-qa', 'idle', 1, ${t})`), reply('wave', 'lead-qa', 'idle', 1));
   });
 });
+
+describe('bows', () => {
+  it('goes down in two steps, holds, comes up and is upright before and after', () => {
+    const lv = (age) => run(`bowLevel(${age})`);
+    assert.deepEqual([-5, 0, 100, 200, 1000, 1350, 1500, 1560, 99999].map(lv), [0, 1, 1, 2, 2, 1, 0, 0, 0]);
+    for (const bad of ['NaN', 'undefined', 'null', "'x'"]) assert.equal(run(`bowLevel(${bad})`), 0);
+  });
+  it('is active only inside its time, and never when it never started', () => {
+    assert.equal(run('bowActive(undefined, 5000)'), false);
+    assert.equal(run('bowActive(0, 5000)'), false);
+    assert.equal(run('bowActive(1000, 2000)'), true);
+    assert.equal(run('bowActive(1000, 1000 + BOW_MS)'), false);
+  });
+  it('starts once per approach: close and armed, then only after it has been far away', () => {
+    assert.equal(run('bowDue(BOW_RADIUS, undefined)'), true);
+    assert.equal(run('bowDue(BOW_RADIUS + 1, true)'), false);
+    assert.equal(run('bowDue(10, false)'), false);
+    assert.equal(run('bowRearm(BOW_REARM)'), false);
+    assert.equal(run('bowRearm(BOW_REARM + 1)'), true);
+    assert.ok(run('BOW_REARM > BOW_RADIUS'), 'hysteresis, or it would bow again at the edge');
+  });
+});
+
+describe('waking up', () => {
+  it('wakes up when he is close and keeps somebody awake until the time is over', () => {
+    assert.equal(run('wakeDue(WAKE_RADIUS)'), true);
+    assert.equal(run('wakeDue(WAKE_RADIUS + 1)'), false);
+    assert.equal(run('awakeActive(undefined, 5)'), false);
+    assert.equal(run('awakeActive(0, 5)'), false);
+    assert.equal(run('awakeActive(1000 + WAKE_MS, 1000 + WAKE_MS - 1)'), true);
+    assert.equal(run('awakeActive(1000 + WAKE_MS, 1000 + WAKE_MS)'), false);
+    assert.equal(run('WAKE_MS'), 120000);
+  });
+});

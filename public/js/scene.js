@@ -45,10 +45,11 @@ function drawAgent(a, p, ride) {
     if (a.f4 === 'v') { walk4 = true; side = false; flip = false; face = (a.f4s || 1) > 0 ? 'front' : 'back'; }
   }
   const v = pj(a.x, a.y, z);
-  const emo = emotionOf(a, { status: st, atDesk, inLounge, slotAnim: inLounge ? slot.anim : null, chatLaugh: !!(ch && ch.laugh), reacting: !!(a.react && performance.now() < a.react.until), reduced, recentFail: false }); // recentFail: no source on the page yet (SAD is not wired)
+  const emo = emotionOf(a, { status: st, atDesk: atDesk && a.id !== MAIN_ID && !awakeActive(a.wakeUntil, performance.now()), inLounge, slotAnim: inLounge ? slot.anim : null, chatLaugh: !!(ch && ch.laugh), reacting: !!(a.react && performance.now() < a.react.until), reduced, recentFail: false }); // atDesk is false for AlifGunadi (he never dozes at his own desk) and for somebody he woke up in the last two minutes (no sleepy face). recentFail: no source on the page yet (SAD is not wired)
   shading = SMOOTH_SHADING && !CHIBI_LOOK; inking = CHIBI_LOOK; shadeFlip = !!flip;
+  const bow = a.bowAt && !reduced && !ride && pose !== 'walk' ? bowLevel(performance.now() - a.bowAt) : 0; // a bow to AlifGunadi (interact.js)
   try { drawChar(role, v[0], v[1], {
-    pose, face, anim, side, flip, walk4, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k: p.k * P.cs,
+    pose, face, anim, side, flip, walk4, bow, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k: p.k * P.cs,
     status: st, emo,
     speak: !!(ch && ch.speak), look: ch ? ch.look : (a.react && performance.now() < a.react.until ? a.react.look : 0), // a glance up at him (interact.js)
     laugh: !!(ch && ch.laugh), nod: !!(ch && ch.nod),
@@ -122,7 +123,7 @@ function drawOverlays(cssW) {
     if (d.status === 'working') bubbles.push(() => queueBadge(bx, y, bubble(d.activity || 'working', bx, y, '#2f6fe0'), a.id));
     else if (d.status === 'waiting') bubbles.push(() => queueBadge(bx, y, bubble(d.activity || 'waiting', bx, y, '#d99a0b', '!', (reduced || Math.floor(animT / 500) % 2 === 0) ? 1 : 0.25, '#a86a00'), a.id));
     else if (d.status === 'done') bubbles.push(() => queueBadge(bx, y, bubble(d.activity || 'done', bx, y, '#1f9d55', '✓', 1, '#157a40'), a.id));
-    else if (d.status === 'idle') {
+    else if (d.status === 'idle' && a.id !== MAIN_ID && !awakeActive(a.wakeUntil, performance.now())) { // the floating z is for the others: AlifGunadi does not sleep at his desk
       draws.push(() => {
         const zf = reduced ? 0.3 : (animT / 900 + a.seed) % 1;
         ctx.globalAlpha = 1 - zf;
@@ -268,7 +269,7 @@ function renderNow() {
   frame(performance.now());
 }
 function isBusy() {
-  for (const a of agents.values()) if (a.dir !== 0 || a.st) return true; // walking; a character that only types at its desk is drawn at the slow rate
+  for (const a of agents.values()) if (a.dir !== 0 || a.st || bowActive(a.bowAt, performance.now())) return true; // walking; a character that only types at its desk is drawn at the slow rate
   return pet.moving || !!pet.ride || flights.length > 0 || emotes.size > 0 || pet.joy > performance.now() || petCareActive(performance.now());
 }
 function frame(t) {

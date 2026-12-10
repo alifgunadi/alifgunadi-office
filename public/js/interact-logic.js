@@ -10,6 +10,11 @@ const REACT_RADIUS = 80;             // somebody glances up when he comes this c
 const REACT_COOLDOWN_MS = 45000;     // ...but at most once in this time
 const EMOTE_MS = 3600;               // how long an answer stays above a character
 const GLANCE_MS = 1800;              // how long a glance (a wave and the eyes turned to him) lasts
+const BOW_RADIUS = 100;              // somebody who stands this close to him bows to him (once per approach)...
+const BOW_REARM = 150;               // ...and bows again only after it has been this far away
+const WAKE_RADIUS = 130;             // somebody asleep at the desk wakes up when he passes this close...
+const WAKE_MS = 120000;              // ...and stays awake (no sleepy face, no z) for two minutes after the last time he was that close
+const BOW_MS = 1560;                 // how long one bow lasts: down in two steps, held, up in one step
 
 const INTERACT_EMOTES = [
   { id: 'wave', label: 'Sapa', icon: '👋' },
@@ -158,4 +163,32 @@ function reactionDue(dist, last, now, radiusK, cooldownK) {
 // Which way the eyes turn: dx = where he is, on the screen, from the one who looks (> 0: to the right).
 function reactionLook(dx) {
   return dx > 1 ? 1 : dx < -1 ? -1 : 0;
+}
+
+// A bow, in 0 (upright), 1 (half) or 2 (deep) by the time since it started: two steps down, a hold, one step up (like the walk, a few steps, not a smooth curve).
+function bowLevel(age) {
+  if (!(age >= 0) || age >= BOW_MS) return 0;
+  return age < 130 ? 1 : age < 1300 ? 2 : age < 1430 ? 1 : 0;
+}
+
+// Is a bow that started at `startedAt` (undefined / 0: never) still going on at `now`?
+function bowActive(startedAt, now) {
+  return startedAt > 0 && now - startedAt < BOW_MS;
+}
+
+// Does somebody start a bow now? dist = distance to him, armed = false right after a bow until it has been away (BOW_REARM).
+function bowDue(dist, armed) {
+  return armed !== false && dist <= BOW_RADIUS;
+}
+function bowRearm(dist) {
+  return dist > BOW_REARM;
+}
+
+// Is a character kept awake (until the time `until`, undefined / 0: not) at `now`?
+function awakeActive(until, now) {
+  return until > 0 && now < until;
+}
+// Is he close enough to wake somebody up?
+function wakeDue(dist) {
+  return dist <= WAKE_RADIUS;
 }

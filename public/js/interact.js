@@ -61,10 +61,12 @@ function playAction(id, actionId) {
 function updateReactions(now) {
   const m = mainAgent();
   if (!m || !isFinite(m.x) || !isFinite(m.y) || (typeof replayActive !== 'undefined' && replayActive)) return;
+  updateWake(m, now);
+  if (!reduced) updateBows(m, now);
   let n = 0;
   for (const a of agents.values()) {
     if (n >= MAX_GLANCES) break;
-    if (a.id === MAIN_ID || !isFinite(a.x) || !isFinite(a.y) || emotes.has(a.id)) continue;
+    if (a.id === MAIN_ID || !isFinite(a.x) || !isFinite(a.y) || emotes.has(a.id) || bowActive(a.bowAt, now)) continue;
     const k = relationGreet(a.id); // somebody close to him glances up from further away and more often
     if (!reactionDue(Math.hypot(a.x - m.x, a.y - m.y), a.reactAt, now, k.radius, k.cooldown)) continue;
     a.reactAt = now;
@@ -72,6 +74,32 @@ function updateReactions(now) {
     emotes.set(a.id, { icon: '\u{1F44B}', text: '', t0: now, ttl: GLANCE_MS });
     setTimeout(requestRender, GLANCE_MS + 80);
     n++;
+  }
+}
+
+// Somebody asleep at the desk wakes up when he passes close and stays awake for WAKE_MS after the last time he was close (scene.js: no sleepy face, no z). It only
+// changes how they are drawn, never a desk status. The redraws are for reduced motion, where nothing else redraws.
+function updateWake(m, now) {
+  for (const a of agents.values()) {
+    if (a.id === MAIN_ID || !isFinite(a.x) || !isFinite(a.y) || !wakeDue(Math.hypot(a.x - m.x, a.y - m.y))) continue;
+    const was = awakeActive(a.wakeUntil, now);
+    a.wakeUntil = now + WAKE_MS;
+    if (!was) { requestRender(); setTimeout(requestRender, WAKE_MS + 80); }
+  }
+}
+
+// Somebody who comes within BOW_RADIUS of him bows to him, once per approach (it must have been BOW_REARM away to bow again). Only somebody who stands or sits
+// (not while walking), and not with reduced motion. The bow itself is drawn by drawChar (o.bow, 0..2, characters.js) from `bowLevel` (interact-logic.js).
+function updateBows(m, now) {
+  for (const a of agents.values()) {
+    if (a.id === MAIN_ID || !isFinite(a.x) || !isFinite(a.y)) continue;
+    const dist = Math.hypot(a.x - m.x, a.y - m.y);
+    if (bowRearm(dist)) a.bowArmed = true;
+    else if (bowDue(dist, a.bowArmed) && a.dir === 0 && !a.st && !(a.man && a.man.moving) && !bowActive(a.bowAt, now)) {
+      a.bowArmed = false;
+      a.bowAt = now;
+      setTimeout(requestRender, BOW_MS + 80); // clears the pose when nothing else is redrawing
+    }
   }
 }
 
