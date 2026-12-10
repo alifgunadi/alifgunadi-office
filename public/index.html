@@ -52,6 +52,12 @@
           <p class="agent-card-meta" id="agent-card-meta"></p>
           <ol class="agent-card-log" id="agent-card-log" aria-label="Aktivitas terakhir" tabindex="0"></ol>
           <p class="agent-card-empty" id="agent-card-empty" hidden>Belum ada aktivitas.</p>
+          <div class="agent-card-actions" id="agent-card-actions" role="group" aria-label="Interaksi dengan agent">
+            <div class="agent-card-actions-label">Interaksi</div>
+            <div class="agent-card-chips" id="agent-card-emotes"></div>
+            <div class="agent-card-actions-label">Ngobrol</div>
+            <div class="agent-card-chips" id="agent-card-topics"></div>
+          </div>
         </section>
         <div class="dock">
         <div class="minimap-card" hidden>
@@ -175,6 +181,8 @@
   <script src="/js/session.js"></script>
   <script src="/js/tasklist.js"></script>
   <script src="/js/agent-card.js"></script>
+  <script src="/js/interact-logic.js"></script>
+  <script src="/js/interact.js"></script>
   <script src="/js/flights-logic.js"></script>
   <script src="/js/flights.js"></script>
   <script src="/js/replay-logic.js"></script>
