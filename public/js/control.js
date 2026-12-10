@@ -303,19 +303,10 @@ function drawNavMarks(now) {
   } else if (hover && hover.kind === 'floor') {
     strokeRing(hover.x, hover.y, 9, 'rgba(37,99,235,0.55)', 1.5);
   }
-  // his way and where it ends
+  // where his walk ends (the dashed path line was removed on purpose)
   const a = mainAgent();
   if (a && a.man) {
     const m = a.man;
-    if (m.mode === 'walking') {
-      const rest = [[a.x, a.y]];
-      for (let i = 0; i < m.path.pts.length; i++) if (m.path.cum[i] > m.d) rest.push(m.path.pts[i]);
-      ctx.beginPath();
-      rest.forEach((q, i) => { const s = pj(q[0], q[1], 0.5); if (i) ctx.lineTo(s[0], s[1]); else ctx.moveTo(s[0], s[1]); });
-      ctx.setLineDash([7 / sc, 6 / sc]);
-      ctx.strokeStyle = 'rgba(37,99,235,0.9)'; ctx.lineWidth = 2.4 / sc; ctx.stroke();
-      ctx.setLineDash([]);
-    }
     if (m.target && m.target.kind !== 'own') strokeRing(m.mode === 'walking' ? m.target.x : a.x, m.mode === 'walking' ? m.target.y : a.y, 13, 'rgba(37,99,235,0.95)', 2.4, 'rgba(37,99,235,0.14)');
   }
   // a refused click
