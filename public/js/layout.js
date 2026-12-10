@@ -453,15 +453,18 @@ function addDesk(L, p) {
   const chairOf = () => { const a = agents.get(id); return a ? a.chair : 0; };
   L.obstacles.push({ x0: X(-18), y0: Y(62), x1: X(18), y1: Y(96), owner: id }); // the chair (the owner's own chair is free for the owner)
   L.ground.push(() => flat(X(-70), Y(20), X(70), Y(CH - 10), 0.3, 'rgba(255,255,255,0.28)'));
-  L.ground.push(() => {
+  const seat = () => {
     const c = chairOf(), dx = 9 * k * c, dy = 16 * k * c;
     box(X(-18) + dx, Y(62) + dy, X(18) + dx, Y(96) + dy, 0, SEAT, '#6b7280', { noShadow: true });
-  });
+  };
+  seat.dyn = true; // the chair slides with its owner: not part of the render cache (render-cache.js)
+  L.ground.push(seat);
   // chair back (behind the seated character)
   addItem(L, X(-20), Y(56), X(20), Y(62), () => {
     const c = chairOf(), dx = 9 * k * c, dy = 16 * k * c;
     box(X(-20) + dx, Y(56) + dy, X(20) + dx, Y(62) + dy, 8, 36, '#4b5563', { noShadow: true });
   });
+  L.items[L.items.length - 1].dyn = true;
   // The owner's name plaque is fixed to the front panel (+y) of the desk. It turns with the desk: it is seen from the front and at a slant
   // from the side, and not at all while that panel faces away from the viewer. Dimmed when the owner is away from the desk.
   const nameplate = () => {
@@ -510,4 +513,5 @@ function addDesk(L, p) {
     }
     nameplate(); // fixed to the front panel (see nameplate)
   });
+  L.items[L.items.length - 1].dyn = true; // follows the status and whether the owner is at the desk
 }
