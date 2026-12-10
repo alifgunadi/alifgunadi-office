@@ -23,6 +23,7 @@ function petCardOpen() { return !!petCardEl && !petCardEl.hidden; }
 function openPetCard() {
   if (!petCardEl) return;
   if (typeof closeAgentCard === 'function') closeAgentCard();
+  if (typeof closeReceptionCard === 'function') closeReceptionCard();
   const wasOpen = petCardOpen();
   petCardEl.hidden = false;
   updatePetCard();
@@ -36,13 +37,18 @@ function closePetCard() {
   if (hadFocus) { const stage = document.querySelector('.stage'); if (stage) stage.focus(); }
 }
 
+// The rest chip: "Istirahat" while it follows him, "Ikut Alif" while it lies down.
+function petRestChipText() { return pet.rest ? PET_WAKE_ICON + ' ' + PET_WAKE_LABEL : '💤 Istirahat'; }
+
 // Chips are off while he rides it (the dragon is in the air) and for a moment after each action.
 function updatePetCard() {
   if (!petCardEl || petCardEl.hidden) return;
   const off = !pet.ready || !!pet.ride;
   for (const b of petCardEl.querySelectorAll('button[data-care]')) b.disabled = off;
+  const rest = petCardEl.querySelector('button[data-care="rest"]');
+  if (rest) { rest.textContent = petRestChipText(); rest.setAttribute('aria-label', pet.rest ? PET_WAKE_LABEL : 'Istirahat'); rest.setAttribute('aria-pressed', String(!!pet.rest)); }
   const meta = document.getElementById('pet-card-meta');
-  if (meta) meta.textContent = off ? 'Lagi terbang bareng AlifGunadi' : petCareFull(petFed, Date.now()) ? 'Kenyang' : 'Santai di dekat AlifGunadi';
+  if (meta) meta.textContent = off ? 'Lagi terbang bareng AlifGunadi' : pet.rest ? 'Lagi istirahat, tidak ikut AlifGunadi' : petCareFull(petFed, Date.now()) ? 'Kenyang' : 'Santai di dekat AlifGunadi';
 }
 
 // An action from the card. Returns false when it was refused.
@@ -50,13 +56,14 @@ function careForPet(actionId) {
   if (!petCareActionById(actionId) || !pet.ready || pet.ride) return false;
   const now = performance.now();
   if (!petCareReady(petCareLast, now)) return false;
+  if (actionId === 'rest') return toggleRest(now);
   petFed = petCarePrune(petFed, now);
   const full = actionId === 'feed' && petCareFull(petFed, now);
   if (actionId === 'feed' && !full) petFed.push(now);
   const text = petCareReply(actionId, full, ++petCareCount), icon = petCareIcon(actionId, full);
   petCare = { icon, text, t0: now, ttl: PET_CARE_MS };
   petCareLast = now;
-  if (!full) pet.joy = now + (reduced ? 0 : PET_JOY_MS);
+  if (!full && !pet.rest) pet.joy = now + (reduced ? 0 : PET_JOY_MS); // a sleeping dragon does not hop
   announce('Dragon: ' + text);
   updatePetCard();
   requestRender();
@@ -64,12 +71,33 @@ function careForPet(actionId) {
   return true;
 }
 
+// The rest chip: lie down where it stands and stop following him (and stop flying with him), or get up and follow him again.
+function toggleRest(now) {
+  const waking = !!pet.rest, id = waking ? 'wake' : 'rest';
+  if (waking) pet.rest = null;
+  else { pet.rest = { x: pet.x, y: pet.y }; pet.path = null; pet.moving = false; pet.away = false; pet.joy = 0; }
+  const text = petCareReply(id, false, ++petCareCount);
+  petCare = { icon: petCareIcon(id, false), text, t0: now, ttl: PET_CARE_MS };
+  petCareLast = now;
+  announce('Dragon: ' + text);
+  updatePetCard();
+  requestRender();
+  setTimeout(() => { requestRender(); updatePetCard(); }, PET_CARE_MS + 80);
+  return true;
+}
+
 function petCareActive(now) {
   return !!petCare && now < petCare.t0 + petCare.ttl;
 }
 
-// Screen space (css px), called from drawOverlays: the answer above the dragon's head.
+// Screen space (css px), called from drawOverlays: the answer above the dragon's head, and the little z's of a dragon that sleeps.
 function drawPetCare(cssW) {
+  if (pet.rest && pet.ready && !pet.ride && !reduced) {
+    const p = pj(pet.x, pet.y, 40 * PET_SCALE), ph = (performance.now() / 1800) % 1;
+    ctx.fillStyle = '#5b6475'; ctx.font = '800 ' + Math.round(11 + 5 * ph) + 'px ' + FONT; ctx.textAlign = 'center'; ctx.globalAlpha = 1 - ph * 0.8;
+    ctx.fillText('z', p[0] * sc + 10 + ph * 8, p[1] * sc - ph * 22);
+    ctx.globalAlpha = 1;
+  }
   if (!petCare) return;
   const now = performance.now();
   if (now >= petCare.t0 + petCare.ttl) { petCare = null; return; }
@@ -93,6 +121,7 @@ if (petCardEl) {
     b.type = 'button'; b.className = 'chip'; b.dataset.care = x.id;
     b.textContent = x.icon + ' ' + x.label;
     b.setAttribute('aria-label', x.label);
+    if (x.id === 'rest') b.setAttribute('aria-pressed', 'false');
     chips.append(b);
   }
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && petCardOpen() && !isTypingTarget(document.activeElement)) closePetCard(); });

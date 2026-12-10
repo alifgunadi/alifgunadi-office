@@ -22,7 +22,7 @@
         <li role="none"><button class="menu-item" id="btn-alert" type="button" role="menuitemcheckbox" aria-checked="true" title="Tab title, sound and notification when an agent needs your approval or input">Alert saat butuh kamu</button></li>
         <li role="none"><button class="menu-item" id="btn-replay" type="button" role="menuitemcheckbox" aria-checked="false" title="Play the recent activity again, faster">Putar ulang aktivitas</button></li>
         <li role="none"><button class="menu-item" id="btn-restart" type="button" role="menuitem" title="Restart the server and reload this page">Restart</button></li>
-        <li role="none"><button class="menu-item is-danger" id="btn-stop" type="button" role="menuitem" title="Stop the server until a new Claude Code session or start-office.ps1">Stop</button></li>
+        <li role="none"><button class="menu-item is-danger" id="btn-stop" type="button" role="menuitem" title="Exit: stops the server until a new Claude Code session or start-office.ps1">Exit</button></li>
       </ul>
     </div>
     <div class="menu-wrap">
@@ -45,25 +45,6 @@
           <button class="btn btn--sm btn--secondary" id="replay-speed" type="button" aria-label="Kecepatan replay">10x</button>
           <button class="btn btn--sm" id="replay-stop" type="button">Berhenti</button>
         </div>
-        <section class="agent-card" id="agent-card" role="region" aria-labelledby="agent-card-title" hidden>
-          <div class="agent-card-head">
-            <span class="agent-card-dot" id="agent-card-dot" aria-hidden="true"></span>
-            <h2 class="agent-card-title" id="agent-card-title"></h2>
-            <span class="badge" id="agent-card-status"></span>
-            <button class="icon-btn icon-btn--sm" id="agent-card-close" type="button" aria-label="Tutup detail agent"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-          </div>
-          <p class="agent-card-meta" id="agent-card-meta"></p>
-          <ol class="agent-card-log" id="agent-card-log" aria-label="Aktivitas terakhir" tabindex="0"></ol>
-          <p class="agent-card-empty" id="agent-card-empty" hidden>Belum ada aktivitas.</p>
-          <div class="agent-card-actions" id="agent-card-actions" role="group" aria-label="Interaksi dengan agent">
-            <div class="agent-card-actions-label">Interaksi</div>
-            <div class="agent-card-chips" id="agent-card-emotes"></div>
-            <div class="agent-card-actions-label">Ngobrol</div>
-            <div class="agent-card-chips" id="agent-card-topics"></div>
-            <div class="agent-card-actions-label">Suruh</div>
-            <div class="agent-card-chips" id="agent-card-orders"></div>
-          </div>
-        </section>
         <section class="agent-card" id="pet-card" role="region" aria-labelledby="pet-card-title" hidden>
           <div class="agent-card-head">
             <span class="agent-card-dot pet-card-dot" aria-hidden="true"></span>
@@ -73,6 +54,17 @@
           <p class="agent-card-meta" id="pet-card-meta"></p>
           <div class="agent-card-actions" role="group" aria-label="Interaksi dengan dragon">
             <div class="agent-card-chips" id="pet-card-chips"></div>
+          </div>
+        </section>
+        <section class="agent-card" id="reception-card" role="region" aria-labelledby="reception-card-title" hidden>
+          <div class="agent-card-head">
+            <span class="agent-card-dot reception-card-dot" aria-hidden="true"></span>
+            <h2 class="agent-card-title" id="reception-card-title">Resepsionis</h2>
+            <button class="icon-btn icon-btn--sm" id="reception-card-close" type="button" aria-label="Tutup resepsionis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+          </div>
+          <p class="agent-card-meta" id="reception-card-says" aria-live="polite"></p>
+          <div class="agent-card-actions" role="group" aria-label="Tanya resepsionis">
+            <div class="agent-card-chips" id="reception-card-chips"></div>
           </div>
         </section>
         <div class="dock">
@@ -153,6 +145,20 @@
             <div class="load-text" id="me-load">Agent aktif 0 / 0</div>
           </div>
         </div>
+        <h2 class="status-heading" id="agent-cards-heading">Semua agent</h2>
+        <ul class="agent-cards" id="agent-cards" aria-labelledby="agent-cards-heading"></ul>
+        <div id="agent-actions-holder" hidden>
+      <div class="agent-card-actions" id="agent-card-actions" role="group" aria-label="Interaksi dengan agent">
+        <div class="agent-card-tabs" role="tablist" aria-label="Jenis aksi">
+          <button class="agent-card-tab" id="acard-tab-emotes" role="tab" type="button" aria-selected="true" aria-controls="agent-card-emotes">Interaksi</button>
+          <button class="agent-card-tab" id="acard-tab-topics" role="tab" type="button" aria-selected="false" aria-controls="agent-card-topics" tabindex="-1">Ngobrol</button>
+          <button class="agent-card-tab" id="acard-tab-orders" role="tab" type="button" aria-selected="false" aria-controls="agent-card-orders" tabindex="-1">Suruh</button>
+        </div>
+        <div class="agent-card-chips" id="agent-card-emotes" role="tabpanel" aria-labelledby="acard-tab-emotes"></div>
+        <div class="agent-card-chips" id="agent-card-topics" role="tabpanel" aria-labelledby="acard-tab-topics" hidden></div>
+        <div class="agent-card-chips" id="agent-card-orders" role="tabpanel" aria-labelledby="acard-tab-orders" hidden></div>
+      </div>
+        </div>
       </section>
       </div>
     </aside>
@@ -178,8 +184,10 @@
   <script src="/js/projection.js"></script>
   <script src="/js/overlays.js"></script>
   <script src="/js/characters.js"></script>
+  <script src="/js/sprites.js"></script>
   <script src="/js/agents.js"></script>
   <script src="/js/nav.js"></script>
+  <script src="/js/separation-logic.js"></script>
   <script src="/js/town-style.js"></script>
   <script src="/js/layout.js"></script>
   <script src="/js/render-cache.js"></script>
@@ -203,6 +211,8 @@
   <script src="/js/orders.js"></script>
   <script src="/js/pet-care-logic.js"></script>
   <script src="/js/pet-care.js"></script>
+  <script src="/js/reception-logic.js"></script>
+  <script src="/js/reception.js"></script>
   <script src="/js/flights-logic.js"></script>
   <script src="/js/flights.js"></script>
   <script src="/js/replay-logic.js"></script>

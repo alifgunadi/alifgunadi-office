@@ -78,6 +78,8 @@ function updatePet(dt, now, big) {
     petPlaceNear(g, owner);
     return;
   }
+  // Resting (pet-care.js): it stays where it lies, never boards, never follows, until the chip is pressed again.
+  if (pet.rest) { pet.rest = { x: pet.x, y: pet.y }; pet.ride = null; pet.path = null; pet.moving = false; pet.away = false; pet.lx = a.x; pet.ly = a.y; return; }
   // The moment he moves to another place he gets on its back and it flies with him; when he stops it lands and steps off.
   const mdx = a.x - pet.lx, mdy = a.y - pet.ly;
   pet.lx = a.x; pet.ly = a.y;
@@ -165,26 +167,38 @@ function petHull(a, b) {
   ctx.closePath();
 }
 
-function drawPet() {
-  const fw = pet.face, rt = [-fw[1], fw[0]]; // forward and right in the world; the model is built in (u forward, v right, z up)
+// bk (optional, sprites.js): the pose to bake into a bitmap { face, flying, tuck, walking, phase, t, joy, layer } instead of the live one; layer 'back' / 'front' is the
+// part of the dragon behind / in front of the rider.
+// The soft (or, in the chibi look, flat) shadow on the floor under the dragon.
+function petShadow(tuck) {
+  const fw = pet.face, rt = [-fw[1], fw[0]], S = PET_SCALE;
+  const world = (u, v) => [pet.x + (fw[0] * u + rt[0] * v) * S, pet.y + (fw[1] * u + rt[1] * v) * S];
+  if (SMOOTH_SHADING && !(typeof CHIBI_LOOK !== 'undefined' && CHIBI_LOOK)) floorBlob(pet.x, pet.y, fw, rt, 36 * S * (1 - 0.2 * tuck), 15 * S * (1 - 0.2 * tuck));
+  else { const a = world(-52, -14), b = world(31.9, 14); groundShadow(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), 34 * S); }
+}
+
+function drawPet(bk) {
+  if (!bk && typeof drawPetSprite === 'function' && PIXEL_SPRITES && CHIBI_LOOK && drawPetSprite()) return; // a baked pixel sprite
+  const fw = bk ? bk.face : pet.face, rt = [-fw[1], fw[0]]; // forward and right in the world; the model is built in (u forward, v right, z up)
   const C = PET_COLORS, S = PET_SCALE, K = P.K;
   const world = (u, v) => [pet.x + (fw[0] * u + rt[0] * v) * S, pet.y + (fw[1] * u + rt[1] * v) * S];
-  const flying = !!pet.ride, tuck = flying ? petRideEase(pet.ride.lift) : 0, lift = tuck * PET_FLY_Z; // in the air: legs tucked, wings beating, a little above the floor
+  const flying = bk ? bk.flying : !!pet.ride, tuck = bk ? bk.tuck : (flying ? petRideEase(pet.ride.lift) : 0), lift = bk ? 0 : tuck * PET_FLY_Z; // in the air: legs tucked, wings beating, a little above the floor
   const pt = (u, v, z) => { const w = world(u, v); return pj(w[0], w[1], (z + lift) * S); };
   // How near to the camera a point is: the viewing direction in view coordinates is (s/c, 1, tilt/(c*zk)) (the one that keeps a screen position).
   const camA = P.s / P.c, camZ = P.tilt / (P.c * P.zk);
   const depth = (u, v, z) => { const w = world(u, v), q = viewXY(w[0], w[1]); return camA * q[0] + q[1] + camZ * (z + lift) * S; };
 
-  const t = animT, walking = pet.moving && !flying;
-  const phase = pet.dist * PET_STRIDE;
+  const t = bk ? bk.t : animT, walking = bk ? bk.walking : pet.moving && !flying;
+  const phase = bk ? bk.phase : pet.dist * PET_STRIDE;
   const swing = walking ? Math.sin(phase) * 3.2 : 0;
-  const joy = pet.joy > performance.now() && !flying ? Math.abs(Math.sin(t / 110)) : 0; // petted or fed: it hops (pet-care.js)
-  const bob = joy * 3 + (flying ? Math.sin(t / 260) * 1.2 * tuck : walking ? Math.abs(Math.sin(phase)) * 1.4 : Math.sin(t / 700) * 0.5);
-  const flap = flying ? Math.sin(t / 105) * (1.8 + 5.2 * tuck) : Math.sin(t / (walking ? 120 : 520)) * (walking ? 4.5 : 1.8);
-  const sway = Math.sin(t / (joy ? 140 : 420)) * 3 * (1 + joy), snarl = Math.sin(t / 900) > 0.92 ? 1.4 : 0; // now and then the jaw drops a little
+  const asleep = bk ? !!bk.rest : !!pet.rest && !flying; // lying still: slow breathing, no wing flaps, no jaw twitch
+  const joy = (bk ? bk.joy : pet.joy > performance.now() && !flying) ? Math.abs(Math.sin(t / 110)) : 0; // petted or fed: it hops (pet-care.js)
+  const bob = asleep ? Math.sin(t / 1100) * 0.6 - 1.5 : joy * 3 + (flying ? Math.sin(t / 260) * 1.2 * tuck : walking ? Math.abs(Math.sin(phase)) * 1.4 : Math.sin(t / 700) * 0.5);
+  const flap = asleep ? Math.sin(t / 1400) * 0.6 : flying ? Math.sin(t / 105) * (1.8 + 5.2 * tuck) : Math.sin(t / (walking ? 120 : 520)) * (walking ? 4.5 : 1.8);
+  const sway = Math.sin(t / (joy ? 140 : 420)) * 3 * (1 + joy), snarl = !asleep && Math.sin(t / 900) > 0.92 ? 1.4 : 0; // now and then the jaw drops a little
 
   // ---- round primitives (screen space, shaded like the people: soft gradients, or bands and an ink line in toon style)
-  const inkOn = () => shading && TOON_SHADING;
+  const inkOn = () => inking || (shading && TOON_SHADING);
   const ball = (u, v, z, r, col) => {
     const p = pt(u, v, z), R = r * S * K;
     ctx.beginPath(); ctx.arc(p[0], p[1], R, 0, TAU);
@@ -194,7 +208,7 @@ function drawPet() {
   const tube = (nodes, col) => {
     const sp = nodes.map((n) => { const p = pt(n[0], n[1], n[2]); return [p[0], p[1], Math.max(0.3, n[3] * S * K)]; });
     if (inkOn()) {
-      ctx.lineWidth = TOON_LINE * 2; ctx.lineJoin = 'round'; ctx.strokeStyle = TOON_INK;
+      ctx.lineWidth = inking ? CHAR_INK_W * 2 : TOON_LINE * 2; ctx.lineJoin = 'round'; ctx.strokeStyle = inking ? CHAR_INK : TOON_INK;
       for (let i = 0; i + 1 < sp.length; i++) { petHull(sp[i], sp[i + 1]); ctx.stroke(); }
     }
     for (let i = 0; i + 1 < sp.length; i++) {
@@ -299,14 +313,15 @@ function drawPet() {
 
   // AlifGunadi on its back: drawn here, not as an agent of his own, so wings, neck and head sort around him. He comes after the wings and the body.
   const rideA = pet.ride && mainAgent(), rideP = rideA && layout && layout.byId.get(MAIN_ID);
-  if (rideA && rideP) {
+  const riderKey = Math.max(depth(0, 0, 36), depth(-6, 12, 34), depth(-6, -12, 34)) + 0.01;
+  if (!bk && rideA && rideP) {
     const ez = petRideEase(pet.ride.t);
-    part(Math.max(depth(0, 0, 36), depth(-6, 12, 34), depth(-6, -12, 34)) + 0.01, () => drawAgent(rideA, rideP, { z: ((26.5 + bob) * ez + lift) * S, face: fw }));
+    part(riderKey, () => drawAgent(rideA, rideP, { z: ((26.5 + bob) * ez + lift) * S, face: fw }));
   }
 
-  if (SMOOTH_SHADING) floorBlob(pet.x, pet.y, fw, rt, 36 * S * (1 - 0.2 * tuck), 15 * S * (1 - 0.2 * tuck));
-  else { const a = world(-52, -14), b = world(31.9, 14); groundShadow(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), 34 * S); }
+  if (!bk) petShadow(tuck);
   parts.sort((m, n) => m.k - n.k);
+  const list = bk && bk.layer ? parts.filter((p) => (bk.layer === 'back' ? p.k <= riderKey : p.k > riderKey)) : parts;
   // drawAgent switches shading off when it ends, so it is set again for every part
-  try { for (const p of parts) { shading = SMOOTH_SHADING; shadeFlip = false; p.draw(); } } finally { shading = false; } // the flat helpers are for everything else on the page
+  try { for (const p of list) { shading = bk ? false : SMOOTH_SHADING; shadeFlip = false; p.draw(); } } finally { shading = false; } // the flat helpers are for everything else on the page
 }

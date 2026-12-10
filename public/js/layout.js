@@ -63,6 +63,20 @@ function loungeGeom(z, stacked) {
     S('table', g.seats[3][0], g.seats[3][1], SEAT, 'back', 'chat', [tx - 18, g.seats[3][1]]),
     S('floor', X + w * 0.5 + 34, Y + 102, 0, 'front', 'chat', null, true, true),
   ];
+  if (!stacked) {
+    // The TV corner and the game corner of the wide lounge: two seats on a sofa in front of a TV, and two arcade machines with a place to stand at each.
+    // The way to them is round the furniture (a list of way points: out along the hub row, down beside it, and for the sofa along the gap between the TV and the sofa).
+    const row = Y + 112, tvX = X + 640, cabY = Y + 270, couchY = Y + 340;
+    g.tv = { cab: [tvX, cabY, tvX + 100, cabY + 20], couch: [tvX, couchY, tvX + 100, couchY + 40], seats: [[tvX + 25, couchY + 15], [tvX + 75, couchY + 15]] };
+    g.arcade = [[X + 850, Y + 190, X + 895, Y + 222], [X + 920, Y + 190, X + 965, Y + 222]];
+    g.firstPlay = g.slots.length; // the slots from here on: 2 TV seats, then 2 arcade places
+    g.slots.push(
+      S('tv', g.tv.seats[0][0], g.tv.seats[0][1], SEAT, 'back', 'watch', [[tvX - 60, row], [tvX - 60, couchY - 25], [g.tv.seats[0][0], couchY - 25]]),
+      S('tv', g.tv.seats[1][0], g.tv.seats[1][1], SEAT, 'back', 'watch', [[tvX + 140, row], [tvX + 140, couchY - 25], [g.tv.seats[1][0], couchY - 25]]),
+      S('game', X + 872, Y + 250, 0, 'back', 'game', [[X + 800, row], [X + 800, Y + 250]]),
+      S('game', X + 942, Y + 250, 0, 'back', 'game', [[X + 985, row], [X + 985, Y + 250]]),
+    );
+  }
   return g;
 }
 
@@ -162,15 +176,15 @@ function buildLayout(list, cols) {
   if (!stacked) {
     // The floor plan (s = x, t = y, the whole floor is PLAN_W x PLAN_H): a back row of AlifGunadi's office, Product and Engineering,
     // a front row of Quality & Security and the big Lounge & Pantry. Rooms touch; the wall between two rooms is drawn once (see addWalls).
-    // Guest desks (unknown agents) get a strip along the front, only while there is one.
+    // The Guests room is always there (it sits against the lounge's right wall): a visitor desk (a placeholder while nobody is) and room for more.
     const split = PLAN_H / 2, c1 = Math.round(PLAN_W * 0.2333), c2 = Math.round(PLAN_W * 0.6333), qw = Math.round(PLAN_W * 0.3);
-    const n = groups.guest.length;
-    W = PLAN_W; H = PLAN_H;
+    const n = groups.guest.length, gcols = Math.max(1, Math.ceil(n / 2)), gw = Math.max(300, gcols * CW + 60);
+    W = PLAN_W + gw; H = PLAN_H;
     const zT = zone('trainer', 0, 0, c1, split, 0, [{ side: 'bottom', c: 300, len: 44 }]);
     const zP = zone('product', c1, 0, c2 - c1, split, 0, [{ side: 'bottom', c: 850, len: 70 }]);
-    const zE = zone('eng', c2, 0, W - c2, split, 0, [{ side: 'bottom', c: 1230, len: 70 }]);
+    const zE = zone('eng', c2, 0, PLAN_W - c2, split, 0, [{ side: 'bottom', c: 1230, len: 70 }]);
     const zQ = zone('qa', 0, split, qw, H - split, 1, [{ side: 'right', c: split + 60, len: 70 }]);
-    const zL = zone('lounge', qw, split, W - qw, H - split, 1, n ? [{ side: 'bottom', c: 1400, len: 80 }] : []);
+    const zL = zone('lounge', qw, split, PLAN_W - qw, H - split, 1, [{ side: 'right', c: split + 112, len: 60 }]); // the way into the Lobby, on the hub row
     // a desk is placed by the middle of its desk top (cx, cy)
     const seat = (z, p, cx, cy, k) => put({ id: p.id, index: p.index, zone: z, x: cx - CX * k, y: cy - 112 * k, k });
     const [back, front] = [180, 380];
@@ -178,12 +192,12 @@ function buildLayout(list, cols) {
     [[445, back], [645, back], [845, back], [445, front], [645, front]].forEach(([cx, cy], i) => groups.product[i] && seat(zP, groups.product[i], cx, cy, 1));
     [[1110, back], [1350, back], [1110, front], [1350, front]].forEach(([cx, cy], i) => groups.eng[i] && seat(zE, groups.eng[i], cx, cy, 1));
     [[125, 725], [325, 725]].forEach(([cx, cy], i) => groups.qa[i] && seat(zQ, groups.qa[i], cx, cy, 1));
-    if (n) {
-      const gz = zone('guest', 0, H, W, HDR + Math.ceil(n / 6) * CH + LBL + 12, 2);
-      grid(gz, groups.guest, 6);
-      H = gz.y + gz.h;
-    }
-    wideZones = { zT, zP, zE, zQ, zL, split };
+    const zG = zone('guest', PLAN_W, 0, gw, split, 0, [{ side: 'bottom', c: PLAN_W + 28, len: 50 }]); // top right; its door leads down into the Lobby
+    grid(zG, groups.guest, gcols);
+    // the Lobby (main entrance) above the Guests room: the receptionist's desk, a bench either side; its door leads down into Guests
+    const zB = zone('lobby', PLAN_W, split, gw, H - split, 1, []); // bottom right, against the lounge: the main entrance
+    L.lobby = { z: zB, desk: { id: RECEPTION_ID, zone: zB, x: PLAN_W + gw - 110 - CX, y: split + 190 - 112, k: 1 } };
+    wideZones = { zT, zP, zE, zQ, zL, zG, zB, split };
   } else {
 
     W = cols * CW + 40;
@@ -231,7 +245,8 @@ function buildLayout(list, cols) {
       const lane = p.y + 142 * p.k, key = p.zone.key, rx = p.x + (CX + 86) * p.k;
       if (key === 'qa') p.tail = [[rx, qd.y], [qd.x + 25, qd.y], [qd.x + 25, row]];
       else if (key === 'trainer') { const d = p.zone.doors[0]; p.tail = [[d.x, lane], [d.x, qd.y], [qd.x + 25, qd.y], [qd.x + 25, row]]; }
-      else { const d = key === 'guest' ? lz.doors[0] : p.zone.doors[0]; p.tail = [[d.x, lane], [d.x, row]]; }
+      else if (key === 'guest') { const gd = p.zone.doors[0], d = lz.doors[0]; p.tail = [[gd.c, lane], [gd.c, d.y], [d.x, d.y], [d.x - 25, d.y]]; } // along the walkway, down through the Lobby, out by the lounge's door on the hub row
+      else { const d = p.zone.doors[0]; p.tail = [[d.x, lane], [d.x, row]]; }
     }
   }
 
@@ -283,6 +298,7 @@ function buildLayout(list, cols) {
   }
   for (const z of L.zones) { addWalls(L, z); addProps(L, z); }
   for (const p of L.places) addDesk(L, p);
+  if (L.lobby) addLobby(L);
   addLounge(L);
 
   // scene extents (scene px, before the css scale)
@@ -371,6 +387,20 @@ function drawPlant(x, y, r) {
 }
 function addPlant(L, x, y, r) { addItem(L, x - 9, y - 9, x + 9, y + 9, () => drawPlant(x, y, r)); }
 
+// The Lobby: the receptionist's desk (the ordinary desk drawing, plaque "Resepsionis"; she is drawn by reception.js), a bench on each side of the
+// way in from the Guests room, a rug and plants. Every solid piece is an obstacle for the walkers like any other item.
+function addLobby(L) {
+  const z = L.lobby.z, d = L.lobby.desk, cx = d.x + CX, cy = d.y + 112;
+  L.ground.push(() => flat(cx - 90, cy + 30, cx + 90, z.y + z.h - 120, 0.2, 'rgba(159,18,57,0.16)')); // a rug in front of the desk
+  addDesk(L, d);
+  for (const [x0, x1] of [[z.x + 20, z.x + 90], [z.x + z.w - 90, z.x + z.w - 20]]) {
+    const y0 = z.y + z.h - 110, y1 = y0 + 30;
+    addItem(L, x0, y0, x1, y1, () => { groundShadow(x0, y0, x1, y1, 16); box(x0, y0, x1, y1, 0, 14, '#8b5e3c', { noShadow: true }); box(x0, y1 - 7, x1, y1, 14, 30, '#a8744a', { noShadow: true }); box(x0 + 3, y0 + 2, x1 - 3, y1 - 7, 14, 18, '#d9a441', { noShadow: true }); }, 30);
+  }
+  addPlant(L, z.x + z.w - 26, z.y + 50, 12);
+  addPlant(L, z.x + z.w / 2, z.y + z.h - 70, 12);
+}
+
 function addProps(L, z) {
   if (L.cols === 0) return; // the wide floor plan keeps the rooms bare: furniture is the desks and the lounge
   const x = z.x, y = z.y, w = z.w, h = z.h;
@@ -447,6 +477,49 @@ function addLounge(L) {
     box(t.x1 - 36, t.y0 + 22, t.x1 - 28, t.y0 + 30, 20, 26, '#ffffff', { noShadow: true });
   });
   g.plants.forEach((p) => addPlant(L, p[0], p[1], 12));
+  if (g.tv) addPlayCorners(L);
+}
+
+// The TV with its sofa and the two arcade machines. The screens light up (and change colour) while somebody uses them, so these items are drawn every
+// frame (dyn, see render-cache.js); the sofa cushions and the rugs are plain ground.
+function addPlayCorners(L) {
+  const g = L.lounge, tv = g.tv, first = g.firstPlay;
+  const glow = (seed) => ['#60a5fa', '#f472b6', '#facc15', '#34d399'][Math.floor(animT / 700 + seed) % 4];
+  const used = (i) => !!slotOwner[first + i];
+  const [cx0, cy0, cx1, cy1] = tv.cab, [sx0, sy0, sx1, sy1] = tv.couch;
+  L.ground.push(() => {
+    flat(sx0 - 30, cy0 - 10, sx1 + 30, sy1 + 24, 0.2, '#fde7a8'); // the rug in front of the TV
+    flat(g.arcade[0][0] - 60, g.arcade[0][1] - 10, g.arcade[1][2] + 50, g.arcade[0][3] + 90, 0.2, '#c7d2fe'); // and the one in the game corner
+    box(sx0 + 4, sy0 + 2, sx0 + 48, sy0 + 30, 0, SEAT, '#5b7bd5', { noShadow: true });
+    box(sx0 + 52, sy0 + 2, sx0 + 96, sy0 + 30, 0, SEAT, '#5b7bd5', { noShadow: true });
+  });
+  L.obstacles.push({ x0: sx0 + 4, y0: sy0 + 2, x1: sx0 + 48, y1: sy0 + 30 }, { x0: sx0 + 52, y0: sy0 + 2, x1: sx0 + 96, y1: sy0 + 30 });
+  addBoxItem(L, sx0, sy0 + 30, sx1, sy1, 0, 28, '#4a67b8'); // the back, on the side away from the TV
+  addBoxItem(L, sx0 - 8, sy0, sx0, sy1, 0, 18, '#3f5aa0');
+  addBoxItem(L, sx1, sy0, sx1 + 8, sy1, 0, 18, '#3f5aa0');
+  // the TV on its stand: the screen faces the sofa (towards the viewer)
+  addItem(L, cx0, cy0, cx1, cy1, () => {
+    const on = used(0) || used(1);
+    groundShadow(cx0, cy0, cx1, cy1, 56);
+    box(cx0, cy0, cx1, cy1, 0, 16, '#4b5563', { noShadow: true });
+    box(cx0 + 8, cy0 + 4, cx1 - 8, cy0 + 10, 16, 58, '#111827', { noShadow: true });
+    vface(cy0 + 10.2, cx0 + 12, cx1 - 12, 20, 54, on ? glow(0) : '#1f2937');
+    if (on) vface(cy0 + 10.3, cx0 + 12, cx1 - 12, 36 + (Math.floor(animT / 350) % 3) * 4, 40 + (Math.floor(animT / 350) % 3) * 4, 'rgba(255,255,255,0.35)');
+  }, 58);
+  L.items[L.items.length - 1].dyn = true;
+  g.arcade.forEach(([x0, y0, x1, y1], i) => {
+    addItem(L, x0, y0, x1, y1 + 8, () => {
+      const on = used(2 + i);
+      groundShadow(x0, y0, x1, y1, 66);
+      box(x0, y0, x1, y1, 0, 60, '#6d28d9', { noShadow: true });
+      box(x0 - 1, y0, x1 + 1, y1, 60, 68, '#facc15', { noShadow: true });
+      vface(y1 + 0.2, x0 + 5, x1 - 5, 30, 54, on ? glow(i * 2 + 1) : '#0f172a');
+      box(x0 + 3, y1, x1 - 3, y1 + 8, 24, 29, '#1f2937', { noShadow: true });
+      const a = pj(x0 + 14, y1 + 4, 30), b = pj(x1 - 14, y1 + 4, 30);
+      circle(a[0], a[1], 2.2, '#ef4444'); circle(b[0], b[1], 2.2, '#22c55e');
+    }, 68);
+    L.items[L.items.length - 1].dyn = true;
+  });
 }
 
 function addDesk(L, p) {

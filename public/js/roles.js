@@ -15,12 +15,14 @@ const ROLES = {
   'lead-dba': { label: 'Lead DBA', color: '#a855f7', hair: '#57534e', skin: '#c68642', g: 'm', hs: 'wave', outfit: 'blazer', glasses: true, pants: '#44403c' },
   'lead-devops': { label: 'Lead DevOps', color: '#0ea5e9', hair: '#292524', skin: '#f1c27d', g: 'm', hs: 'side', outfit: 'polo', stubble: true },
 };
-const PLAQUE_LABEL = { 'product-manager': 'Product Mgr', 'lead-business-analyst': 'Biz Analyst', 'lead-solution-engineer': 'Solution Eng', 'lead-system-analyst': 'Sys Analyst' };
+const PLAQUE_LABEL = { 'main': 'CEO', 'product-manager': 'Product Mgr', 'lead-business-analyst': 'Biz Analyst', 'lead-solution-engineer': 'Solution Eng', 'lead-system-analyst': 'Sys Analyst' };
 const plaqueText = (id, label) => {
   if (hasOwn(PLAQUE_LABEL, id)) return PLAQUE_LABEL[id];
   const c = Array.from(label);
   return c.length > 14 ? c.slice(0, 13).join('') + '…' : label;
 };
+// The receptionist of the Lobby: a person of the office, not an agent (reception.js). It has no desk status and no events.
+const RECEPTIONIST = { label: 'Resepsionis', color: '#9f1239', hair: '#3b1d0e', skin: '#f6d3b3', g: 'f', hs: 'long', outfit: 'blazer' };
 const GUEST = { color: '#9ca3af', hair: '#4b5563', skin: '#d6b38a' };
 const STATUS_COLOR = { working: '#2f6fe0', waiting: '#f5b82e', done: '#1f9d55', idle: '#8b93a1' };
 
@@ -37,6 +39,7 @@ const ZONES = {
   eng: { label: 'Engineering', floor: '#cfe3bf', stroke: '#8fae7a', wall: '#6cb58a' },
   qa: { label: 'Quality & Security', floor: '#efc3b2', stroke: '#c98d78', wall: '#e0848f', glass: true },
   lounge: { label: 'Lounge & Pantry', floor: '#ead9b8', stroke: '#bda57a', wall: '#9b8bd0' },
+  lobby: { label: 'Lobby', floor: '#f0e4d2', stroke: '#c4ad8a', wall: '#b5835a' },
   guest: { label: 'Guests', floor: '#d8d2c4', stroke: '#aaa291', wall: '#a3acba' },
 };
 

@@ -3,6 +3,7 @@
 // ---------- characters (screen space, origin = contact point with floor or seat) ----------
 
 function outline() {
+  if (inking) { toonInk(); return; }
   if (shading && TOON_SHADING) { toonInk(); return; }
   ctx.lineWidth = 0.9;
   ctx.lineJoin = 'round';
@@ -23,6 +24,14 @@ function polyFill(pts, fill) {
   ctx.fillStyle = fill;
   ctx.fill();
   toonInk();
+}
+
+// A big head is what makes a person look chibi: the head, its hair and its face are drawn scaled up about the neck, so the body stays as it was.
+const HEAD_SCALE = 1.2, HEAD_RISE = 4; // HEAD_RISE: how much higher the top of the head ends up (about 20 units of head above the neck x 0.2)
+function headScaled(cx, cy, fn) {
+  ctx.save(); ctx.translate(cx, cy); ctx.scale(HEAD_SCALE, HEAD_SCALE); ctx.translate(-cx, -cy);
+  fn();
+  ctx.restore();
 }
 
 function hairShine(hair, cx, cy, r) {
@@ -221,6 +230,7 @@ function torsoFront(role, tt) {
 }
 
 function drawChar(role, X, Y, o, a) {
+  if (typeof PIXEL_SPRITES !== 'undefined' && PIXEL_SPRITES && CHIBI_LOOK && !o.bake && drawCharSprite(role, X, Y, o, a)) return; // a baked pixel sprite (sprites.js)
   const k = o.k, t = o.t, live = !reduced, skin = role.skin, hair = role.hair, col = role.color;
   const f = role.g === 'f';
   const pants = f ? (role.outfit === 'blazer' ? '#4b5563' : mix(skin, -0.04)) : (role.pants || '#374151');
@@ -228,14 +238,16 @@ function drawChar(role, X, Y, o, a) {
   const farPants = f ? (role.outfit === 'blazer' ? mix('#4b5563', -0.15) : mix(skin, -0.16)) : '#2b3441';
   const skirt = mix(col, -0.28), shoe = f ? '#3f1d2b' : '#1f2937';
   const armW = f ? 4.2 : 5;
+  // the walk is in four steps (stand, step, stand, step), like the sprites it imitates, not a smooth swing
+  const ph = CHIBI_LOOK ? Math.round(o.ph / (Math.PI / 2)) * (Math.PI / 2) : o.ph;
   let top;
   ctx.save();
   ctx.translate(X, Y);
   ctx.scale(o.flip ? -k : k, k);
-  if (o.pose === 'walk' || o.side) {
+  if ((o.pose === 'walk' && !o.walk4) || o.side) {
     // profile view: walking, or standing still while talking face to face
     const still = o.pose !== 'walk';
-    const sw = still ? 0 : Math.sin(o.ph), cw = still ? 0 : Math.cos(o.ph), sp = still ? 3 : 0;
+    const sw = still ? 0 : Math.sin(ph), cw = still ? 0 : Math.cos(ph), sp = still ? 3 : 0;
     const lb = o.laugh && live ? Math.sin(t / 55) * 1.2 : 0;
     // sitting (at a desk or on the sofa) seen from the side: the hips are at the seat, the thighs go forward, the shins go down
     const seated = o.pose === 'sit';
@@ -249,7 +261,7 @@ function drawChar(role, X, Y, o, a) {
     };
     const nfx = sw * 7 + sp, nfy = -Math.max(0, cw) * 3.5, ffx = -sw * 7 - sp, ffy = -Math.max(0, -cw) * 3.5;
     const hyc = sh - 13; // standing: -43 + bob
-    if (!seated) groundBlob(0, 1, 11, 4);
+    if (!seated && !o.bake) groundBlob(0, 1, 11, 4);
     limb(0, sh, sw * 6, sh + 11, armW, mix(col, -0.3));
     circle(sw * 6, sh + 11.5, 2.6, skin);
     if (seated) seatedLeg(13, f ? mix(col, -0.4) : '#2b3441', farPants); // the far leg
@@ -258,6 +270,7 @@ function drawChar(role, X, Y, o, a) {
       circle(ffx + 1.5, ffy, 3.2, shoe);
     }
     // hair behind the head
+    ctx.save(); ctx.translate(1.5, hyc + 9); ctx.scale(HEAD_SCALE, HEAD_SCALE); ctx.translate(-1.5, -(hyc + 9));
     if (f) {
       if (hs === 'long' || hs === 'wavy') { rr(-11.5, hyc - 9, 13, 27, 6, hair); if (hs === 'wavy') { circle(-10, hyc + 16, 2.6, hair); circle(-5, hyc + 18, 2.4, hair); } }
       else if (hs === 'bob') rr(-11.5, hyc - 9, 13, 17, 6, hair);
@@ -268,6 +281,7 @@ function drawChar(role, X, Y, o, a) {
     } else {
       rr(-9.5, hyc - 7, 6, 10, 3, hair);
     }
+    ctx.restore();
     torsoSide: {
       rr(-7, sh - 3, 14, 21, 6, col);
       outline();
@@ -281,7 +295,8 @@ function drawChar(role, X, Y, o, a) {
     if (f && !seated) nearLeg(); // a skirt hangs over the legs: they come out from under the hem (the other characters draw the near leg last, in front)
     if (f && seated) polyFill([[-7.2, hip - 3], [7.2, hip - 3], [12.5, hip + 0.5], [12.5, hip + 4.5], [-7.2, hip + 4.5]], skirt); // the skirt over the thighs
     else if (f) polyFill([[-7.2, hip - 2], [7.2, hip - 2], [9.2, hip + 7], [-9.2, hip + 7]], skirt);
-    // neck and head
+    // neck and head (bigger, see HEAD_SCALE)
+    ctx.save(); ctx.translate(1.5, hyc + 9); ctx.scale(HEAD_SCALE, HEAD_SCALE); ctx.translate(-1.5, -(hyc + 9));
     rr(-2, hyc + 7, 5, 6, 2, mix(skin, -0.12));
     ctx.beginPath(); ctx.ellipse(1.5, hyc, 8.6, 9.7, 0, 0, TAU); fillBlob(skin, 1.5, hyc, 8.6, 9.7); outline();
     circle(10.1, hyc + 1.6, 1.5, skin);
@@ -291,7 +306,7 @@ function drawChar(role, X, Y, o, a) {
     }
     // hair on top
     ctx.beginPath(); ctx.moveTo(-8.4, hyc + 0.5); ctx.arc(1.5, hyc - 1.5, 10.2, Math.PI * 0.97, TAU); ctx.lineTo(11.4, hyc - 2); ctx.quadraticCurveTo(7, hyc - 5.4, 2, hyc - 4.8); ctx.quadraticCurveTo(-3, hyc - 3, -4.5, hyc + 1.5); ctx.closePath();
-    ctx.fillStyle = shading ? shadeLinear(hair, -9, hyc - 13, 12, hyc + 9) : hair; ctx.fill(); // the pieces that follow reuse this fill
+    ctx.fillStyle = shading ? shadeLinear(hair, -9, hyc - 13, 12, hyc + 9) : hair; ctx.fill(); if (inking) toonInk(); // the pieces that follow reuse this fill
     if (hs === 'quiff') { ctx.beginPath(); ctx.ellipse(6.6, hyc - 10.6, 5.2, 3, -0.3, 0, TAU); ctx.fill(); }
     else if (hs === 'undercut') { ctx.beginPath(); ctx.ellipse(2.6, hyc - 9.6, 7, 3.2, 0, 0, TAU); ctx.fill(); }
     else if (hs === 'wave') { circle(6.2, hyc - 6.8, 2.5, hair); circle(2, hyc - 9, 2.7, hair); }
@@ -318,6 +333,7 @@ function drawChar(role, X, Y, o, a) {
     } else {
       ctx.strokeStyle = f ? '#d4506b' : '#8a4b3a'; ctx.lineWidth = f ? 1.6 : 1.2; ctx.beginPath(); ctx.arc(7.2, ey + 4.4, 2, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke();
     }
+    ctx.restore();
     // legs (near), then arm
     if (seated) seatedLeg(10.5, f ? skirt : pants, pants); // the near leg
     else if (!f) nearLeg();
@@ -326,16 +342,17 @@ function drawChar(role, X, Y, o, a) {
     if (still && o.speak && live) { const g = Math.sin(t / 230 + o.seed) * 3; nx = 7 + g; ny = sh + 6 - Math.abs(g); }
     limb(0, sh, nx, ny, armW, col);
     circle(nx, ny + 0.5, 2.6, skin);
-    top = sh - 24;
+    top = sh - 24 - HEAD_RISE;
   } else {
-    const sit = o.pose === 'sit', back = o.face === 'back';
+    const sit = o.pose === 'sit', back = o.face === 'back', wk = o.pose === 'walk'; // wk: walking toward or away from the viewer
+    const wsw = wk ? Math.sin(ph) : 0, wbob = wk ? Math.abs(Math.cos(ph)) * 2.2 : 0;
     const lb = o.laugh && live ? Math.sin(t / 55) * 1.3 : 0;
     const nod = o.nod && live ? Math.max(0, Math.sin(t / 150)) * 1.6 : 0;
     const br = (live ? Math.sin(t / 650 + o.seed) * 0.9 : 0) + lb;
     const b = sit ? 0 : -13;
-    const tt = b - 22 + br, hy = b - 32 + br + nod;
+    const tt = b - 22 + br - wbob, hy = b - 32 + br + nod - wbob;
     if (!sit) {
-      groundBlob(0, 1, 12, 4.5);
+      if (!o.bake) groundBlob(0, 1, 12, 4.5);
     }
     const thigh = f ? skirt : pants;
     if (sit) {
@@ -343,15 +360,16 @@ function drawChar(role, X, Y, o, a) {
       rr(-10, 4, 7, 8, 3, pants); rr(3, 4, 7, 8, 3, pants);
       rr(-11, 11, 9, 3.5, 1.7, shoe); rr(2, 11, 9, 3.5, 1.7, shoe);
     } else {
-      rr(-9, -13, 7, 11, 3, pants); rr(2, -13, 7, 11, 3, pants);
-      rr(-10, -3, 9, 3.5, 1.7, shoe); rr(1, -3, 9, 3.5, 1.7, shoe);
+      const lL = Math.max(0, wsw) * 3.5, lR = Math.max(0, -wsw) * 3.5; // the foot that steps is lifted
+      rr(-9, -13, 7, 11 - lL, 3, pants); rr(2, -13, 7, 11 - lR, 3, pants);
+      rr(-10, -3 - lL, 9, 3.5, 1.7, shoe); rr(1, -3 - lR, 9, 3.5, 1.7, shoe);
       if (f) polyFill([[-9.6, b - 4], [9.6, b - 4], [11.8, b + 6], [-11.8, b + 6]], skirt);
     }
     if (o.speak && o.look) ctx.translate(o.look * 1.6, 0); // speaker leans toward the listener
-    if (!back) hairBackFront(role, hy);
+    if (!back) headScaled(0, hy + 9, () => hairBackFront(role, hy));
     torsoFront(role, tt);
     // arms
-    let lh = sit ? [-12, -6] : [-14, b - 3], rh = sit ? [12, -6] : [14, b - 3], mug = null, sip = 0;
+    let lh = sit ? [-12, -6] : [-14, b - 3 + wsw * 3], rh = sit ? [12, -6] : [14, b - 3 - wsw * 3], mug = null, sip = 0;
     if (o.anim === 'type') {
       const ty = live ? Math.floor(t / 140 + o.seed) % 2 : 0;
       lh = [-8, -8 + (ty ? 1.5 : 0)]; rh = [8, -8 + (ty ? 0 : 1.5)];
@@ -372,6 +390,13 @@ function drawChar(role, X, Y, o, a) {
     } else if (o.anim === 'chat') {
       const g = live ? Math.sin(t / 260 + o.seed) * 3 : 0;
       rh = [14 + g, tt + 13 - Math.abs(g)];
+    } else if (o.anim === 'watch') { // on the sofa in front of the TV, a controller in both hands, now and then a cheer with the arms up
+      lh = [-7, -8]; rh = [7, -8];
+      const c = live ? (t / 1000 + o.seed * 1.7) % 14 : 99, u = c < 1.2 ? Math.sin(c / 1.2 * Math.PI) : 0;
+      if (u > 0) { lh = [-13, -8 + (tt - 14 + 8) * u]; rh = [13, lh[1]]; }
+    } else if (o.anim === 'game') { // at the arcade machine: both hands on the controls, working them
+      const j = live ? Math.sin(t / 95 + o.seed) * 1.4 : 0, k2 = live ? Math.sin(t / 130 + o.seed * 2) * 1.2 : 0;
+      lh = [-7 + k2, tt + 14 + j]; rh = [7 - j, tt + 14 + k2];
     }
     limb(-11, tt + 5, lh[0], lh[1], armW, col); circle(lh[0], lh[1], 2.8, skin);
     limb(11, tt + 5, rh[0], rh[1], armW, col); circle(rh[0], rh[1], 2.8, skin);
@@ -388,9 +413,8 @@ function drawChar(role, X, Y, o, a) {
         ctx.globalAlpha = 1;
       }
     }
-    if (back) { headBack(role, hy); hairOverBack(role, hy); }
-    else headFront(role, hy, o, live, t);
-    top = hy - 11;
+    headScaled(0, hy + 9, () => { if (back) { headBack(role, hy); hairOverBack(role, hy); } else headFront(role, hy, o, live, t); });
+    top = hy - 11 - HEAD_RISE;
   }
   ctx.restore();
   a.hx = X;

@@ -356,6 +356,21 @@ canvas {
   gap: var(--space-3);
 }
 
+/* Folding the camera card (desktop only: below 1100px it is one bar that does not fold): the body shrinks and fades, the card narrows to a chip, the
+   title and the camera icon trade places and the arrow turns over. Reduced motion switches the transitions off (see the end of this file). */
+@media (min-width: 1101px) {
+  .camera-card { transition: width .22s ease, padding .22s ease, border-radius .22s ease, gap .22s ease; }
+  .camera-card.is-min { width: 150px; gap: 0; }
+  #camera-body { max-height: 240px; overflow: hidden; opacity: 1; transition: max-height .22s ease, opacity .18s ease, visibility 0s; }
+  .camera-card.is-min #camera-body { max-height: 0; opacity: 0; visibility: hidden; transition: max-height .22s ease, opacity .12s ease, visibility 0s .22s; }
+  .camera-card .camera-title { display: block; max-width: 80px; overflow: hidden; white-space: nowrap; transition: max-width .22s ease, opacity .15s ease; }
+  .camera-card.is-min .camera-title { display: block; max-width: 0; opacity: 0; }
+  .camera-card .camera-icon { display: block; width: 0; opacity: 0; transition: width .22s ease, opacity .15s ease; }
+  .camera-card.is-min .camera-icon { width: 16px; opacity: 1; }
+  #camera-min svg { transition: transform .22s ease; }
+  .camera-card.is-min #camera-min svg { transform: rotate(180deg); }
+}
+
 .camera-row {
   display: flex;
   align-items: center;
@@ -1120,7 +1135,7 @@ html.reduce-motion *::after {
   bottom: calc(var(--stage-inset) + var(--stage-sb));
   max-height: calc(100% - 2 * var(--stage-inset));
   min-height: 0;
-  width: 280px;
+  width: 272px;
   max-width: calc(100% - 2 * var(--stage-inset));
   display: flex;
   flex-direction: column;
@@ -1133,6 +1148,7 @@ html.reduce-motion *::after {
 }
 .agent-card[hidden] { display: none; }
 .pet-card-dot { background-color: #5d2434; }
+.reception-card-dot { background-color: #9f1239; }
 .agent-card-head { display: flex; align-items: center; gap: var(--space-2); }
 .agent-card-dot { flex: none; width: 12px; height: 12px; border-radius: var(--radius-pill); }
 .agent-card-title { flex: 1; margin: 0; font-size: var(--fs-13); font-weight: 800; color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1143,7 +1159,30 @@ html.reduce-motion *::after {
 .agent-card-empty { margin: 0; font-size: var(--fs-12); color: var(--color-muted); }
 .agent-card-actions { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-2); border-top: 1px solid var(--color-line); }
 .agent-card-actions[hidden] { display: none; }
-.agent-card-actions-label { font-size: var(--fs-11); font-weight: 700; color: var(--color-muted); }
+.agent-card-meta[hidden], .agent-card-log[hidden] { display: none; }
+
+/* ---- the Status tab: the AlifGunadi card, then one card per agent; the open one unfolds with its log and actions */
+#panel-status { overflow-y: auto; gap: var(--space-3); scrollbar-width: thin; }
+.status-heading { margin: var(--space-2) 0 0; font-size: var(--fs-12); font-weight: 800; color: var(--color-muted); }
+.agent-cards { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.agent-row { background: var(--color-paper); border: 1px solid var(--color-line); border-radius: var(--radius-12, 12px); overflow: hidden; }
+.agent-row.is-open { border-color: var(--color-focus); box-shadow: var(--shadow-card); }
+.agent-row-head { width: 100%; min-height: var(--ctl-44); display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); font: inherit; text-align: left; color: var(--color-ink); background: transparent; border: 0; cursor: pointer; }
+.agent-row-head:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.agent-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.agent-row-name { font-size: var(--fs-13); font-weight: 800; line-height: var(--lh-16); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-row-preview { font-size: var(--fs-12); line-height: var(--lh-16); color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-row-chevron { flex: none; width: 8px; height: 8px; margin: 0 2px; border-right: 2px solid var(--color-muted); border-bottom: 2px solid var(--color-muted); transform: rotate(45deg); transition: transform .15s; }
+.agent-row.is-open .agent-row-chevron { transform: rotate(-135deg); }
+.agent-row-body { display: flex; flex-direction: column; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
+.agent-row-body[hidden] { display: none; }
+.agent-row-body .agent-card-log { max-height: calc(5 * var(--lh-16) + 4 * var(--space-1)); }
+@media (prefers-reduced-motion: reduce) { .agent-row-chevron { transition: none; } }
+.agent-card-tabs { display: flex; gap: var(--space-1); padding: 2px; background: var(--color-queued-bg); border-radius: var(--radius-pill); }
+.agent-card-tab { flex: 1; height: 28px; padding: 0 var(--space-2); font: inherit; font-size: var(--fs-12); font-weight: 700; color: var(--color-muted); background: transparent; border: 0; border-radius: var(--radius-pill); cursor: pointer; }
+.agent-card-tab[aria-selected="true"] { color: var(--color-ink); background: var(--color-paper); box-shadow: var(--shadow-card); }
+.agent-card-tab:focus-visible { outline: 2px solid var(--color-focus, currentColor); outline-offset: 1px; }
+.agent-card-chips[hidden] { display: none; }
 .agent-card-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .agent-card-chips .chip:disabled { color: var(--color-disabled-fg); cursor: default; }
 @media (max-width: 1100px) {
@@ -1166,6 +1205,7 @@ html.reduce-motion *::after {
   .agent-card-log { max-height: calc(4 * var(--lh-16) + 3 * var(--space-1)); }
   .agent-card .icon-btn--sm { --size: var(--ctl-44); }
   .agent-card .chip { height: var(--ctl-44); }
+  .agent-card-tab { height: var(--ctl-44); }
 }
 @media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
   /* a phone on its side: the stage is too short for a row, so a small card in the corner */

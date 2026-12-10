@@ -239,7 +239,7 @@ module.exports = [
         assert.equal(await val(page, `document.activeElement.textContent`), 'Tentang');
         // the gear menu: Stop asks first, and Batal comes back to the menu without stopping anything
         await val(page, `document.getElementById('btn-menu').click(); window.__stopped = 0; window.__stop = stopServer; stopServer = async () => { window.__stopped++; }; document.getElementById('btn-settings').click(); document.getElementById('btn-stop').click(); true`);
-        assert.match(await val(page, `document.querySelector('#gear-pop .confirm-row').textContent`), /Hentikan server/);
+        assert.match(await val(page, `document.querySelector('#gear-pop .confirm-row').textContent`), /Keluar dan hentikan server/);
         assert.equal(await val(page, `document.getElementById('gear-pop').hidden`), false);
         await val(page, `document.querySelector('#gear-pop .confirm-row .btn--secondary').click(); true`);
         assert.equal(await val(page, `window.__stopped`), 0);

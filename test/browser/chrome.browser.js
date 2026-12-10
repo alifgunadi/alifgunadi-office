@@ -23,7 +23,7 @@ module.exports = [
     },
   },
   {
-    name: 'top bar: title, live pill and the gear; the gear menu lists Restart and Stop (Stop in the danger colours)',
+    name: 'top bar: title, live pill and the gear; the gear menu lists Restart and Exit (Exit in the danger colours; the id stays btn-stop, it stops the server)',
     async run(page) {
       const r = JSON.parse(await val(page, `JSON.stringify({
         title: document.querySelector('.topbar h1').textContent, conn: document.getElementById('conn').textContent,
@@ -39,9 +39,9 @@ module.exports = [
         items: [...document.querySelectorAll('#gear-pop [role=menuitem]')].map((b) => b.textContent), focus: document.activeElement.id,
         stopColor: getComputedStyle(document.getElementById('btn-stop')).color, stopBg: getComputedStyle(document.getElementById('btn-stop')).backgroundColor })`));
       assert.deepEqual([m.exp, m.role], ['true', 'menu']);
-      assert.deepEqual(m.items, ['Restart', 'Stop']);
+      assert.deepEqual(m.items, ['Restart', 'Exit']);
       assert.equal(m.focus, 'btn-alert'); // the menu has the switches (alert, replay) above Restart and Stop
-      assert.equal(m.stopBg, 'rgb(253, 236, 236)', 'Stop has the danger background');
+      assert.equal(m.stopBg, 'rgb(253, 236, 236)', 'Exit has the danger background');
       // keys: arrows move (and wrap), Escape closes and gives the focus back to the gear
       await page.key('ArrowDown');
       assert.equal(await val(page, `document.activeElement.id`), 'btn-replay');

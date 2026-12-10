@@ -10,6 +10,11 @@
 let SMOOTH_SHADING = true; // false: the characters are drawn flat again
 let TOON_SHADING = false; // true (with SMOOTH_SHADING on): cel shading instead of soft gradients. Off: it costs CPU and memory and there is no switch for it any more
 const TOON_INK = 'rgba(38,24,28,0.9)', TOON_LINE = 1.15; // outline colour and width (in the units of the character, so it grows with the zoom)
+// The chibi look of the people (characters.js): flat colours with a dark outline round every shape, like the walking sprites of a handheld role-playing game.
+// `inking` is on only while a person is drawn (drawAgent in scene.js); CHIBI_LOOK = false gives the soft gradients back.
+const CHIBI_LOOK = true;
+const CHAR_INK = '#2b1a14', CHAR_INK_W = 1.5;
+let inking = false;
 let shading = false;       // on while a character is drawn
 let shadeFlip = false;     // that character is mirrored (scale(-k, k)): the light must still come from the left of the screen
 
@@ -25,6 +30,7 @@ function addShadeStops(g, s, bands) {
 
 // The outline of the current path in toon mode (nothing otherwise).
 function toonInk() {
+  if (inking) { ctx.lineWidth = CHAR_INK_W; ctx.lineJoin = 'round'; ctx.strokeStyle = CHAR_INK; ctx.stroke(); return; }
   if (!shading || !TOON_SHADING) return;
   ctx.lineWidth = TOON_LINE; ctx.lineJoin = 'round'; ctx.strokeStyle = TOON_INK;
   ctx.stroke();
@@ -98,7 +104,7 @@ function fillLin(col, x0, y0, x1, y1) { ctx.fillStyle = shadeLinear(col, x0, y0,
 
 // The soft contact shadow under a standing character: a radial fade instead of a flat ellipse. Local coordinates of the character.
 function groundBlob(x, y, rx, ry) {
-  if (!SMOOTH_SHADING || TOON_SHADING) {
+  if (!SMOOTH_SHADING || TOON_SHADING || inking) {
     ctx.fillStyle = 'rgba(31,42,55,0.18)';
     ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, TAU); ctx.fill();
     return;

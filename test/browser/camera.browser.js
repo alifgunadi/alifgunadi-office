@@ -101,8 +101,9 @@ module.exports = [
   {
     name: 'camera: minimize turns the card into a chip, keeps the shortcuts and announces state to assistive tech',
     async run(page) {
-      const b = () => val(page, `JSON.stringify({ exp: document.getElementById('camera-min').getAttribute('aria-expanded'), label: document.getElementById('camera-min').getAttribute('aria-label'), bodyHidden: document.getElementById('camera-body').hidden, w: Math.round(document.getElementById('camera').getBoundingClientRect().width) })`).then(JSON.parse);
+      const b = () => val(page, `JSON.stringify({ exp: document.getElementById('camera-min').getAttribute('aria-expanded'), label: document.getElementById('camera-min').getAttribute('aria-label'), bodyHidden: document.getElementById('camera-body').getAttribute('aria-hidden') === 'true', w: Math.round(document.getElementById('camera').getBoundingClientRect().width) })`).then(JSON.parse);
       await click(page, 'camera-min');
+      await page.sleep(350); // the fold is animated (app.css)
       let s = await b();
       assert.deepEqual([s.exp, s.label, s.bodyHidden], ['false', 'Buka kamera', true]);
       assert.ok(s.w < 160, 'chip is narrow: ' + s.w);
@@ -110,6 +111,7 @@ module.exports = [
       await page.key('e', { text: 'e' });
       assert.equal(await readout(page), '90° · 100%', 'shortcuts still work when minimized');
       await click(page, 'camera-min');
+      await page.sleep(350);
       s = await b();
       assert.deepEqual([s.exp, s.label, s.bodyHidden], ['true', 'Minimalkan kamera', false]);
     },
@@ -145,11 +147,10 @@ module.exports = [
         document.getElementById('minimap').dispatchEvent(new PointerEvent('pointerdown', { clientX: r.right - 4, clientY: r.top + r.height / 2, pointerId: 1, bubbles: true }));
         return stage.scrollLeft; })()`);
       assert.ok(moved > before, `minimap click scrolled ${before} -> ${moved}`);
-      // the agent card opens at the bottom left, so it never covers the minimap in the other corner
+      // the agent cards are in the side panel now, so nothing covers the minimap or the floor when one opens
       await val(page, `openAgentCard('lead-qa'); true`);
-      const apart = await val(page, `(() => { const a = document.getElementById('agent-card').getBoundingClientRect(), m = document.querySelector('.minimap-card').getBoundingClientRect(); return a.width > 0 && m.width > 0 && a.right <= m.left; })()`);
-      assert.equal(apart, true, 'agent card is clear of the minimap');
-      await val(page, `document.getElementById('agent-card-close').click(); true`);
+      assert.equal(await val(page, `document.getElementById('pet-card').hidden`), true);
+      await val(page, `closeAgentCard(); true`);
       await page.key('0', { text: '0' });
       await page.waitFor(`document.querySelector('.minimap-card').hidden`);
     },

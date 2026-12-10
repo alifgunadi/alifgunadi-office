@@ -49,6 +49,9 @@ function releaseSlot(a) {
   a.slot = -1;
 }
 
+// The way points between the lounge hub and a slot: none, one point, or a list of points (the TV and the arcade machines are reached round the furniture).
+const slotVia = (sl) => (!sl.via ? [] : Array.isArray(sl.via[0]) ? sl.via : [sl.via]);
+
 // Route desk -> own door (-> the next room's door) -> lounge hub -> slot, in world coords.
 function buildRoute(a, slot) {
   const p = layout.byId.get(a.id), g = layout.lounge;
@@ -64,7 +67,7 @@ function buildRoute(a, slot) {
   }
   const hubIdx = pts.length - 1;
   if (slot) {
-    if (slot.via) pts.push(slot.via);
+    for (const v of slotVia(slot)) pts.push(v);
     pts.push([slot.x, slot.y]);
   }
   const cum = [0];
@@ -106,7 +109,7 @@ function startStroll(a, now) {
   }
   if (to < 0) { a.nextStroll = now + strollDelay(a); return; }
   const f = S[a.slot], d = S[to], row = L.lounge.hub.y;
-  const eg = (sl) => (sl.via ? [sl.via, [sl.via[0], row]] : [[sl.x, row]]);
+  const eg = (sl) => { const v = slotVia(sl); return v.length ? [...v.slice().reverse(), [v[0][0], row]] : [[sl.x, row]]; };
   const pts = [[f.x, f.y], ...eg(f), ...eg(d).reverse(), [d.x, d.y]];
   const cum = [0];
   for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
@@ -123,9 +126,13 @@ function updateAgents(dt, now, big) {
     if (a.id === MAIN_ID && a.man && updateMain(a, dt, now)) continue; // under manual control (control.js)
     if (a.id !== MAIN_ID && a.man && updateOrdered(a, dt, now)) continue; // sent somewhere by him (orders.js)
     // sent to the lounge by him (orders.js): it goes at once and stays for a while, whatever its state, unless real work arrives
-    if (a.order && (now >= a.order.until || a.status === 'working' || a.status === 'waiting')) a.order = null;
+    if (a.order && (now >= a.order.until || a.status === 'working' || a.status === 'waiting')) {
+      if (now >= a.order.until) a.hold = now + LEAVE_GRACE_MS; // its time in the lounge is over: it stays at its desk for a normal idle wait before it may go again
+      a.order = null;
+    }
     const ordered = !!a.order;
-    const idle = ordered || (!a.guest && a.status === 'idle');
+    // a character he sent back to its desk (a.hold) does not leave again at once just because it has been idle for long
+    const idle = ordered || (!a.guest && a.status === 'idle' && !(a.hold && now < a.hold));
     if (a.snap) {
       a.snap = false;
       // first sync: only agents that have already been idle long enough start in the lounge
@@ -187,11 +194,13 @@ function updateAgents(dt, now, big) {
       const q = samplePath(a.st.pts, a.st.cum, a.st.p);
       a.x = q.x; a.y = q.y;
       const du = screenDu(q.dx, q.dy);
+      a.hdx = q.dx; a.hdy = q.dy;
       if (Math.abs(du) > 0.01) a.flip = du < 0;
     } else if (a.route && a.s > 0) {
       const q = samplePath(a.route, a.cum, Math.min(a.s, a.total));
       a.x = q.x; a.y = q.y;
       const du = screenDu(q.dx, q.dy) * a.lastDir;
+      a.hdx = q.dx * a.lastDir; a.hdy = q.dy * a.lastDir;
       if (Math.abs(du) > 0.01) a.flip = du < 0;
     } else {
       a.x = p.x + CX * p.k; a.y = p.y + 78 * p.k;
@@ -200,6 +209,25 @@ function updateAgents(dt, now, big) {
     a.chair = (reduced || big) ? ct : Math.max(0, Math.min(1, a.chair + (ct - a.chair) * Math.min(1, dt * 8)));
     a.loc = a.st ? 'walking' : (a.s <= 0.5 ? 'at desk' : (a.slot >= 0 && a.s >= a.total - 0.5 ? 'in the lounge' : 'walking'));
   }
+  if (!reduced && !big) keepApart();
+}
+
+// People do not walk through each other: whoever moved this frame steps aside for anybody near (separation-logic.js); people who sit, stand
+// in the lounge or lie down (the dragon, when it rests or stands) stay put. A character on the dragon (flying) is above the floor and is left out.
+function keepApart() {
+  const L = layout, g = layoutNav(L), bodies = [], who = [];
+  for (const a of agents.values()) {
+    if (!isFinite(a.x) || !isFinite(a.y) || !L.byId.get(a.id)) continue;
+    if (a.id === MAIN_ID && pet.ride) { a.px = a.x; a.py = a.y; continue; }
+    const moved = a.px !== undefined && Math.hypot(a.x - a.px, a.y - a.py) > 0.05;
+    bodies.push({ x: a.x, y: a.y, hx: a.hdx || 0, hy: a.hdy || 0, move: moved });
+    who.push(a);
+  }
+  const petOn = pet.ready && !pet.ride; // the dragon is a body too: an obstacle while it stands or lies, and it steps round people while it walks
+  if (petOn) bodies.push({ x: pet.x, y: pet.y, hx: pet.face ? pet.face[0] : 0, hy: pet.face ? pet.face[1] : 0, move: !!pet.moving && !pet.rest });
+  const out = separateBodies(bodies, (x, y) => navFree(g, x, y));
+  if (petOn) { const o = out[who.length]; if (isFinite(o.x) && isFinite(o.y)) { pet.x = o.x; pet.y = o.y; } }
+  who.forEach((a, i) => { a.px = bodies[i].x; a.py = bodies[i].y; a.x = out[i].x; a.y = out[i].y; }); // px/py: where it was before the step aside, so a nudge is not counted as walking
 }
 
 // Conversation groups in the lounge (slot indices), with turn taking.
