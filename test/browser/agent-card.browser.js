@@ -39,6 +39,27 @@ module.exports = [
     },
   },
   {
+    name: 'orders: an idle character can be sent to the CEO room and back, one with work cannot be sent',
+    async run(page) {
+      await val(page, `openAgentCard('lead-security'); true`);
+      assert.equal(Number(await val(page, `document.querySelectorAll('#agent-card-orders button[data-order]').length`)), 4);
+      assert.equal(await val(page, `document.querySelector('#agent-card-orders [data-order="ceo"]').disabled`), false);
+      assert.equal(await val(page, `document.querySelector('#agent-card-orders [data-order="back"]').disabled`), true, 'nowhere to come back from yet');
+      assert.equal(await val(page, `orderTo('lead-security', 'ceo')`), true);
+      assert.equal(await val(page, `!!agents.get('lead-security').man`), true);
+      await val(page, `updateOrderChips('lead-security'); true`);
+      assert.equal(await val(page, `document.querySelector('#agent-card-orders [data-order="back"]').disabled`), false);
+      assert.equal(await val(page, `orderTo('lead-security', 'back')`), true);
+      await val(page, `(() => { const a = agents.get('lead-security'); a.man = null; a.s = 0; a.order = null; return true; })()`); // leave no character on the floor for the next tests
+      await page.post({ hook_event_name: 'SubagentStart', session_id: 's-order', agent_id: 'lead-qa', agent_type: 'lead-qa' });
+      await page.waitFor(`deskMap.get('lead-qa') && deskMap.get('lead-qa').status === 'working'`);
+      assert.equal(await val(page, `orderTo('lead-qa', 'lounge')`), false, 'it has work');
+      await page.post({ hook_event_name: 'SubagentStop', session_id: 's-order', agent_id: 'lead-qa', agent_type: 'lead-qa' });
+      await page.post({ hook_event_name: 'SessionEnd', session_id: 's-order' });
+      await val(page, `document.getElementById('agent-card-close').click(); true`);
+    },
+  },
+  {
     name: 'agent card: Escape closes it',
     async run(page) {
       await val(page, `openAgentCard('lead-qa'); true`);

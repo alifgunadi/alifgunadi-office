@@ -39,6 +39,7 @@ function updateAgentCard() {
   const role = roleOf(cardId), d = agentDetail(serverState ? serverState.log : [], desk, cardId, Date.now());
   cardTitle.textContent = role.label || cardId;
   if (cardActions) cardActions.hidden = cardId === MAIN_ID; // nobody waves at himself
+  if (typeof updateOrderChips === 'function') updateOrderChips(cardId); // which orders can be given to this one now (orders.js)
   cardDot.style.backgroundColor = role.color;
   cardStatus.textContent = MAIN_STATE_TEXT[d.status] || d.status;
   cardStatus.className = 'badge badge--' + (CARD_BADGE[d.status] || 'queued');

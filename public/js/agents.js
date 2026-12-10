@@ -121,7 +121,11 @@ function updateAgents(dt, now, big) {
     const p = L.byId.get(a.id);
     if (!p) continue;
     if (a.id === MAIN_ID && a.man && updateMain(a, dt, now)) continue; // under manual control (control.js)
-    const idle = !a.guest && a.status === 'idle';
+    if (a.id !== MAIN_ID && a.man && updateOrdered(a, dt, now)) continue; // sent somewhere by him (orders.js)
+    // sent to the lounge by him (orders.js): it goes at once and stays for a while, whatever its state, unless real work arrives
+    if (a.order && (now >= a.order.until || a.status === 'working' || a.status === 'waiting')) a.order = null;
+    const ordered = !!a.order;
+    const idle = ordered || (!a.guest && a.status === 'idle');
     if (a.snap) {
       a.snap = false;
       // first sync: only agents that have already been idle long enough start in the lounge
@@ -140,7 +144,7 @@ function updateAgents(dt, now, big) {
     // Leave only after the grace delay; return immediately when work arrives.
     let goLounge;
     if (a.slot >= 0 || a.s > 0.5) goLounge = idle;
-    else goLounge = idle && now - a.idleAt >= LEAVE_GRACE_MS + a.stagger;
+    else goLounge = idle && (ordered || now - a.idleAt >= LEAVE_GRACE_MS + a.stagger);
     if (a.st && !goLounge) cancelStroll(a);
     if (goLounge) {
       if (a.slot < 0) { assignSlot(a); buildRoute(a, L.lounge.slots[a.slot]); }
