@@ -85,8 +85,8 @@ function drawCharSprite(role, X, Y, o, a) {
   a.hx = X;
   a.hy = Y + e.top * k;
   a.fy = Y;
-  const hw = Math.max(14, 16 * k * sc);
-  a.hitR = { x: X * sc - hw, y: a.hy * sc - 3, w: hw * 2, h: Math.max(20, (Y - a.hy) * sc + 8) };
+  const hw = Math.max(9, 11 * k * sc); // the box of a click on the character: about the body, a few pixels of margin only
+  a.hitR = { x: X * sc - hw, y: a.hy * sc - 1, w: hw * 2, h: Math.max(16, (Y - a.hy) * sc + 2) };
   return true;
 }
 
