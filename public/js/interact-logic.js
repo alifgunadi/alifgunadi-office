@@ -16,6 +16,10 @@ const INTERACT_EMOTES = [
   { id: 'highfive', label: 'High-five', icon: '✋' },
   { id: 'coffee', label: 'Kasih kopi', icon: '☕' },
   { id: 'cheer', label: 'Semangatin', icon: '💪' },
+  { id: 'hug', label: 'Peluk', icon: '🤗' },
+  { id: 'holdhands', label: 'Gandeng tangan', icon: '🤝' },
+  { id: 'coffeetogether', label: 'Ngopi bareng', icon: '☕' },
+  { id: 'flower', label: 'Kasih bunga', icon: '🌸' },
 ];
 const INTERACT_TOPICS = [
   { id: 'ask-work', label: 'Lagi ngapain?', icon: '💬' },
@@ -64,6 +68,30 @@ const INTERACT_REPLIES = {
     waiting: ['Makasih, sabar nunggu'],
     idle: ['Siap, abis ini gas', 'Thanks, siap!'],
     done: ['Thanks, udah kelar kok!'],
+  },
+  hug: {
+    working: ['Aww, makasih! Lanjut ya', 'Hehe, peluk dulu'],
+    waiting: ['Aww, makasih bos'],
+    idle: ['Aww, makasih!', 'Peluk balik, hehe'],
+    done: ['Aww, abis kelar dipeluk'],
+  },
+  holdhands: {
+    working: ['Hehe, bentar ya, kerja dulu', 'Ayo jalan bareng nanti'],
+    waiting: ['Ayo, sambil nunggu'],
+    idle: ['Ayo jalan bareng!', 'Hehe, gas gandengan'],
+    done: ['Ayo, udah kelar kok'],
+  },
+  coffeetogether: {
+    working: ['Ngopi bentar, abis ini lanjut', 'Boleh, ngopi dulu'],
+    waiting: ['Ayo ngopi, sambil nunggu'],
+    idle: ['Ayo ngopi bareng!', 'Gas, ngopi santai'],
+    done: ['Ayo ngopi, udah kelar'],
+  },
+  flower: {
+    working: ['Wah bunga! Makasih ya', 'Cantik banget, makasih'],
+    waiting: ['Bunga! Makasih ya'],
+    idle: ['Wah bunga, makasih!', 'Aww, suka banget'],
+    done: ['Bunga! Hadiah abis kelar'],
   },
   'ask-work': {
     waiting: ['Nunggu input dari lo nih'],
