@@ -1,0 +1,48 @@
+'use strict';
+
+// ---------- the "Butuh perhatian" strip: every agent that waits for you, one click away ----------
+// The blinking "!" over a desk is easy to miss on a big floor, so the waiting desks are also listed here, longest wait first. A chip does the
+// same as clicking that desk (opens its card and walks there). Rules: attention-logic.js. Needs net.js (updateAttention is called with every state
+// message), agent-card.js, control.js.
+
+const attentionEl = document.getElementById('attention');
+const attentionChips = document.getElementById('attention-chips');
+let attentionShown = '';
+
+function updateAttention(desks) {
+  if (!attentionEl) return;
+  const list = attentionList(desks, Date.now()), key = attentionKey(list);
+  attentionEl.hidden = list.length === 0;
+  const labelOf = (x) => (x.id === MAIN_ID ? 'AlifGunadi' : roleOf(x.id).label || x.id);
+  if (key !== attentionShown) { // rebuild only when the set changes, so a focused chip keeps its focus
+    attentionShown = key;
+    attentionChips.textContent = '';
+    for (const x of list) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip attention-chip'; b.dataset.id = x.id;
+      const name = document.createElement('span'); name.textContent = labelOf(x);
+      const ago = document.createElement('span'); ago.className = 'attention-ago';
+      b.append(name, ago);
+      attentionChips.append(b);
+    }
+    document.getElementById('attention-count').textContent = String(list.length);
+    if (list.length && typeof announce === 'function') announce(list.length + ' agent butuh perhatian');
+  }
+  for (const x of list) { // the clock moves without a new message
+    const b = attentionChips.querySelector('button[data-id="' + CSS.escape(x.id) + '"]');
+    if (!b) continue;
+    const t = x.since ? ' · ' + x.since : '';
+    if (b.lastChild.textContent !== t) b.lastChild.textContent = t;
+    b.setAttribute('aria-label', labelOf(x) + ' butuh perhatian' + (x.since ? ', menunggu ' + x.since : ''));
+  }
+}
+
+if (attentionEl) {
+  attentionChips.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('button[data-id]') : null;
+    if (!b) return;
+    if (typeof openAgentCard === 'function') openAgentCard(b.dataset.id);
+    commandForDesk(b.dataset.id);
+  });
+  setInterval(() => { if (!document.hidden && typeof desks !== 'undefined') updateAttention(desks); }, 5000);
+}

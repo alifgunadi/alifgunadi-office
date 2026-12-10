@@ -120,6 +120,7 @@ function rebuildDesks() {
     updateChrome(desks);
     updateAlert(desks);
     updateAgentCard();
+    if (typeof updateAttention === 'function') updateAttention(desks); // the "Butuh perhatian" strip (attention.js)
     if (!desks.length) { ariaKey = ''; canvas.setAttribute('aria-label', 'Office floorplan. No agents yet.'); }
     dirty = true;
   } catch (err) {
