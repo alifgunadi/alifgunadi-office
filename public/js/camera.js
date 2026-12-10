@@ -1,6 +1,7 @@
 'use strict';
 
-// ---------- camera: turn, zoom, walls, the control card, pan and the minimap ----------
+// ---------- camera: zoom, walls, the control card, pan and the minimap ----------
+// The map does not turn: the floor is always seen from the front (camera.rot stays 0; the turn maths in projection.js is only kept for its tests).
 
 const CAMERA_KEY = 'alifgunadi-office.camera';
 const CAMERA_MIN_KEY = 'alifgunadi-office.camera.minimized';
@@ -14,10 +15,7 @@ const cameraBody = document.getElementById('camera-body');
 const readoutEl = document.getElementById('camera-readout');
 const wallCycleBtn = document.getElementById('cam-walls-cycle');
 const minBtn = document.getElementById('camera-min');
-const compassEl = document.getElementById('camera-compass');
 const zoomRange = document.getElementById('cam-zoom');
-const rotateLeftBtn = document.getElementById('cam-left');
-const rotateRightBtn = document.getElementById('cam-right');
 const zoomOutBtn = document.getElementById('cam-zoom-out');
 const zoomInBtn = document.getElementById('cam-zoom-in');
 const wallButtons = [...document.querySelectorAll('#camera-walls [role="radio"]')];
@@ -32,14 +30,14 @@ let pendingCenter = null;
 function loadCamera() {
   try {
     const v = JSON.parse(localStorage.getItem(CAMERA_KEY));
-    if (v && [0, 1, 2, 3].includes(v.rot) && ZOOMS.includes(v.zoom) && WALL_MODES.includes(v.walls)) {
-      camera.rot = v.rot; camera.zoom = v.zoom; camera.walls = v.walls;
+    if (v && ZOOMS.includes(v.zoom) && WALL_MODES.includes(v.walls)) { // a saved turn from an older version is ignored
+      camera.zoom = v.zoom; camera.walls = v.walls;
     }
   } catch { /* nothing saved or storage blocked: keep the defaults */ }
 }
 
 function saveCamera() {
-  try { localStorage.setItem(CAMERA_KEY, JSON.stringify({ rot: camera.rot, zoom: camera.zoom, walls: camera.walls })); } catch { /* storage blocked */ }
+  try { localStorage.setItem(CAMERA_KEY, JSON.stringify({ zoom: camera.zoom, walls: camera.walls })); } catch { /* storage blocked */ }
 }
 
 // ---- changing the camera
@@ -57,46 +55,34 @@ function restoreCenter() {
   pendingCenter = null;
 }
 
-// next: any of { rot, zoom, walls }. Returns true if something changed.
+// next: any of { zoom, walls }. Returns true if something changed.
 function setCamera(next, { announceIt = true } = {}) {
-  const before = { rot: camera.rot, zoom: camera.zoom, walls: camera.walls };
-  if (next.rot !== undefined) camera.rot = ((Math.round(next.rot) % 4) + 4) % 4;
+  const before = { zoom: camera.zoom, walls: camera.walls };
   if (next.zoom !== undefined && ZOOMS.includes(next.zoom)) camera.zoom = next.zoom;
   if (next.walls !== undefined && WALL_MODES.includes(next.walls)) camera.walls = next.walls;
-  if (camera.rot === before.rot && camera.zoom === before.zoom && camera.walls === before.walls) return false;
-  if (camera.rot !== before.rot || camera.zoom !== before.zoom) captureCenter();
+  if (camera.zoom === before.zoom && camera.walls === before.walls) return false;
+  if (camera.zoom !== before.zoom) captureCenter();
   layoutDirty = true;
   saveCamera();
   syncCameraUi();
-  if (announceIt) announce('Kamera ' + camera.rot * 90 + ' derajat, zoom ' + Math.round(camera.zoom * 100) + ' persen, dinding ' + WALL_NAMES[camera.walls]);
+  if (announceIt) announce('Kamera: zoom ' + Math.round(camera.zoom * 100) + ' persen, dinding ' + WALL_NAMES[camera.walls]);
   renderNow();
   return true;
 }
 
-const turnBy = (steps) => setCamera({ rot: camera.rot + steps });
 const zoomBy = (steps) => setCamera({ zoom: ZOOMS[Math.max(0, Math.min(ZOOMS.length - 1, ZOOMS.indexOf(camera.zoom) + steps))] });
-const resetCamera = () => setCamera({ rot: 0, zoom: 1, walls: 'cut' });
-
-// The camera turns at every screen width (the floor plan is isometric on phones and tablets too).
-const canTurn = () => true;
+const resetCamera = () => setCamera({ zoom: 1, walls: 'cut' });
 
 // ---- the control card
 
 function syncCameraUi() {
-  const turnable = canTurn();
-  const shownRot = turnable ? camera.rot : 0;
-  setText(readoutEl, shownRot * 90 + '° · ' + Math.round(camera.zoom * 100) + '%');
+  setText(readoutEl, Math.round(camera.zoom * 100) + '%');
   setText(wallCycleBtn, 'Dinding: ' + WALL_LABELS[camera.walls]);
   wallCycleBtn.setAttribute('aria-label', 'Mode dinding: ' + WALL_LABELS[camera.walls] + '. Ketuk untuk mengganti');
-  compassEl.style.transform = 'rotate(' + (-shownRot * 90) + 'deg)';
   zoomRange.value = String(ZOOMS.indexOf(camera.zoom));
   zoomRange.setAttribute('aria-valuetext', Math.round(camera.zoom * 100) + '%');
   zoomOutBtn.disabled = camera.zoom === ZOOMS[0];
   zoomInBtn.disabled = camera.zoom === ZOOMS[ZOOMS.length - 1];
-  for (const b of [rotateLeftBtn, rotateRightBtn, ...wallButtons]) {
-    b.setAttribute('aria-disabled', String(!turnable));
-    b.classList.toggle('is-disabled', !turnable);
-  }
   for (const b of wallButtons) {
     const on = b.dataset.walls === camera.walls;
     b.setAttribute('aria-checked', String(on));
@@ -105,26 +91,24 @@ function syncCameraUi() {
   drawMinimap();
 }
 
-// Called by the renderer whenever it has rebuilt the layout (the layout mode decides whether turning is possible).
+// Called by the renderer whenever it has rebuilt the layout.
 function cameraLayoutChanged() {
   syncCameraUi();
 }
 
-rotateLeftBtn.addEventListener('click', () => { if (canTurn()) turnBy(-1); });
-rotateRightBtn.addEventListener('click', () => { if (canTurn()) turnBy(1); });
 zoomOutBtn.addEventListener('click', () => zoomBy(-1));
 zoomInBtn.addEventListener('click', () => zoomBy(1));
 wallCycleBtn.addEventListener('click', () => setCamera({ walls: WALL_MODES[(WALL_MODES.indexOf(camera.walls) + 1) % WALL_MODES.length] }));
 zoomRange.addEventListener('input', () => setCamera({ zoom: ZOOMS[Number(zoomRange.value)] }));
 
 for (const b of wallButtons) {
-  b.addEventListener('click', () => { if (canTurn()) setCamera({ walls: b.dataset.walls }); });
+  b.addEventListener('click', () => setCamera({ walls: b.dataset.walls }));
   b.addEventListener('keydown', (e) => {
     const i = wallButtons.indexOf(b);
     let next = null;
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = wallButtons[(i + 1) % wallButtons.length];
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = wallButtons[(i + wallButtons.length - 1) % wallButtons.length];
-    if (next) { e.preventDefault(); if (canTurn()) setCamera({ walls: next.dataset.walls }); next.focus(); }
+    if (next) { e.preventDefault(); setCamera({ walls: next.dataset.walls }); next.focus(); }
   });
 }
 
@@ -139,7 +123,7 @@ function setMinimized(min, { focus = false } = {}) {
 }
 minBtn.addEventListener('click', () => setMinimized(!cameraEl.classList.contains('is-min')));
 
-// ---- keyboard shortcuts (Q/E turn, + and - zoom, 0 resets). They are single keys, so they stay out of the way of typing.
+// ---- keyboard shortcuts (+ and - zoom, 0 resets). They are single keys, so they stay out of the way of typing.
 
 function isTypingTarget(el) {
   if (!el || el === document.body) return false;
@@ -150,8 +134,6 @@ document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey || e.defaultPrevented || isTypingTarget(document.activeElement)) return;
   let handled = true;
   switch (e.key) {
-    case 'q': case 'Q': if (canTurn()) turnBy(-1); break;
-    case 'e': case 'E': if (canTurn()) turnBy(1); break;
     case '+': case '=': zoomBy(1); break;
     case '-': case '_': zoomBy(-1); break;
     case '0': resetCamera(); break;

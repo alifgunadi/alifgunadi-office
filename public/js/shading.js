@@ -8,9 +8,7 @@
 // switch is only on during drawChar. A colour that is not a plain #rrggbb or rgb(r, g, b) (a gradient, rgba) is used as it is.
 
 let SMOOTH_SHADING = true; // false: the characters are drawn flat again
-let TOON_SHADING = false;  // true (with SMOOTH_SHADING on): cel shading instead of soft gradients: hard bands of light, mid and shadow, and an ink outline
-const TOON_KEY = 'alifgunadi-office.toon';
-try { TOON_SHADING = localStorage.getItem(TOON_KEY) === '1'; } catch { /* storage blocked */ }
+let TOON_SHADING = false; // true (with SMOOTH_SHADING on): cel shading instead of soft gradients. Off: it costs CPU and memory and there is no switch for it any more
 const TOON_INK = 'rgba(38,24,28,0.9)', TOON_LINE = 1.15; // outline colour and width (in the units of the character, so it grows with the zoom)
 let shading = false;       // on while a character is drawn
 let shadeFlip = false;     // that character is mirrored (scale(-k, k)): the light must still come from the left of the screen
@@ -145,16 +143,3 @@ function smoothFace(pts, col, amount) {
   return g;
 }
 
-// The on/off item of the gear menu (the choice is kept in localStorage).
-if (typeof document !== 'undefined') {
-  const toonBtn = document.getElementById('btn-toon');
-  if (toonBtn) {
-    toonBtn.setAttribute('aria-checked', String(TOON_SHADING));
-    toonBtn.addEventListener('click', () => {
-      TOON_SHADING = !TOON_SHADING;
-      try { localStorage.setItem(TOON_KEY, TOON_SHADING ? '1' : '0'); } catch { /* storage blocked */ }
-      toonBtn.setAttribute('aria-checked', String(TOON_SHADING));
-      if (typeof renderNow === 'function' && typeof booted !== 'undefined' && booted) renderNow();
-    });
-  }
-}

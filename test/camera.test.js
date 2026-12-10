@@ -21,6 +21,8 @@ function pageContext() {
   vm.runInContext(declaration('P') + '\n' + declaration('camera'), ctx);
   vm.runInContext(read('projection.js'), ctx, { filename: 'projection.js' });
   vm.runInContext(read('layout.js'), ctx, { filename: 'layout.js' });
+  // The app no longer turns the camera and draws the wide plan straight (s = 0); the quarter-turn maths is kept, and these tests check it on the old diagonal view.
+  vm.runInContext('function iso() { P.c = 0.883; P.s = 0.469; P.K = 1; P.tilt = 0.52; P.zk = 0.95; P.cs = 1.3; }', ctx);
   return ctx;
 }
 const run = (ctx, code) => vm.runInContext(code, ctx);
@@ -33,10 +35,21 @@ function points(n) {
   return Array.from({ length: n }, () => [rnd() * 1800 - 100, rnd() * 900 - 100]);
 }
 
-describe('camera: turning the world', () => {
+describe('camera: the straight view of the wide plan', () => {
+  it('has straight axes and only the back wall tall', () => {
+    const ctx = pageContext();
+    run(ctx, 'setProj(0); setView(0, 900, 450)');
+    assert.equal(run(ctx, 'P.s'), 0);
+    assert.equal(run(ctx, 'P.c'), 1);
+    const a = run(ctx, 'pj(10, 20, 0)'), b = run(ctx, 'pj(110, 20, 0)');
+    near(a[1], b[1]); // a wall along x is level on the screen
+  });
+});
+
+describe('camera: turning the world (old diagonal view)', () => {
   it('turn 0 is exactly the original projection', () => {
     const ctx = pageContext();
-    run(ctx, 'setProj(0); P.ox = 12; P.oy = 34; setView(0, 900, 450)');
+    run(ctx, 'setProj(0); iso(); P.ox = 12; P.oy = 34; setView(0, 900, 450)');
     for (const [x, y] of points(50)) {
       const got = run(ctx, `pj(${x}, ${y}, 7)`);
       const wantX = (x * 0.883 - y * 0.469) * 1 + 12;
@@ -63,7 +76,7 @@ describe('camera: turning the world', () => {
   it('a turn keeps the middle of the floor where it is and keeps distances', () => {
     const ctx = pageContext();
     for (let rot = 0; rot < 4; rot++) {
-      run(ctx, `camera.rot = ${rot}; setProj(0); setView(${rot}, 640, 360)`);
+      run(ctx, `camera.rot = ${rot}; setProj(0); iso(); setView(${rot}, 640, 360)`);
       const c = run(ctx, 'viewXY(640, 360)');
       near(c[0], 640); near(c[1], 360);
       for (const [x, y] of points(20)) {
@@ -89,7 +102,7 @@ describe('camera: turning the world', () => {
     const ctx = pageContext();
     run(ctx, 'camera.rot = 2; setProj(3)');
     assert.equal(run(ctx, 'P.rot'), 0);
-    run(ctx, 'setProj(0)');
+    run(ctx, 'setProj(0); iso()');
     assert.equal(run(ctx, 'P.rot'), 2);
   });
 });
@@ -99,7 +112,7 @@ describe('camera: faces, walls, shadows, depth', () => {
     const ctx = pageContext();
     const normal = { '+y': [0, 1], '-y': [0, -1], '+x': [1, 0], '-x': [-1, 0] };
     for (let rot = 0; rot < 4; rot++) {
-      run(ctx, `camera.rot = ${rot}; setProj(0); setView(${rot}, 100, 100)`);
+      run(ctx, `camera.rot = ${rot}; setProj(0); iso(); setView(${rot}, 100, 100)`);
       const front = normal[run(ctx, `FRONT_SIDE[${rot}]`)], flank = normal[run(ctx, `FLANK_SIDE[${rot}]`)];
       const f = run(ctx, `viewDir(${front[0]}, ${front[1]})`), k = run(ctx, `viewDir(${flank[0]}, ${flank[1]})`);
       assert.deepEqual([f[0] + 0, f[1] + 0], [0, 1], 'front at turn ' + rot);
@@ -110,7 +123,7 @@ describe('camera: faces, walls, shadows, depth', () => {
   it('each room has one wall in each role (N and W tall, S and E low) at every turn, and turn 0 matches the original', () => {
     const ctx = pageContext();
     for (let rot = 0; rot < 4; rot++) {
-      run(ctx, `camera.rot = ${rot}; setProj(0); setView(${rot}, 100, 100)`);
+      run(ctx, `camera.rot = ${rot}; setProj(0); iso(); setView(${rot}, 100, 100)`);
       const roles = ['top', 'left', 'bottom', 'right'].map((s) => run(ctx, `wallRole('${s}')`));
       assert.deepEqual([...roles].sort(), ['E', 'N', 'S', 'W']);
       if (rot === 0) assert.deepEqual(roles, ['N', 'W', 'S', 'E']);
@@ -119,20 +132,20 @@ describe('camera: faces, walls, shadows, depth', () => {
 
   it('wall heights follow the mode: up = all tall, down = all low, cut = back walls tall', () => {
     const ctx = pageContext();
-    run(ctx, 'const WH = 22, WL = 8, WF = 6, WG = 24; camera.rot = 0; setProj(0); setView(0, 100, 100)');
+    run(ctx, 'const WH = 22, WL = 8, WF = 6, WG = 24; camera.rot = 0; setProj(0); iso(); setView(0, 100, 100)');
     const zone = { glass: false, hN: 22 };
     const heights = (mode) => ['top', 'left', 'bottom', 'right'].map((s) => run(ctx, `camera.walls = '${mode}'; wallHeight(${JSON.stringify(zone)}, '${s}')`));
     assert.deepEqual(heights('up'), [22, 22, 22, 22]);
     assert.deepEqual(heights('down'), [6, 6, 6, 6]);
     assert.deepEqual(heights('cut'), [22, 22, 6, 6]);
-    run(ctx, 'camera.rot = 2; setProj(0); setView(2, 100, 100)');
+    run(ctx, 'camera.rot = 2; setProj(0); iso(); setView(2, 100, 100)');
     assert.deepEqual(heights('cut'), [6, 6, 22, 22], 'after a half turn the old front walls are the back walls');
   });
 
   it('a shadow always falls the same way on screen: the view (+d, +d) maps back to the world offset', () => {
     const ctx = pageContext();
     for (let rot = 0; rot < 4; rot++) {
-      run(ctx, `camera.rot = ${rot}; setProj(0); setView(${rot}, 100, 100)`);
+      run(ctx, `camera.rot = ${rot}; setProj(0); iso(); setView(${rot}, 100, 100)`);
       const off = run(ctx, 'shadowOffset(10)');
       const v = run(ctx, `viewDir(${off[0]}, ${off[1]})`);
       assert.deepEqual([v[0] + 0, v[1] + 0], [10, 10], 'turn ' + rot);
@@ -142,7 +155,7 @@ describe('camera: faces, walls, shadows, depth', () => {
   it('depth rectangles stay well ordered (x0 <= x1, y0 <= y1) at every turn', () => {
     const ctx = pageContext();
     for (let rot = 0; rot < 4; rot++) {
-      run(ctx, `camera.rot = ${rot}; setProj(0); setView(${rot}, 400, 250)`);
+      run(ctx, `camera.rot = ${rot}; setProj(0); iso(); setView(${rot}, 400, 250)`);
       for (const [x, y] of points(20)) {
         const r = run(ctx, `viewRect(${x}, ${y}, ${x + 30}, ${y + 12})`);
         assert.ok(r[0] <= r[2] && r[1] <= r[3]);
@@ -153,10 +166,10 @@ describe('camera: faces, walls, shadows, depth', () => {
 
   it('screen direction of a world direction turns with the camera', () => {
     const ctx = pageContext();
-    run(ctx, 'camera.rot = 0; setProj(0); setView(0, 0, 0)');
+    run(ctx, 'camera.rot = 0; setProj(0); iso(); setView(0, 0, 0)');
     const du0 = run(ctx, 'screenDu(1, 0)'); // east in the world: to the right on screen
     assert.ok(du0 > 0);
-    run(ctx, 'camera.rot = 2; setProj(0); setView(2, 0, 0)');
+    run(ctx, 'camera.rot = 2; setProj(0); iso(); setView(2, 0, 0)');
     assert.ok(run(ctx, 'screenDu(1, 0)') < 0, 'after a half turn it points left');
     near(run(ctx, 'screenDu(1, 0)'), -du0);
   });

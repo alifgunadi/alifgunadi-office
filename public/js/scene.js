@@ -249,7 +249,7 @@ function renderNow() {
   frame(performance.now());
 }
 function isBusy() {
-  for (const a of agents.values()) if (a.dir !== 0 || a.st || a.status === 'working') return true;
+  for (const a of agents.values()) if (a.dir !== 0 || a.st) return true; // walking; a character that only types at its desk is drawn at the slow rate
   return pet.moving || !!pet.ride || flights.length > 0 || emotes.size > 0 || pet.joy > performance.now() || petCareActive(performance.now());
 }
 function frame(t) {

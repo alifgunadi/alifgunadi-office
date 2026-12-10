@@ -17,7 +17,7 @@ const LEGEND_ZONES = [['trainer', 'CEO Office'], ['product', 'Product'], ['eng',
 
 // Tabs (WAI-ARIA tabs pattern: roving tabindex, arrows, Home/End). Both panels stay in the DOM: a hidden panel is
 // still updated, so the activity log keeps filling while another tab is showing.
-const tabButtons = [document.getElementById('tab-tasks'), document.getElementById('tab-activity')];
+const tabButtons = [document.getElementById('tab-tasks'), document.getElementById('tab-activity'), document.getElementById('tab-status')];
 const visibleTabs = () => tabButtons.filter((t) => !t.hidden); // the Tasks tab is hidden: the page has no way to start a task
 
 function selectTab(button, focus) {
@@ -51,7 +51,7 @@ for (const chip of document.querySelectorAll('.filters .chip')) {
   });
 }
 
-// AlifGunadi card: the status of the main desk, and how many of the agents are working (agent-detail.js).
+// AlifGunadi card (in the Status tab of the side panel): the status of the main desk, and how many of the agents are working (agent-detail.js).
 const MAIN_STATE_TEXT = { working: 'Berjalan', waiting: 'Menunggu', done: 'Selesai', idle: 'Santai' };
 const meStateEl = document.getElementById('me-state');
 const meFillEl = document.getElementById('me-fill');
