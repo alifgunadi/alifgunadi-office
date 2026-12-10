@@ -13,10 +13,15 @@ const run = (code) => vm.runInContext(code, ctx);
 
 describe('petCareReply', () => {
   it('answers every action with a line that fits a bubble, full or not', () => {
-    for (const id of ['pet', 'feed']) for (const full of [false, true]) for (const n of [0, 1, 2, 3, 4, 9, -2, NaN]) {
+    for (const id of ['pet', 'feed', 'rest', 'wake']) for (const full of [false, true]) for (const n of [0, 1, 2, 3, 4, 9, -2, NaN]) {
       const t = run(`petCareReply(${JSON.stringify(id)}, ${full}, ${n})`);
       assert.ok(t.length > 0 && t.length <= 32, `${id}/${full}/${n}: "${t}"`);
     }
+  });
+  it('has a rest chip and a wake answer with its own icon', () => {
+    assert.ok(run('petCareActionById("rest")'));
+    assert.equal(run('petCareIcon("wake", false)'), run('PET_WAKE_ICON'));
+    assert.ok(run('PET_WAKE_LABEL').length > 0);
   });
   it('turns food down when full, but still lets it be petted', () => {
     assert.ok(run('PET_CARE_REPLIES.full.includes(petCareReply("feed", true, 0))'));

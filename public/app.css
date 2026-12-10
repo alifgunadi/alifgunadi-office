@@ -356,6 +356,21 @@ canvas {
   gap: var(--space-3);
 }
 
+/* Folding the camera card (desktop only: below 1100px it is one bar that does not fold): the body shrinks and fades, the card narrows to a chip, the
+   title and the camera icon trade places and the arrow turns over. Reduced motion switches the transitions off (see the end of this file). */
+@media (min-width: 1101px) {
+  .camera-card { transition: width .22s ease, padding .22s ease, border-radius .22s ease, gap .22s ease; }
+  .camera-card.is-min { width: 150px; gap: 0; }
+  #camera-body { max-height: 240px; overflow: hidden; opacity: 1; transition: max-height .22s ease, opacity .18s ease, visibility 0s; }
+  .camera-card.is-min #camera-body { max-height: 0; opacity: 0; visibility: hidden; transition: max-height .22s ease, opacity .12s ease, visibility 0s .22s; }
+  .camera-card .camera-title { display: block; max-width: 80px; overflow: hidden; white-space: nowrap; transition: max-width .22s ease, opacity .15s ease; }
+  .camera-card.is-min .camera-title { display: block; max-width: 0; opacity: 0; }
+  .camera-card .camera-icon { display: block; width: 0; opacity: 0; transition: width .22s ease, opacity .15s ease; }
+  .camera-card.is-min .camera-icon { width: 16px; opacity: 1; }
+  #camera-min svg { transition: transform .22s ease; }
+  .camera-card.is-min #camera-min svg { transform: rotate(180deg); }
+}
+
 .camera-row {
   display: flex;
   align-items: center;
@@ -1133,6 +1148,7 @@ html.reduce-motion *::after {
 }
 .agent-card[hidden] { display: none; }
 .pet-card-dot { background-color: #5d2434; }
+.reception-card-dot { background-color: #9f1239; }
 .agent-card-head { display: flex; align-items: center; gap: var(--space-2); }
 .agent-card-dot { flex: none; width: 12px; height: 12px; border-radius: var(--radius-pill); }
 .agent-card-title { flex: 1; margin: 0; font-size: var(--fs-13); font-weight: 800; color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -73,7 +73,7 @@ function startWalk(a, kind, spot, now) {
 
 function orderLounge(a, now) {
   // not under another order (at its desk, on its way, or already in the lounge): the ordinary lounge route, which sits it on the sofa
-  if (!a.man) { a.order = { kind: 'lounge', until: now + ORDER_LOUNGE_MS }; return true; }
+  if (!a.man) { a.hold = 0; a.order = { kind: 'lounge', until: now + ORDER_LOUNGE_MS }; return true; }
   // it stands somewhere else on an order (the CEO room, following him): it walks to the lounge itself
   const z = layout.lounge && layout.lounge.z, hub = layout.lounge && layout.lounge.hub;
   if (!z || !hub) return false;
@@ -100,13 +100,28 @@ function orderFollow(a, now) {
   return true;
 }
 
+// A walk to the chair of its own desk. The chair is an obstacle on the grid (it is only free for him), so the path goes to the walkway beside the desk
+// (where the ordinary desk route starts) and slides into the seat from there.
+function pathToSeat(a, p, seat) {
+  for (const w of [[p.x + (CX + 86) * p.k, p.y + 84 * p.k], deskFront(p)]) {
+    const path = pathTo(a, w[0], w[1]);
+    if (!path) continue;
+    path.pts.push(seat);
+    path.cum.push(path.total + Math.hypot(seat[0] - w[0], seat[1] - w[1]));
+    path.total = path.cum[path.cum.length - 1];
+    return path;
+  }
+  return null;
+}
+
 // Back to its desk: by the lounge route when it was sent there from its desk, by its own path otherwise.
 function orderGoBack(a, now) {
+  a.hold = now + LEAVE_GRACE_MS; // see updateAgents: otherwise an idle character walks straight back to the lounge from its desk
   if (a.order) { a.order = null; return; }
   if (!a.man) return;
   const p = layout.byId.get(a.id);
   const s = p ? deskSeat(p) : null;
-  const path = s ? pathTo(a, s[0], s[1]) : null;
+  const path = s ? pathToSeat(a, p, s) : null;
   if (!path) { a.man = null; a.s = 0; return; } // no way: it is simply at its desk
   const m = a.man;
   m.path = path; m.d = 0; m.mode = 'returning'; m.moving = true; m.target = { kind: 'seat', x: s[0], y: s[1] }; m.goal = null; m.until = 0;

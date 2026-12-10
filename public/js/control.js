@@ -79,6 +79,7 @@ function hitTest(cx, cy) {
   const w = unproject(cx / sc, cy / sc);
   const pb = typeof petHitBox === 'function' ? petHitBox() : null; // the dragon beside him: a click pets it, he does not walk
   if (pb && cx >= pb.x && cx <= pb.x + pb.w && cy >= pb.y && cy <= pb.y + pb.h) return { kind: 'pet', id: 'pet', x: w[0], y: w[1] };
+  if (typeof receptionHit === 'function' && receptionHit(cx, cy)) return { kind: 'reception', id: 'reception', x: w[0], y: w[1] }; // the receptionist of the Lobby
   // a character away from its desk (in the lounge, on its way) is a target of its own; one at a desk belongs to the desk below
   let who = null;
   for (const a of agents.values()) {
@@ -362,6 +363,12 @@ canvas.addEventListener('click', (e) => {
   if (!hit) return;
   if (hit.kind === 'blocked') return refuse([hit.x, hit.y], BLOCKED_TEXT);
   if (hit.kind === 'pet') return typeof openPetCard === 'function' ? openPetCard() : undefined;
+  if (hit.kind === 'reception') { // her card, and he walks up to her desk (the visitors' side)
+    if (typeof openReceptionCard === 'function') openReceptionCard();
+    const f = typeof receptionFront === 'function' ? receptionFront() : null;
+    if (f && !commandMove(f[0], f[1])) showToast(NO_ROUTE_TEXT);
+    return;
+  }
   // the card first: its announcement is overwritten by the one of the walk, which matters more, and it shows even when the walk is refused
   if ((hit.kind === 'desk' || hit.kind === 'own' || hit.kind === 'agent') && typeof openAgentCard === 'function') openAgentCard(hit.id);
   let ok;

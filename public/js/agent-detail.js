@@ -30,6 +30,6 @@ function agentDetail(log, desk, id, now) {
 
 // The load shown on the AlifGunadi card: the agents (every desk but his own) that are working out of all the agents at a desk.
 function agentLoad(desks) {
-  const list = (Array.isArray(desks) ? desks : []).filter((d) => d && d.id !== 'main');
+  const list = (Array.isArray(desks) ? desks : []).filter((d) => d && d.id !== 'main' && !d.placeholder);
   return { active: list.filter((d) => d.status === 'working').length, total: list.length };
 }

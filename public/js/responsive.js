@@ -268,9 +268,9 @@ function askStop() {
   const box = document.createElement('div');
   box.className = 'confirm-row';
   box.setAttribute('role', 'group');
-  box.setAttribute('aria-label', 'Konfirmasi Stop');
+  box.setAttribute('aria-label', 'Konfirmasi Exit');
   const text = document.createElement('span');
-  text.textContent = 'Hentikan server? Tugas yang berjalan juga berhenti.';
+  text.textContent = 'Keluar dan hentikan server? Tugas yang berjalan juga berhenti.';
   const row = document.createElement('div');
   const cancel = document.createElement('button');
   cancel.type = 'button';
@@ -280,7 +280,7 @@ function askStop() {
   const ok = document.createElement('button');
   ok.type = 'button';
   ok.className = 'btn btn--danger';
-  ok.textContent = 'Stop';
+  ok.textContent = 'Exit';
   ok.addEventListener('click', () => { closeGear(false); stopServer(); });
   row.append(cancel, ok);
   box.append(text, row);

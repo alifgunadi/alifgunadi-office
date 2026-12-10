@@ -87,6 +87,8 @@ function drawCharSprite(role, X, Y, o, a) {
 // makes two bitmaps (the dragon behind him and the dragon in front of him) with him drawn between, as a sprite of his own, so he stays in step with the lift.
 const PSPR_X0 = 90, PSPR_Y0 = 190, PSPR_W = 144, PSPR_H = 172; // the model units around the dragon's feet that the bitmap covers (x -90..90, y -190..+24)
 const petSpriteCache = new Map();
+const PET_BAKES_PER_FRAME = 4; // its own budget, not shared with the people: a landing needs a new back and front bitmap nearly every frame
+let petBakeStamp = -1, petBakes = 0;
 let petBakeCanvas = null, petBakeCtx = null;
 
 function bakePetSprite(bk) {
@@ -119,23 +121,24 @@ function drawPetSprite() {
   const fx = Math.round(fw[0]), fy = Math.round(fw[1]);
   let bf, mirror = false;
   if (fy === 0 && fx !== 0) { bf = [1, 0]; mirror = fx < 0; } else if (fy > 0) bf = [0, 1]; else if (fy < 0) bf = [0, -1]; else return false;
-  const flying = !!pet.ride, tuckC = flying ? petRideEase(pet.ride.lift) : 0, lv = Math.round(tuckC * 4);
-  const walking = pet.moving && !flying, joyOn = pet.joy > performance.now() && !flying;
+  const riding = !!pet.ride, tuckC = riding ? petRideEase(pet.ride.lift) : 0, lv = Math.round(tuckC * 4);
+  const flying = lv > 0; // the last step of a landing (and the first of a lift-off) is the standing pose: no change of picture when the ride ends
+  const walking = pet.moving && !riding, joyOn = pet.joy > performance.now() && !riding, restOn = !!pet.rest && !riding;
   const rideA = pet.ride && mainAgent(), rideP = rideA && layout && layout.byId.get(MAIN_ID), rider = !!(rideA && rideP);
   let tq, ph = 0;
   if (walking) { ph = ((Math.round(pet.dist * PET_STRIDE / (Math.PI / 4)) % 8) + 8) % 8; tq = ph; }
   else tq = Math.floor((animT % (flying ? 1000 : 4000)) / SPRITE_STEP_MS);
-  const base = bf[0] + ',' + bf[1] + '|' + (flying ? 'f' + lv : 'g') + '|' + (walking ? 'w' : 's') + tq + '|' + (joyOn ? 1 : 0) + '|';
+  const base = bf[0] + ',' + bf[1] + '|' + (flying ? 'f' + lv : 'g') + '|' + (walking ? 'w' : 's') + tq + '|' + (joyOn ? 1 : 0) + (restOn ? 'r' : '') + '|';
   const layers = rider ? ['back', 'front'] : [null], bitmaps = [];
   for (const layer of layers) {
     const key = base + (layer || 'all');
     let c = petSpriteCache.get(key);
     if (!c) {
-      if (animT !== spriteBakeStamp) { spriteBakeStamp = animT; spriteBakes = 0; }
-      if (spriteBakes >= SPRITE_BAKES_PER_FRAME) return false;
-      spriteBakes += 2; // a dragon bitmap is big: it counts for two
+      if (animT !== petBakeStamp) { petBakeStamp = animT; petBakes = 0; }
+      if (petBakes >= PET_BAKES_PER_FRAME) return false;
+      petBakes++;
       if (petSpriteCache.size >= 100) { let n = 20; for (const old of petSpriteCache.keys()) { petSpriteCache.delete(old); if (--n <= 0) break; } }
-      c = bakePetSprite({ face: bf, flying, tuck: lv / 4, walking, phase: ph * (Math.PI / 4), t: walking ? ph * 125 : tq * SPRITE_STEP_MS, joy: joyOn, layer });
+      c = bakePetSprite({ face: bf, flying, tuck: lv / 4, walking, phase: ph * (Math.PI / 4), t: walking ? ph * 125 : tq * SPRITE_STEP_MS, joy: joyOn, rest: restOn, layer });
       petSpriteCache.set(key, c);
     }
     bitmaps.push(c);

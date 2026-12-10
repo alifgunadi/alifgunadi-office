@@ -106,6 +106,9 @@ function drawOverlays(cssW) {
       });
       if (a.man && a.man.mode === 'conversing' && !emotes.has(a.id)) {
         draws.push(() => speechIcon(cx, a.hy * sc - 60, '💬'));
+      } else if (a.loc === 'in the lounge' && a.slot >= 0 && layout.lounge.slots[a.slot] && /^(watch|game)$/.test(layout.lounge.slots[a.slot].anim || '') && (reduced || ((animT / 1000 + a.seed) % 9) < 3)) {
+        const game = layout.lounge.slots[a.slot].anim === 'game';
+        draws.push(() => speechIcon(cx, a.hy * sc - 60, game ? '🎮' : '📺')); // on the sofa in front of the TV, or at an arcade machine
       } else if (a.chat && a.chat.speak && a.loc === 'in the lounge') {
         const icon = a.chat.icon;
         draws.push(() => speechIcon(cx, a.hy * sc - 60, icon));
@@ -141,6 +144,7 @@ function drawOverlays(cssW) {
   }
   for (const group of [dots, draws, bubbles, tags]) for (const f of group) safe(f);
   safe(() => drawPetCare(cssW)); // the dragon's answer (pet-care.js)
+  safe(() => drawReceptionCare(cssW)); // the receptionist's answer (reception.js)
   safe(() => drawEmotes(cssW)); // the answers of the social actions (interact.js)
   if (hoverTag) safe(hoverTag);
   const cursor = canvasCursor();
@@ -214,6 +218,7 @@ function render(t) {
   animT = reduced ? 0 : t;
   try { updateAgents(dt, t, gap > 2000); } catch (err) { warnOnce(err); }
   try { updatePet(dt, t, gap > 2000); } catch (err) { warnOnce(err); }
+  try { updateReception(t); } catch (err) { warnOnce(err); }
   try { computeChat(animT); } catch (err) { warnOnce(err); }
   try { updateReactions(t); } catch (err) { warnOnce(err); }
   refreshAria();
@@ -234,6 +239,8 @@ function render(t) {
   }
   const petIt = petItem();
   if (petIt) list.push(petIt);
+  const rcIt = receptionItem(); // the receptionist of the Lobby (reception.js)
+  if (rcIt) list.push(rcIt);
   for (const it of depthSort(list)) drawSortedItem(it);
   for (const f of layout.tags) safe(f); // extra overlays that must be drawn last (none at the moment; desk name plaques are part of the desk)
   safe(() => drawNavMarks(t));
@@ -288,5 +295,7 @@ setInterval(() => { if (reduced) requestRender(); }, 1000);
 function orderDesks(map) {
   const known = Object.keys(ROLES).filter((id) => hasOwn(map, id) && map[id]).map((id) => map[id]);
   const guests = Object.values(map).filter((d) => d && !hasOwn(ROLES, d.id)).sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  // the Guests room always has somebody at a desk: while no real guest is there, a visitor (local to the page, not an agent) sits in it
+  if (!guests.length) guests.push(visitorDesk());
   return known.concat(guests);
 }

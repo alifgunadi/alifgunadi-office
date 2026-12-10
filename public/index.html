@@ -22,7 +22,7 @@
         <li role="none"><button class="menu-item" id="btn-alert" type="button" role="menuitemcheckbox" aria-checked="true" title="Tab title, sound and notification when an agent needs your approval or input">Alert saat butuh kamu</button></li>
         <li role="none"><button class="menu-item" id="btn-replay" type="button" role="menuitemcheckbox" aria-checked="false" title="Play the recent activity again, faster">Putar ulang aktivitas</button></li>
         <li role="none"><button class="menu-item" id="btn-restart" type="button" role="menuitem" title="Restart the server and reload this page">Restart</button></li>
-        <li role="none"><button class="menu-item is-danger" id="btn-stop" type="button" role="menuitem" title="Stop the server until a new Claude Code session or start-office.ps1">Stop</button></li>
+        <li role="none"><button class="menu-item is-danger" id="btn-stop" type="button" role="menuitem" title="Exit: stops the server until a new Claude Code session or start-office.ps1">Exit</button></li>
       </ul>
     </div>
     <div class="menu-wrap">
@@ -54,6 +54,17 @@
           <p class="agent-card-meta" id="pet-card-meta"></p>
           <div class="agent-card-actions" role="group" aria-label="Interaksi dengan dragon">
             <div class="agent-card-chips" id="pet-card-chips"></div>
+          </div>
+        </section>
+        <section class="agent-card" id="reception-card" role="region" aria-labelledby="reception-card-title" hidden>
+          <div class="agent-card-head">
+            <span class="agent-card-dot reception-card-dot" aria-hidden="true"></span>
+            <h2 class="agent-card-title" id="reception-card-title">Resepsionis</h2>
+            <button class="icon-btn icon-btn--sm" id="reception-card-close" type="button" aria-label="Tutup resepsionis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+          </div>
+          <p class="agent-card-meta" id="reception-card-says" aria-live="polite"></p>
+          <div class="agent-card-actions" role="group" aria-label="Tanya resepsionis">
+            <div class="agent-card-chips" id="reception-card-chips"></div>
           </div>
         </section>
         <div class="dock">
@@ -176,6 +187,7 @@
   <script src="/js/sprites.js"></script>
   <script src="/js/agents.js"></script>
   <script src="/js/nav.js"></script>
+  <script src="/js/separation-logic.js"></script>
   <script src="/js/town-style.js"></script>
   <script src="/js/layout.js"></script>
   <script src="/js/render-cache.js"></script>
@@ -199,6 +211,8 @@
   <script src="/js/orders.js"></script>
   <script src="/js/pet-care-logic.js"></script>
   <script src="/js/pet-care.js"></script>
+  <script src="/js/reception-logic.js"></script>
+  <script src="/js/reception.js"></script>
   <script src="/js/flights-logic.js"></script>
   <script src="/js/flights.js"></script>
   <script src="/js/replay-logic.js"></script>

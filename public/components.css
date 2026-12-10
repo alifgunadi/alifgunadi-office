@@ -194,8 +194,8 @@
   height: var(--size);
   padding: 0;
   color: var(--color-ink);
-  background: var(--color-paper);
-  border: 1px solid var(--color-control-border);
+  background: transparent;
+  border: 1px solid transparent; /* icon buttons have no frame; the hover wash and the keyboard focus ring show them */
   border-radius: 50%;
   cursor: pointer;
 }

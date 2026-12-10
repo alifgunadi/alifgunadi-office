@@ -115,13 +115,16 @@ for (const b of wallButtons) {
 // Minimize: the card shrinks to a chip in the same corner (and the choice is remembered).
 function setMinimized(min, { focus = false } = {}) {
   cameraEl.classList.toggle('is-min', min);
-  cameraBody.hidden = min;
+  cameraBody.setAttribute('aria-hidden', String(min)); // the CSS hides it (visibility) after it has folded; there is no hidden attribute any more, so the fold can be animated
   minBtn.setAttribute('aria-expanded', String(!min));
   minBtn.setAttribute('aria-label', min ? 'Buka kamera' : 'Minimalkan kamera');
   try { localStorage.setItem(CAMERA_MIN_KEY, min ? '1' : '0'); } catch { /* storage blocked */ }
   if (focus) minBtn.focus();
 }
-minBtn.addEventListener('click', () => setMinimized(!cameraEl.classList.contains('is-min')));
+minBtn.addEventListener('click', (e) => {
+  setMinimized(!cameraEl.classList.contains('is-min'));
+  if (e.detail > 0) minBtn.blur(); // a mouse click leaves no ring on the button; the keyboard (Enter, Space) keeps its focus ring
+});
 
 // ---- keyboard shortcuts (+ and - zoom, 0 resets). They are single keys, so they stay out of the way of typing.
 

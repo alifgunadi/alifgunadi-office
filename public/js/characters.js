@@ -390,6 +390,13 @@ function drawChar(role, X, Y, o, a) {
     } else if (o.anim === 'chat') {
       const g = live ? Math.sin(t / 260 + o.seed) * 3 : 0;
       rh = [14 + g, tt + 13 - Math.abs(g)];
+    } else if (o.anim === 'watch') { // on the sofa in front of the TV, a controller in both hands, now and then a cheer with the arms up
+      lh = [-7, -8]; rh = [7, -8];
+      const c = live ? (t / 1000 + o.seed * 1.7) % 14 : 99, u = c < 1.2 ? Math.sin(c / 1.2 * Math.PI) : 0;
+      if (u > 0) { lh = [-13, -8 + (tt - 14 + 8) * u]; rh = [13, lh[1]]; }
+    } else if (o.anim === 'game') { // at the arcade machine: both hands on the controls, working them
+      const j = live ? Math.sin(t / 95 + o.seed) * 1.4 : 0, k2 = live ? Math.sin(t / 130 + o.seed * 2) * 1.2 : 0;
+      lh = [-7 + k2, tt + 14 + j]; rh = [7 - j, tt + 14 + k2];
     }
     limb(-11, tt + 5, lh[0], lh[1], armW, col); circle(lh[0], lh[1], 2.8, skin);
     limb(11, tt + 5, rh[0], rh[1], armW, col); circle(rh[0], rh[1], 2.8, skin);

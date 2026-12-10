@@ -13,13 +13,17 @@ const PET_FULL_MS = 60000;
 const PET_CARE_ACTIONS = [
   { id: 'pet', label: 'Elus', icon: '\u{1F590}' },
   { id: 'feed', label: 'Kasih makan', icon: '\u{1F356}' },
+  { id: 'rest', label: 'Istirahat', icon: '\u{1F4A4}' }, // it lies down where it is and stops following him; the same chip then reads PET_WAKE_LABEL
 ];
+const PET_WAKE_LABEL = 'Ikut Alif', PET_WAKE_ICON = '\u{1F43E}';
 
 // Every line fits a bubble (32 characters).
 const PET_CARE_REPLIES = {
   pet: ['Grrr... enak banget', '*ekor goyang-goyang*', 'Rrrr, jangan berhenti', '*lirik manja*'],
   feed: ['Nyam nyam nyam!', '*lahap banget*', 'Daging! Mantap!', 'Rawr, enak!'],
   full: ['Udah kenyang, makasih', '*perut buncit*', 'Hoaam... kenyang'],
+  rest: ['Zzz... istirahat dulu ya', '*menguap lebar*', 'Hoaam, mau tidur...'],
+  wake: ['Oke, ikut lagi!', 'Siap, jalan!', '*bangun semangat*'],
 };
 
 function petCareActionById(id) {
@@ -43,13 +47,14 @@ function petCarePrune(fed, now) {
 
 // What the dragon answers (n rotates the lines). A full dragon turns food down. '' for an unknown action.
 function petCareReply(actionId, full, n) {
-  if (!petCareActionById(actionId)) return '';
+  if (!petCareActionById(actionId) && actionId !== 'wake') return ''; // 'wake' answers the rest chip when it is pressed again
   const pool = actionId === 'feed' && full ? PET_CARE_REPLIES.full : PET_CARE_REPLIES[actionId];
   return pool[Math.abs(Math.floor(Number(n) || 0)) % pool.length];
 }
 
 // The icon above the dragon: food it turned down shows the full belly instead.
 function petCareIcon(actionId, full) {
+  if (actionId === 'wake') return PET_WAKE_ICON;
   const act = petCareActionById(actionId);
   if (!act) return '';
   return actionId === 'feed' && full ? '\u{1F634}' : act.icon;

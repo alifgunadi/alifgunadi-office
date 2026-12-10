@@ -50,6 +50,7 @@ function makeCardRow(id) {
 function openAgentCard(id) {
   if (!cardList || !id) return;
   if (typeof closePetCard === 'function') closePetCard(); // one card at a time
+  if (typeof closeReceptionCard === 'function') closeReceptionCard();
   const wasOpen = cardId === id;
   cardId = id;
   if (typeof selectTab === 'function') selectTab(document.getElementById('tab-status'), false); // the Status tab comes forward

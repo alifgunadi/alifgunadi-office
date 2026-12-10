@@ -78,6 +78,8 @@ function updatePet(dt, now, big) {
     petPlaceNear(g, owner);
     return;
   }
+  // Resting (pet-care.js): it stays where it lies, never boards, never follows, until the chip is pressed again.
+  if (pet.rest) { pet.rest = { x: pet.x, y: pet.y }; pet.ride = null; pet.path = null; pet.moving = false; pet.away = false; pet.lx = a.x; pet.ly = a.y; return; }
   // The moment he moves to another place he gets on its back and it flies with him; when he stops it lands and steps off.
   const mdx = a.x - pet.lx, mdy = a.y - pet.ly;
   pet.lx = a.x; pet.ly = a.y;
@@ -189,10 +191,11 @@ function drawPet(bk) {
   const t = bk ? bk.t : animT, walking = bk ? bk.walking : pet.moving && !flying;
   const phase = bk ? bk.phase : pet.dist * PET_STRIDE;
   const swing = walking ? Math.sin(phase) * 3.2 : 0;
+  const asleep = bk ? !!bk.rest : !!pet.rest && !flying; // lying still: slow breathing, no wing flaps, no jaw twitch
   const joy = (bk ? bk.joy : pet.joy > performance.now() && !flying) ? Math.abs(Math.sin(t / 110)) : 0; // petted or fed: it hops (pet-care.js)
-  const bob = joy * 3 + (flying ? Math.sin(t / 260) * 1.2 * tuck : walking ? Math.abs(Math.sin(phase)) * 1.4 : Math.sin(t / 700) * 0.5);
-  const flap = flying ? Math.sin(t / 105) * (1.8 + 5.2 * tuck) : Math.sin(t / (walking ? 120 : 520)) * (walking ? 4.5 : 1.8);
-  const sway = Math.sin(t / (joy ? 140 : 420)) * 3 * (1 + joy), snarl = Math.sin(t / 900) > 0.92 ? 1.4 : 0; // now and then the jaw drops a little
+  const bob = asleep ? Math.sin(t / 1100) * 0.6 - 1.5 : joy * 3 + (flying ? Math.sin(t / 260) * 1.2 * tuck : walking ? Math.abs(Math.sin(phase)) * 1.4 : Math.sin(t / 700) * 0.5);
+  const flap = asleep ? Math.sin(t / 1400) * 0.6 : flying ? Math.sin(t / 105) * (1.8 + 5.2 * tuck) : Math.sin(t / (walking ? 120 : 520)) * (walking ? 4.5 : 1.8);
+  const sway = Math.sin(t / (joy ? 140 : 420)) * 3 * (1 + joy), snarl = !asleep && Math.sin(t / 900) > 0.92 ? 1.4 : 0; // now and then the jaw drops a little
 
   // ---- round primitives (screen space, shaded like the people: soft gradients, or bands and an ink line in toon style)
   const inkOn = () => inking || (shading && TOON_SHADING);
