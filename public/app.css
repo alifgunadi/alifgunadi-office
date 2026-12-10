@@ -1156,6 +1156,10 @@ html.reduce-motion *::after {
 .agent-card-log li { display: flex; gap: var(--space-2); }
 .agent-card-ago { flex: none; width: 56px; color: var(--color-muted); }
 .agent-card-empty { margin: 0; font-size: var(--fs-12); color: var(--color-muted); }
+.agent-card-actions { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-2); border-top: 1px solid var(--color-line); }
+.agent-card-actions[hidden] { display: none; }
+.agent-card-actions-label { font-size: var(--fs-11); font-weight: 700; color: var(--color-muted); }
+.agent-card-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 @media (max-width: 1100px) {
   .dock { right: var(--space-4); bottom: var(--space-4); } /* the camera bar has no gutter offset at these widths */
   .agent-card { left: var(--space-4); max-width: calc(100% - 2 * var(--space-4)); } /* the AlifGunadi card is hidden here: the corner is the card's */
@@ -1175,6 +1179,7 @@ html.reduce-motion *::after {
   }
   .agent-card-log { max-height: calc(4 * var(--lh-16) + 3 * var(--space-1)); }
   .agent-card .icon-btn--sm { --size: var(--ctl-44); }
+  .agent-card .chip { height: var(--ctl-44); }
 }
 @media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
   /* a phone on its side: the stage is too short for a row, so a small card in the corner */
@@ -1188,6 +1193,7 @@ html.reduce-motion *::after {
     margin: 0;
     max-height: calc(100% - 2 * var(--space-3));
     box-shadow: var(--shadow-float);
+    overflow-y: auto;
   }
   .agent-card-log { max-height: none; }
 }

@@ -4,7 +4,7 @@
 // The state lives in the agent record of the main desk as `a.man` while he is under manual control:
 //   mode   'walking' (on his way), 'standing' (arrived on the floor) or 'conversing' (arrived at another desk)
 //   path   { pts, cum, total } in world coordinates, d = distance walked along it, dist = distance for the step animation
-//   target { kind: 'point' | 'desk' | 'own', x, y, id }
+//   target { kind: 'point' | 'desk' | 'agent' | 'own', x, y, id }   ('agent': a character away from its desk, see commandApproach)
 // With no `a.man` the normal automatic behaviour (desk <-> lounge) applies. All of this is local to the page: the server does not know.
 
 const MAIN_ID = OfficeRoles.MAIN_DESK;
@@ -77,6 +77,14 @@ function wallAt(cx, cy) {
 function hitTest(cx, cy) {
   if (!layout || !layout.places.length) return null;
   const w = unproject(cx / sc, cy / sc);
+  // a character away from its desk (in the lounge, on its way) is a target of its own; one at a desk belongs to the desk below
+  let who = null;
+  for (const a of agents.values()) {
+    const r = a.hitR;
+    if (a.id === MAIN_ID || !r || a.s <= 0.5 || !isFinite(a.fy)) continue;
+    if (cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h && (!who || a.fy > who.fy)) who = a;
+  }
+  if (who) return { kind: 'agent', id: who.id, x: w[0], y: w[1] };
   let onFloor = null, onVolume = null;
   for (const p of layout.places) {
     const r = deskFloorRegion(p);
@@ -140,6 +148,15 @@ function arriveFacing(path) {
   if (n < 2) return [0, 1];
   const dx = path.pts[n - 1][0] - path.pts[n - 2][0], dy = path.pts[n - 1][1] - path.pts[n - 2][1];
   return Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy) || 1];
+}
+
+// Walk up to a character that is away from its desk: stand on a free cell next to it (at its desk it is the same as talking to the desk).
+function commandApproach(id) {
+  const a = agents.get(id), g = layout && layoutNav(layout);
+  if (!a || !g || !isFinite(a.x) || !isFinite(a.y)) return false;
+  if (a.s <= 0.5) return commandTalk(id);
+  const spot = navNearestFree(g, a.x, a.y + 28, 12);
+  return !!spot && sendMain('agent', spot[0], spot[1], id);
 }
 
 // Start walking to a target. Returns false when there is no way there.
@@ -211,9 +228,15 @@ function finishWalk(a) {
     m.mode = 'conversing';
     m.facing = [0, -1]; // looks at the owner behind the desk
     announce('AlifGunadi menghampiri ' + roleOf(t.id).label);
+  } else if (t.kind === 'agent') {
+    m.mode = 'conversing';
+    const o = agents.get(t.id), dx = o ? o.x - a.x : 0, dy = o ? o.y - a.y : 1;
+    m.facing = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy) || 1]; // looks at the character
+    announce('AlifGunadi menghampiri ' + roleOf(t.id).label);
   } else {
     m.mode = 'standing';
   }
+  if ((t.kind === 'desk' || t.kind === 'agent') && typeof onMainArrived === 'function') onMainArrived(t.id); // a waiting social action plays now (interact.js)
 }
 
 function updateMain(a, dt, now) {
@@ -336,10 +359,11 @@ canvas.addEventListener('click', (e) => {
   if (!hit) return;
   if (hit.kind === 'blocked') return refuse([hit.x, hit.y], BLOCKED_TEXT);
   // the card first: its announcement is overwritten by the one of the walk, which matters more, and it shows even when the walk is refused
-  if ((hit.kind === 'desk' || hit.kind === 'own') && typeof openAgentCard === 'function') openAgentCard(hit.id);
+  if ((hit.kind === 'desk' || hit.kind === 'own' || hit.kind === 'agent') && typeof openAgentCard === 'function') openAgentCard(hit.id);
   let ok;
   if (hit.kind === 'floor') ok = commandMove(hit.x, hit.y);
   else if (hit.kind === 'own') ok = commandHome();
+  else if (hit.kind === 'agent') ok = commandApproach(hit.id);
   else ok = commandTalk(hit.id);
   if (!ok) refuse([hit.x, hit.y], hit.kind === 'floor' ? BLOCKED_TEXT : NO_ROUTE_TEXT);
 });

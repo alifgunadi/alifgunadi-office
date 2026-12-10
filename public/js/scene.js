@@ -39,7 +39,8 @@ function drawAgent(a, p, ride) {
   try { drawChar(role, v[0], v[1], {
     pose, face, anim, side, flip, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k: p.k * P.cs,
     status: st, sleepy: atDesk && st === 'idle',
-    speak: !!(ch && ch.speak), look: ch ? ch.look : 0, laugh: !!(ch && ch.laugh), nod: !!(ch && ch.nod),
+    speak: !!(ch && ch.speak), look: ch ? ch.look : (a.react && performance.now() < a.react.until ? a.react.look : 0), // a glance up at him (interact.js)
+    laugh: !!(ch && ch.laugh), nod: !!(ch && ch.nod),
   }, a); } finally { shading = false; } // the flat helpers are for everything else on the page
 }
 
@@ -93,7 +94,7 @@ function drawOverlays(cssW) {
         circle(a.hx * sc, a.hy * sc - 8, 5, '#ffffff');
         circle(a.hx * sc, a.hy * sc - 8, 3.5, role.color);
       });
-      if (a.man && a.man.mode === 'conversing') {
+      if (a.man && a.man.mode === 'conversing' && !emotes.has(a.id)) {
         draws.push(() => speechIcon(cx, a.hy * sc - 60, '💬'));
       } else if (a.chat && a.chat.speak && a.loc === 'in the lounge') {
         const icon = a.chat.icon;
@@ -129,6 +130,7 @@ function drawOverlays(cssW) {
     }
   }
   for (const group of [dots, draws, bubbles, tags]) for (const f of group) safe(f);
+  safe(() => drawEmotes(cssW)); // the answers of the social actions (interact.js)
   if (hoverTag) safe(hoverTag);
   const cursor = canvasCursor();
   if (canvas.style.cursor !== cursor) canvas.style.cursor = cursor;
@@ -202,6 +204,7 @@ function render(t) {
   try { updateAgents(dt, t, gap > 2000); } catch (err) { warnOnce(err); }
   try { updatePet(dt, t, gap > 2000); } catch (err) { warnOnce(err); }
   try { computeChat(animT); } catch (err) { warnOnce(err); }
+  try { updateReactions(t); } catch (err) { warnOnce(err); }
   refreshAria();
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -250,7 +253,7 @@ function renderNow() {
 }
 function isBusy() {
   for (const a of agents.values()) if (a.dir !== 0 || a.st || a.status === 'working') return true;
-  return pet.moving || !!pet.ride || flights.length > 0;
+  return pet.moving || !!pet.ride || flights.length > 0 || emotes.size > 0;
 }
 function frame(t) {
   rafId = 0;

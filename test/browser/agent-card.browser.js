@@ -25,6 +25,20 @@ module.exports = [
     },
   },
   {
+    name: 'social actions: the card has the buttons (not on his own card) and an action makes the agent answer',
+    async run(page) {
+      await val(page, `openAgentCard('lead-qa'); true`);
+      assert.equal(await val(page, `document.getElementById('agent-card-actions').hidden`), false);
+      assert.equal(Number(await val(page, `document.querySelectorAll('#agent-card-actions button[data-action]').length`)), 7);
+      await val(page, `playAction('lead-qa', 'wave'); true`);
+      assert.equal(await val(page, `emotes.has('lead-qa') && emotes.has(MAIN_ID)`), true);
+      assert.ok(String(await val(page, `emotes.get('lead-qa').text`)).length > 0);
+      await val(page, `openAgentCard(MAIN_ID); true`);
+      assert.equal(await val(page, `document.getElementById('agent-card-actions').hidden`), true);
+      await val(page, `document.getElementById('agent-card-close').click(); true`);
+    },
+  },
+  {
     name: 'agent card: Escape closes it',
     async run(page) {
       await val(page, `openAgentCard('lead-qa'); true`);
