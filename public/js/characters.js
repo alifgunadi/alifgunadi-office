@@ -230,6 +230,7 @@ function torsoFront(role, tt) {
 }
 
 function drawChar(role, X, Y, o, a) {
+  if (typeof PIXEL_SPRITES !== 'undefined' && PIXEL_SPRITES && CHIBI_LOOK && !o.bake && drawCharSprite(role, X, Y, o, a)) return; // a baked pixel sprite (sprites.js)
   const k = o.k, t = o.t, live = !reduced, skin = role.skin, hair = role.hair, col = role.color;
   const f = role.g === 'f';
   const pants = f ? (role.outfit === 'blazer' ? '#4b5563' : mix(skin, -0.04)) : (role.pants || '#374151');
@@ -260,7 +261,7 @@ function drawChar(role, X, Y, o, a) {
     };
     const nfx = sw * 7 + sp, nfy = -Math.max(0, cw) * 3.5, ffx = -sw * 7 - sp, ffy = -Math.max(0, -cw) * 3.5;
     const hyc = sh - 13; // standing: -43 + bob
-    if (!seated) groundBlob(0, 1, 11, 4);
+    if (!seated && !o.bake) groundBlob(0, 1, 11, 4);
     limb(0, sh, sw * 6, sh + 11, armW, mix(col, -0.3));
     circle(sw * 6, sh + 11.5, 2.6, skin);
     if (seated) seatedLeg(13, f ? mix(col, -0.4) : '#2b3441', farPants); // the far leg
@@ -351,7 +352,7 @@ function drawChar(role, X, Y, o, a) {
     const b = sit ? 0 : -13;
     const tt = b - 22 + br - wbob, hy = b - 32 + br + nod - wbob;
     if (!sit) {
-      groundBlob(0, 1, 12, 4.5);
+      if (!o.bake) groundBlob(0, 1, 12, 4.5);
     }
     const thigh = f ? skirt : pants;
     if (sit) {
