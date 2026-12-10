@@ -27,6 +27,7 @@ function selectTab(button, focus) {
     tab.tabIndex = on ? 0 : -1;
     document.getElementById(tab.getAttribute('aria-controls')).hidden = !on;
   }
+  if (button.id === 'tab-status' && typeof updateAgentCard === 'function') updateAgentCard(); // the cards are only kept up to date while the tab shows
   if (focus) button.focus();
 }
 

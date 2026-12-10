@@ -145,11 +145,10 @@ module.exports = [
         document.getElementById('minimap').dispatchEvent(new PointerEvent('pointerdown', { clientX: r.right - 4, clientY: r.top + r.height / 2, pointerId: 1, bubbles: true }));
         return stage.scrollLeft; })()`);
       assert.ok(moved > before, `minimap click scrolled ${before} -> ${moved}`);
-      // the agent card opens at the bottom left, so it never covers the minimap in the other corner
+      // the agent cards are in the side panel now, so nothing covers the minimap or the floor when one opens
       await val(page, `openAgentCard('lead-qa'); true`);
-      const apart = await val(page, `(() => { const a = document.getElementById('agent-card').getBoundingClientRect(), m = document.querySelector('.minimap-card').getBoundingClientRect(); return a.width > 0 && m.width > 0 && a.right <= m.left; })()`);
-      assert.equal(apart, true, 'agent card is clear of the minimap');
-      await val(page, `document.getElementById('agent-card-close').click(); true`);
+      assert.equal(await val(page, `document.getElementById('pet-card').hidden`), true);
+      await val(page, `closeAgentCard(); true`);
       await page.key('0', { text: '0' });
       await page.waitFor(`document.querySelector('.minimap-card').hidden`);
     },
