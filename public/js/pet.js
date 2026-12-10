@@ -14,7 +14,7 @@ const PET_SPOT_NOSE = 36;    // ...and this much farther, because it faces the d
 const PET_SCALE = 1.25;      // the model below is built in small units; this makes it a good deal taller than a person at a desk
 
 const pet = { ready: false, key: '', x: 0, y: 0, face: [0, 1], path: null, d: 0, moving: false, dist: 0, nextPlan: 0, goal: null,
-  ride: null, lx: NaN, ly: NaN, away: false }; // ride: { t (hop onto it), fx, fy, secs, lift (0..1 in the air), land } while AlifGunadi sits on it; lx, ly: where he was last frame; away: it is walking off after he got down
+  joy: 0, ride: null, lx: NaN, ly: NaN, away: false }; // ride: { t (hop onto it), fx, fy, secs, lift (0..1 in the air), land } while AlifGunadi sits on it; lx, ly: where he was last frame; away: it is walking off after he got down
 
 const PET_COLORS = {
   body: '#3b3e52', dark: '#22242f', scale: '#5d2434', belly: '#a24f30', bellyLine: '#7d3a22', bone: '#eadfc6',
@@ -178,9 +178,10 @@ function drawPet() {
   const t = animT, walking = pet.moving && !flying;
   const phase = pet.dist * PET_STRIDE;
   const swing = walking ? Math.sin(phase) * 3.2 : 0;
-  const bob = flying ? Math.sin(t / 260) * 1.2 * tuck : walking ? Math.abs(Math.sin(phase)) * 1.4 : Math.sin(t / 700) * 0.5;
+  const joy = pet.joy > performance.now() && !flying ? Math.abs(Math.sin(t / 110)) : 0; // petted or fed: it hops (pet-care.js)
+  const bob = joy * 3 + (flying ? Math.sin(t / 260) * 1.2 * tuck : walking ? Math.abs(Math.sin(phase)) * 1.4 : Math.sin(t / 700) * 0.5);
   const flap = flying ? Math.sin(t / 105) * (1.8 + 5.2 * tuck) : Math.sin(t / (walking ? 120 : 520)) * (walking ? 4.5 : 1.8);
-  const sway = Math.sin(t / 420) * 3, snarl = Math.sin(t / 900) > 0.92 ? 1.4 : 0; // now and then the jaw drops a little
+  const sway = Math.sin(t / (joy ? 140 : 420)) * 3 * (1 + joy), snarl = Math.sin(t / 900) > 0.92 ? 1.4 : 0; // now and then the jaw drops a little
 
   // ---- round primitives (screen space, shaded like the people: soft gradients, or bands and an ink line in toon style)
   const inkOn = () => shading && TOON_SHADING;

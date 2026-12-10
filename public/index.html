@@ -61,6 +61,17 @@
             <div class="agent-card-chips" id="agent-card-orders"></div>
           </div>
         </section>
+        <section class="agent-card" id="pet-card" role="region" aria-labelledby="pet-card-title" hidden>
+          <div class="agent-card-head">
+            <span class="agent-card-dot pet-card-dot" aria-hidden="true"></span>
+            <h2 class="agent-card-title" id="pet-card-title">Dragon</h2>
+            <button class="icon-btn icon-btn--sm" id="pet-card-close" type="button" aria-label="Tutup detail dragon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+          </div>
+          <p class="agent-card-meta" id="pet-card-meta"></p>
+          <div class="agent-card-actions" role="group" aria-label="Interaksi dengan dragon">
+            <div class="agent-card-chips" id="pet-card-chips"></div>
+          </div>
+        </section>
         <div class="dock">
         <div class="minimap-card" hidden>
           <div class="camera-head"><span>PETA</span><span>Geser untuk pan</span></div>
@@ -187,6 +198,8 @@
   <script src="/js/interact.js"></script>
   <script src="/js/orders-logic.js"></script>
   <script src="/js/orders.js"></script>
+  <script src="/js/pet-care-logic.js"></script>
+  <script src="/js/pet-care.js"></script>
   <script src="/js/flights-logic.js"></script>
   <script src="/js/flights.js"></script>
   <script src="/js/replay-logic.js"></script>
