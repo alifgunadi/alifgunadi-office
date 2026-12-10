@@ -145,10 +145,10 @@ module.exports = [
         document.getElementById('minimap').dispatchEvent(new PointerEvent('pointerdown', { clientX: r.right - 4, clientY: r.top + r.height / 2, pointerId: 1, bubbles: true }));
         return stage.scrollLeft; })()`);
       assert.ok(moved > before, `minimap click scrolled ${before} -> ${moved}`);
-      // the agent card opens in the same corner: it stacks above the minimap instead of covering it
+      // the agent card opens at the bottom left, beside the AlifGunadi card, so it never covers the minimap in the other corner
       await val(page, `openAgentCard('lead-qa'); true`);
-      const apart = await val(page, `(() => { const a = document.getElementById('agent-card').getBoundingClientRect(), m = document.querySelector('.minimap-card').getBoundingClientRect(); return a.bottom <= m.top + 0.5 && a.width > 0 && m.width > 0; })()`);
-      assert.equal(apart, true, 'agent card sits above the minimap');
+      const apart = await val(page, `(() => { const a = document.getElementById('agent-card').getBoundingClientRect(), m = document.querySelector('.minimap-card').getBoundingClientRect(), me = document.getElementById('me-card').getBoundingClientRect(); return a.width > 0 && m.width > 0 && me.width > 0 && a.left >= me.right && a.right <= m.left && Math.abs(a.bottom - me.bottom) < 1; })()`);
+      assert.equal(apart, true, 'agent card sits beside the AlifGunadi card, clear of the minimap');
       await val(page, `document.getElementById('agent-card-close').click(); true`);
       await page.key('0', { text: '0' });
       await page.waitFor(`document.querySelector('.minimap-card').hidden`);
