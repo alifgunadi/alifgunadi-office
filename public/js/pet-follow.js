@@ -62,3 +62,32 @@ function petAxis(cur, dx, dy) {
   if (!alongX && ax > ay * 1.3) return [Math.sign(dx), 0];
   return alongX ? [Math.sign(dx) || cur[0], 0] : [0, Math.sign(dy) || cur[1]];
 }
+
+// ---- riding: the moment AlifGunadi moves to another place he gets on the dragon and it flies with him
+
+const PET_FLY_Z = 22;       // how high (model units) it flies above the floor
+const PET_FLY_BOOST = 2.4;  // on the dragon he moves this many times as fast as on foot (reached once it is fully in the air)
+const PET_FLY_RATE = 4;     // lift per second: take-off and landing last a quarter of a second
+
+// Is the agent on its way somewhere? `a` is the agent record: under manual control (a.man) only a walk counts; otherwise a trip between
+// desk and lounge (a.dir) or a stroll between lounge seats (a.st).
+function petOwnerMoving(a) {
+  if (!a) return false;
+  return a.man ? a.man.mode === 'walking' : (a.dir !== 0 || !!a.st);
+}
+
+// How long the dragon takes to fly to him and take him on: a quarter of a second when it is next to him, up to 0.9 s from across the floor.
+function petRideSecs(dist) {
+  return Math.min(0.9, Math.max(0.22, dist / 700));
+}
+
+// How many times faster than walking he goes while the dragon has this much lift (0..1): it speeds up as it takes off.
+function petFlySpeed(lift) {
+  return 1 + (PET_FLY_BOOST - 1) * petRideEase(lift);
+}
+
+// 0..1 -> 0..1, fast at first and settling (the hop onto its back, the dragon gliding under him, take-off and landing).
+function petRideEase(t) {
+  const u = Math.min(1, Math.max(0, t));
+  return 1 - (1 - u) * (1 - u);
+}

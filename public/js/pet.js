@@ -13,7 +13,8 @@ const PET_SPOT_DX = 70;       // its place in front of the desk is this far (tim
 const PET_SPOT_NOSE = 36;    // ...and this much farther, because it faces the desk and its nose (about 40 long) must not cover the plate
 const PET_SCALE = 1.25;      // the model below is built in small units; this makes it a good deal taller than a person at a desk
 
-const pet = { ready: false, key: '', x: 0, y: 0, face: [0, 1], path: null, d: 0, moving: false, dist: 0, nextPlan: 0, goal: null };
+const pet = { ready: false, key: '', x: 0, y: 0, face: [0, 1], path: null, d: 0, moving: false, dist: 0, nextPlan: 0, goal: null,
+  ride: null, lx: NaN, ly: NaN, away: false }; // ride: { t (hop onto it), fx, fy, secs, lift (0..1 in the air), land } while AlifGunadi sits on it; lx, ly: where he was last frame; away: it is walking off after he got down
 
 const PET_COLORS = {
   body: '#3b3e52', dark: '#22242f', scale: '#5d2434', belly: '#a24f30', bellyLine: '#7d3a22', bone: '#eadfc6',
@@ -70,20 +71,27 @@ function petPlan(g, owner, now) {
 // Called every frame after updateAgents (scene.js).
 function updatePet(dt, now, big) {
   const a = mainAgent();
-  if (!a || !layout || !layout.byId.get(MAIN_ID) || !isFinite(a.x) || !isFinite(a.y)) { pet.ready = false; return; }
+  if (!a || !layout || !layout.byId.get(MAIN_ID) || !isFinite(a.x) || !isFinite(a.y)) { pet.ready = false; pet.ride = null; return; }
   const g = layoutNav(layout), key = layoutKey(layout), owner = petOwner(a);
   if (!pet.ready || pet.key !== key) {
-    pet.ready = true; pet.key = key; pet.face = [0, 1];
+    pet.ready = true; pet.key = key; pet.face = [0, 1]; pet.ride = null; pet.away = false; pet.lx = a.x; pet.ly = a.y;
     petPlaceNear(g, owner);
     return;
   }
+  // The moment he moves to another place he gets on its back and it flies with him; when he stops it lands and steps off.
+  const mdx = a.x - pet.lx, mdy = a.y - pet.ly;
+  pet.lx = a.x; pet.ly = a.y;
+  const going = !reduced && !big && petOwnerMoving(a);
+  if (pet.ride && (reduced || big)) petDismount(g, owner, now, true); // nothing to animate: it is simply beside him
+  else if (going && !pet.ride) pet.ride = { t: 0, fx: pet.x, fy: pet.y, secs: petRideSecs(Math.hypot(pet.x - a.x, pet.y - a.y)), lift: 0, land: false };
+  if (pet.ride && petRide(dt, g, owner, now, a, mdx, mdy, going)) return;
   const far = petNeedsWalk(pet, owner) && !petSettled(pet, pet.goal, owner);
   if (reduced || big) { // no walking: it is simply there
     if (far) petPlaceNear(g, owner);
     pet.moving = false;
   } else {
     if (far && now >= pet.nextPlan && (!pet.path || !petSettledFor(owner))) petPlan(g, owner, now);
-    if (pet.path && petArrived(pet, owner)) { pet.path = null; pet.moving = false; }
+    if (pet.path && !pet.away && petArrived(pet, owner)) { pet.path = null; pet.moving = false; }
     if (pet.path) {
       const speed = PET_SPEED * (1 + Math.min(1, Math.hypot(pet.x - owner.x, pet.y - owner.y) / 300)); // it hurries when he is far away
       pet.d = Math.min(pet.path.total, pet.d + speed * dt);
@@ -97,11 +105,34 @@ function updatePet(dt, now, big) {
       pet.moving = false;
     }
   }
+  if (!pet.path) pet.away = false;
   if (!pet.moving) {
     // standing: it looks at him, except at a spot in front of his desk, where it looks along the desk towards the middle of it
     const atSpot = pet.goal && pet.goal.spot && petSettled(pet, pet.goal, owner);
     pet.face = atSpot ? [owner.x >= pet.x ? 1 : -1, 0] : petAxis(pet.face, owner.x - pet.x, owner.y - pet.y);
   }
+}
+
+// While he rides: the dragon flies to him, lifts off with him and goes where he goes (the way he walks, so round the furniture), facing the way he heads.
+// When he stops it comes down (lift 1 -> 0) with him on its back and then he gets off. Returns true while the ride goes on.
+function petRide(dt, g, owner, now, a, dx, dy, going) {
+  const r = pet.ride;
+  r.land = !going;
+  r.lift = Math.min(1, Math.max(0, r.lift + (going ? 1 : -1) * PET_FLY_RATE * dt));
+  if (r.land && r.lift <= 0) { petDismount(g, owner, now, false); return false; }
+  const e = petRideEase(r.t = Math.min(1, r.t + dt / r.secs));
+  pet.x = r.fx + (a.x - r.fx) * e; pet.y = r.fy + (a.y - r.fy) * e;
+  pet.path = null; pet.goal = null; pet.moving = going; pet.away = false;
+  const step = Math.hypot(dx, dy);
+  if (going && step > 0.001) { pet.face = petAxis(pet.face, dx, dy); pet.dist += step; }
+  return true;
+}
+
+// He got down (or the ride cannot go on): it steps off to a place beside him. With no walking to do (`still`: reduced motion) it is put there at once, since it cannot stay on the spot he stands on.
+function petDismount(g, owner, now, still) {
+  pet.ride = null; pet.moving = false;
+  pet.away = !still && petPlan(g, owner, now);
+  if (!pet.away) petPlaceNear(g, owner);
 }
 
 // Has the owner stayed where he was when the current goal was chosen?
@@ -120,7 +151,7 @@ function petItem() {
   const xa = pet.x + fw[0] * ca[0] + rt[0] * ca[1], ya = pet.y + fw[1] * ca[0] + rt[1] * ca[1];
   const xb = pet.x + fw[0] * cb[0] + rt[0] * cb[1], yb = pet.y + fw[1] * cb[0] + rt[1] * cb[1];
   const f = pjr(pet.x, pet.y, 0), vr = viewRect(Math.min(xa, xb), Math.min(ya, yb), Math.max(xa, xb), Math.max(ya, yb));
-  return { x0: vr[0], x1: vr[2], y0: vr[1], y1: vr[3], k: P.s > 0 ? vr[2] + vr[3] : vr[3], sb: [f[0] - 84, f[1] - 104, f[0] + 84, f[1] + 20], draw: drawPet };
+  return { x0: vr[0], x1: vr[2], y0: vr[1], y1: vr[3], k: P.s > 0 ? vr[2] + vr[3] : vr[3], sb: [f[0] - 84, f[1] - 150, f[0] + 84, f[1] + 20], draw: drawPet };
 }
 
 // A capsule (the hull of two circles a and b, each [x, y, radius] in screen px) as the current path. Tapering tubes are chains of these.
@@ -138,16 +169,17 @@ function drawPet() {
   const fw = pet.face, rt = [-fw[1], fw[0]]; // forward and right in the world; the model is built in (u forward, v right, z up)
   const C = PET_COLORS, S = PET_SCALE, K = P.K;
   const world = (u, v) => [pet.x + (fw[0] * u + rt[0] * v) * S, pet.y + (fw[1] * u + rt[1] * v) * S];
-  const pt = (u, v, z) => { const w = world(u, v); return pj(w[0], w[1], z * S); };
+  const flying = !!pet.ride, tuck = flying ? petRideEase(pet.ride.lift) : 0, lift = tuck * PET_FLY_Z; // in the air: legs tucked, wings beating, a little above the floor
+  const pt = (u, v, z) => { const w = world(u, v); return pj(w[0], w[1], (z + lift) * S); };
   // How near to the camera a point is: the viewing direction in view coordinates is (s/c, 1, tilt/(c*zk)) (the one that keeps a screen position).
   const camA = P.s / P.c, camZ = P.tilt / (P.c * P.zk);
-  const depth = (u, v, z) => { const w = world(u, v), q = viewXY(w[0], w[1]); return camA * q[0] + q[1] + camZ * z * S; };
+  const depth = (u, v, z) => { const w = world(u, v), q = viewXY(w[0], w[1]); return camA * q[0] + q[1] + camZ * (z + lift) * S; };
 
-  const t = animT, walking = pet.moving;
+  const t = animT, walking = pet.moving && !flying;
   const phase = pet.dist * PET_STRIDE;
   const swing = walking ? Math.sin(phase) * 3.2 : 0;
-  const bob = walking ? Math.abs(Math.sin(phase)) * 1.4 : Math.sin(t / 700) * 0.5;
-  const flap = Math.sin(t / (walking ? 120 : 520)) * (walking ? 4.5 : 1.8);
+  const bob = flying ? Math.sin(t / 260) * 1.2 * tuck : walking ? Math.abs(Math.sin(phase)) * 1.4 : Math.sin(t / 700) * 0.5;
+  const flap = flying ? Math.sin(t / 105) * (1.8 + 5.2 * tuck) : Math.sin(t / (walking ? 120 : 520)) * (walking ? 4.5 : 1.8);
   const sway = Math.sin(t / 420) * 3, snarl = Math.sin(t / 900) > 0.92 ? 1.4 : 0; // now and then the jaw drops a little
 
   // ---- round primitives (screen space, shaded like the people: soft gradients, or bands and an ink line in toon style)
@@ -190,9 +222,9 @@ function drawPet() {
     for (const s of [-1, 1]) {
       const sw = s * sx * swing, front = sx > 0;
       part(depth(u0, s * 12, 19.5), () => {
-        const pu = u0 + (front ? 3 : 1) + sw, pv = s * 6.6;
-        tube([[u0 + 1, s * 6.3, 16 + bob, front ? 3.7 : 4.4], [u0 + (front ? 2 : -1.5) + sw * 0.5, s * 6.8, 9, front ? 2.5 : 2.9], [pu, pv, 2.4, 2.5]], C.body);
-        tube([[pu, pv, 1.7, 2.1], [pu + 4.4, pv, 0.9, 0.55]], C.bone);
+        const pu = u0 + (front ? 3 : 1) + sw - (front ? 0 : 3) * tuck, pv = s * 6.6, up = tuck * 8; // in the air the paws are drawn up under the belly
+        tube([[u0 + 1, s * 6.3, 16 + bob, front ? 3.7 : 4.4], [u0 + (front ? 2 : -1.5) + sw * 0.5, s * 6.8, 9 + up * 0.5, front ? 2.5 : 2.9], [pu, pv, 2.4 + up, 2.5]], C.body);
+        tube([[pu, pv, 1.7 + up, 2.1], [pu + 4.4, pv, 0.9 + up, 0.55]], C.bone);
       });
     }
   }
@@ -264,9 +296,16 @@ function drawPet() {
     fillShape(C.bone, [b, tip, l, r]);
   });
 
-  if (SMOOTH_SHADING) floorBlob(pet.x, pet.y, fw, rt, 36 * S, 15 * S);
+  // AlifGunadi on its back: drawn here, not as an agent of his own, so wings, neck and head sort around him. He comes after the wings and the body.
+  const rideA = pet.ride && mainAgent(), rideP = rideA && layout && layout.byId.get(MAIN_ID);
+  if (rideA && rideP) {
+    const ez = petRideEase(pet.ride.t);
+    part(Math.max(depth(0, 0, 36), depth(-6, 12, 34), depth(-6, -12, 34)) + 0.01, () => drawAgent(rideA, rideP, { z: ((26.5 + bob) * ez + lift) * S, face: fw }));
+  }
+
+  if (SMOOTH_SHADING) floorBlob(pet.x, pet.y, fw, rt, 36 * S * (1 - 0.2 * tuck), 15 * S * (1 - 0.2 * tuck));
   else { const a = world(-52, -14), b = world(31.9, 14); groundShadow(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), 34 * S); }
   parts.sort((m, n) => m.k - n.k);
-  shading = SMOOTH_SHADING; shadeFlip = false;
-  try { for (const p of parts) p.draw(); } finally { shading = false; } // the flat helpers are for everything else on the page
+  // drawAgent switches shading off when it ends, so it is set again for every part
+  try { for (const p of parts) { shading = SMOOTH_SHADING; shadeFlip = false; p.draw(); } } finally { shading = false; } // the flat helpers are for everything else on the page
 }

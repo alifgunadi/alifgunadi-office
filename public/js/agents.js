@@ -155,7 +155,7 @@ function updateAgents(dt, now, big) {
       } else {
         const dir = tgt > a.s ? 1 : -1;
         const ease = 0.4 + 0.6 * Math.min(1, Math.min(a.s, a.total - a.s) / 40);
-        const v = Math.max(WALK_SPEED, a.total / MAX_TRIP_S) * ease;
+        const v = Math.max(WALK_SPEED, a.total / MAX_TRIP_S) * ease * (a.id === MAIN_ID && pet.ride ? petFlySpeed(pet.ride.lift) : 1); // faster on the dragon (pet.js)
         a.s += dir * v * dt;
         if ((dir > 0 && a.s > tgt) || (dir < 0 && a.s < tgt)) a.s = tgt;
         a.dir = dir; a.lastDir = dir;
