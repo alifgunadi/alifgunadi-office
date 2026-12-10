@@ -130,6 +130,7 @@ function drawOverlays(cssW) {
     }
   }
   for (const group of [dots, draws, bubbles, tags]) for (const f of group) safe(f);
+  safe(() => drawPetCare(cssW)); // the dragon's answer (pet-care.js)
   safe(() => drawEmotes(cssW)); // the answers of the social actions (interact.js)
   if (hoverTag) safe(hoverTag);
   const cursor = canvasCursor();
@@ -253,7 +254,7 @@ function renderNow() {
 }
 function isBusy() {
   for (const a of agents.values()) if (a.dir !== 0 || a.st || a.status === 'working') return true;
-  return pet.moving || !!pet.ride || flights.length > 0 || emotes.size > 0;
+  return pet.moving || !!pet.ride || flights.length > 0 || emotes.size > 0 || pet.joy > performance.now() || petCareActive(performance.now());
 }
 function frame(t) {
   rafId = 0;

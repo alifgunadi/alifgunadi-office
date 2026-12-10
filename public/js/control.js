@@ -77,6 +77,8 @@ function wallAt(cx, cy) {
 function hitTest(cx, cy) {
   if (!layout || !layout.places.length) return null;
   const w = unproject(cx / sc, cy / sc);
+  const pb = typeof petHitBox === 'function' ? petHitBox() : null; // the dragon beside him: a click pets it, he does not walk
+  if (pb && cx >= pb.x && cx <= pb.x + pb.w && cy >= pb.y && cy <= pb.y + pb.h) return { kind: 'pet', id: 'pet', x: w[0], y: w[1] };
   // a character away from its desk (in the lounge, on its way) is a target of its own; one at a desk belongs to the desk below
   let who = null;
   for (const a of agents.values()) {
@@ -358,6 +360,7 @@ canvas.addEventListener('click', (e) => {
   const hit = hitTest(e.clientX - r.left, e.clientY - r.top);
   if (!hit) return;
   if (hit.kind === 'blocked') return refuse([hit.x, hit.y], BLOCKED_TEXT);
+  if (hit.kind === 'pet') return typeof openPetCard === 'function' ? openPetCard() : undefined;
   // the card first: its announcement is overwritten by the one of the walk, which matters more, and it shows even when the walk is refused
   if ((hit.kind === 'desk' || hit.kind === 'own' || hit.kind === 'agent') && typeof openAgentCard === 'function') openAgentCard(hit.id);
   let ok;

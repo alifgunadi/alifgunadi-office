@@ -16,6 +16,7 @@ let cardId = null;
 
 function openAgentCard(id) {
   if (!cardEl || !id) return;
+  if (typeof closePetCard === 'function') closePetCard(); // one card at a time in that corner
   const wasOpen = cardId === id && !cardEl.hidden;
   cardId = id;
   cardEl.hidden = false;
