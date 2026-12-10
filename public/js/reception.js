@@ -4,7 +4,7 @@
 // She sits at the reception desk (layout.js addLobby) and is drawn like the people at the other desks, but she is not in `agents`: she has no events, no
 // status, is not counted anywhere and is not sent around. Click her (or choose her from the list) to open her card and ask something; she answers in a
 // bubble and in the card, from what the page already knows about the desks (reception-logic.js). He also gets a greeting when he walks up to her desk.
-// Local to the page: nothing is sent to the server. Needs core.js (roleOf), scene.js (drawChar flags), control.js (hitTest), overlays.js, pet-care.js.
+// Local to the page: nothing is sent to the server. Needs core.js (roleOf), scene.js (drawChar flags), control.js (hitTest), overlays.js, pet-care.js. Her card is a pop-up above her (popover.js) that closes by itself after a question.
 
 const receptionCardEl = document.getElementById('reception-card');
 const reception = { id: RECEPTION_ID, seed: 11, x: 0, y: 0, hx: NaN, hy: NaN, fy: 0, hitR: null, say: null, last: 0, count: 0, greetedAt: 0, armed: true, talkUntil: 0 };
@@ -57,24 +57,22 @@ function receptionFront() {
 
 function receptionCardOpen() { return !!receptionCardEl && !receptionCardEl.hidden; }
 
-function openReceptionCard() {
+function openReceptionCard(fromKeyboard) {
   if (!receptionCardEl) return;
   if (typeof closeAgentCard === 'function') closeAgentCard();
   if (typeof closePetCard === 'function') closePetCard();
   const wasOpen = receptionCardOpen();
-  receptionCardEl.hidden = false;
   if (!wasOpen) {
     const says = document.getElementById('reception-card-says');
     if (says && !says.textContent) says.textContent = 'Selamat datang! Silakan tanya apa saja soal kantor.';
     if (typeof announce === 'function') announce('Resepsionis dibuka');
   }
+  openCharPop(receptionCardEl, () => reception.hitR, !!fromKeyboard);
 }
 
 function closeReceptionCard() {
   if (!receptionCardEl) return;
-  const hadFocus = receptionCardEl.contains(document.activeElement);
-  receptionCardEl.hidden = true;
-  if (hadFocus) { const stage = document.querySelector('.stage'); if (stage) stage.focus(); }
+  closeCharPop(receptionCardEl);
 }
 
 function receptionInfo() {
@@ -133,7 +131,7 @@ if (receptionCardEl) {
   document.getElementById('reception-card-close').addEventListener('click', closeReceptionCard);
   receptionCardEl.addEventListener('click', (e) => {
     const b = e.target.closest ? e.target.closest('button[data-ask]') : null;
-    if (b && !b.disabled) askReception(b.dataset.ask);
+    if (b && !b.disabled && askReception(b.dataset.ask)) closeReceptionCard(); // her bubble stays uncovered; the whole answer is in the Obrolan tab
   });
   const chips = document.getElementById('reception-card-chips');
   for (const x of RECEPTION_ACTIONS) {
@@ -147,7 +145,7 @@ if (receptionCardEl) {
   // a keyboard way in: she is the last item of the list for screen readers
   const li = document.createElement('li');
   li.tabIndex = 0; li.textContent = 'Resepsionis: Lobby';
-  li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openReceptionCard(); } });
+  li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openReceptionCard(true); } });
   const list = document.getElementById('agent-list');
   if (list) list.append(li);
 }

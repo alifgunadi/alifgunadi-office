@@ -45,7 +45,8 @@
           <button class="btn btn--sm btn--secondary" id="replay-speed" type="button" aria-label="Kecepatan replay">10x</button>
           <button class="btn btn--sm" id="replay-stop" type="button">Berhenti</button>
         </div>
-        <section class="agent-card" id="pet-card" role="region" aria-labelledby="pet-card-title" hidden>
+        <section class="char-pop" id="pet-card" role="region" aria-labelledby="pet-card-title" hidden>
+          <div class="char-pop-panel">
           <div class="agent-card-head">
             <span class="agent-card-dot pet-card-dot" aria-hidden="true"></span>
             <h2 class="agent-card-title" id="pet-card-title">Dragon</h2>
@@ -55,8 +56,11 @@
           <div class="agent-card-actions" role="group" aria-label="Interaksi dengan dragon">
             <div class="agent-card-chips" id="pet-card-chips"></div>
           </div>
+          <span class="char-pop-tail" aria-hidden="true"></span>
+          </div>
         </section>
-        <section class="agent-card" id="reception-card" role="region" aria-labelledby="reception-card-title" hidden>
+        <section class="char-pop" id="reception-card" role="region" aria-labelledby="reception-card-title" hidden>
+          <div class="char-pop-panel">
           <div class="agent-card-head">
             <span class="agent-card-dot reception-card-dot" aria-hidden="true"></span>
             <h2 class="agent-card-title" id="reception-card-title">Resepsionis</h2>
@@ -66,7 +70,30 @@
           <div class="agent-card-actions" role="group" aria-label="Tanya resepsionis">
             <div class="agent-card-chips" id="reception-card-chips"></div>
           </div>
+          <span class="char-pop-tail" aria-hidden="true"></span>
+          </div>
         </section>
+        <div class="char-pop" id="agent-pop" role="group" aria-label="Interaksi dengan agent" hidden>
+          <div class="char-pop-panel">
+            <div class="agent-card-head">
+              <span class="agent-card-dot" id="agent-pop-dot" aria-hidden="true"></span>
+              <h2 class="agent-card-title" id="agent-pop-title"></h2>
+              <span class="badge" id="agent-pop-badge"></span>
+              <button class="icon-btn icon-btn--sm" id="agent-pop-close" type="button" aria-label="Tutup interaksi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+            </div>
+            <div class="agent-card-actions" id="agent-card-actions">
+              <div class="agent-card-tabs" role="tablist" aria-label="Jenis aksi">
+                <button class="agent-card-tab" id="acard-tab-emotes" role="tab" type="button" aria-selected="true" aria-controls="agent-card-emotes">Interaksi</button>
+                <button class="agent-card-tab" id="acard-tab-topics" role="tab" type="button" aria-selected="false" aria-controls="agent-card-topics" tabindex="-1">Ngobrol</button>
+                <button class="agent-card-tab" id="acard-tab-orders" role="tab" type="button" aria-selected="false" aria-controls="agent-card-orders" tabindex="-1">Suruh</button>
+              </div>
+              <div class="agent-card-chips" id="agent-card-emotes" role="tabpanel" aria-labelledby="acard-tab-emotes"></div>
+              <div class="agent-card-chips" id="agent-card-topics" role="tabpanel" aria-labelledby="acard-tab-topics" hidden></div>
+              <div class="agent-card-chips" id="agent-card-orders" role="tabpanel" aria-labelledby="acard-tab-orders" hidden></div>
+            </div>
+            <span class="char-pop-tail" aria-hidden="true"></span>
+          </div>
+        </div>
         <div class="dock">
         <div class="minimap-card" hidden>
           <div class="camera-head"><span>PETA</span><span>Geser untuk pan</span></div>
@@ -148,18 +175,6 @@
         </div>
         <h2 class="status-heading" id="agent-cards-heading">Semua agent</h2>
         <ul class="agent-cards" id="agent-cards" aria-labelledby="agent-cards-heading"></ul>
-        <div id="agent-actions-holder" hidden>
-      <div class="agent-card-actions" id="agent-card-actions" role="group" aria-label="Interaksi dengan agent">
-        <div class="agent-card-tabs" role="tablist" aria-label="Jenis aksi">
-          <button class="agent-card-tab" id="acard-tab-emotes" role="tab" type="button" aria-selected="true" aria-controls="agent-card-emotes">Interaksi</button>
-          <button class="agent-card-tab" id="acard-tab-topics" role="tab" type="button" aria-selected="false" aria-controls="agent-card-topics" tabindex="-1">Ngobrol</button>
-          <button class="agent-card-tab" id="acard-tab-orders" role="tab" type="button" aria-selected="false" aria-controls="agent-card-orders" tabindex="-1">Suruh</button>
-        </div>
-        <div class="agent-card-chips" id="agent-card-emotes" role="tabpanel" aria-labelledby="acard-tab-emotes"></div>
-        <div class="agent-card-chips" id="agent-card-topics" role="tabpanel" aria-labelledby="acard-tab-topics" hidden></div>
-        <div class="agent-card-chips" id="agent-card-orders" role="tabpanel" aria-labelledby="acard-tab-orders" hidden></div>
-      </div>
-        </div>
       </section>
       <section class="panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
         <div class="chat-head">
@@ -212,6 +227,8 @@
   <script src="/js/pet.js"></script>
   <script src="/js/session.js"></script>
   <script src="/js/tasklist.js"></script>
+  <script src="/js/popover-logic.js"></script>
+  <script src="/js/popover.js"></script>
   <script src="/js/agent-card.js"></script>
   <script src="/js/chatlog-logic.js"></script>
   <script src="/js/chatlog.js"></script>

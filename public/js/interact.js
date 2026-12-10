@@ -1,7 +1,7 @@
 'use strict';
 
 // ---------- AlifGunadi and the other characters: social actions ----------
-// The buttons live in the agent card (agent-card.js, index.html): a wave, a high-five, coffee, a cheer and three questions. If he is not next to
+// The buttons live in the pop-up above the character (agent-card.js, popover.js, index.html): a wave, a high-five, coffee, a cheer and three questions. If he is not next to
 // the character yet he walks up to it first (control.js) and the action plays when he arrives. The character answers in a bubble above its
 // head, AlifGunadi shows the icon above his own. Passive: somebody who has him close glances up and waves now and then. What is said and
 // when: interact-logic.js. Nothing changes a desk or a status and nothing is sent to the server. Needs control.js, scene.js, agent-card.js.
@@ -111,6 +111,6 @@ function drawEmotes(cssW) {
   fill(document.getElementById('agent-card-topics'), INTERACT_TOPICS);
   root.addEventListener('click', (e) => {
     const b = e.target.closest ? e.target.closest('button[data-action]') : null;
-    if (b && cardId) interactWith(cardId, b.dataset.action);
+    if (b && cardId && interactWith(cardId, b.dataset.action)) closeAgentCard(); // like the Sims menu: the reply bubble above the character stays uncovered
   });
 })();

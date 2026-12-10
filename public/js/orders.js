@@ -226,6 +226,8 @@ function updateOrderChips(id) {
   }
   root.addEventListener('click', (e) => {
     const b = e.target.closest ? e.target.closest('button[data-order]') : null;
-    if (b && !b.disabled && cardId) { orderTo(cardId, b.dataset.order); updateOrderChips(cardId); }
+    if (!b || b.disabled || !cardId) return;
+    if (orderTo(cardId, b.dataset.order)) closeAgentCard(); // the pop-up closes once the order is given
+    else updateOrderChips(cardId);
   });
 })();

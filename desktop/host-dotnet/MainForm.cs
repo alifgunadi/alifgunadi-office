@@ -128,6 +128,7 @@ internal sealed class MainForm : Form
         core.NavigationStarting += OnNavigationStarting;
         core.NavigationCompleted += OnNavigationCompleted;
         core.FrameNavigationStarting += OnNavigationStarting;
+        core.WindowCloseRequested += (_, _) => BeginInvokeSafe(Close); // the page's Exit button stops the server, then calls window.close()
         core.NewWindowRequested += (_, a) => a.Handled = true;
         core.PermissionRequested += (_, a) => a.State = CoreWebView2PermissionState.Deny;
         core.DownloadStarting += (_, a) => { a.Cancel = true; a.Handled = true; };

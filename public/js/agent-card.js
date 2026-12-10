@@ -1,16 +1,18 @@
 'use strict';
 
-// ---------- the agent cards: one card per agent in the Status tab of the side panel ----------
-// A click on a desk (control.js), a chip of "Butuh perhatian" (attention.js) or the keyboard list opens that agent's card: the Status tab comes forward,
-// the card unfolds and shows what the agent did lately, with the social actions and the orders (interact.js, orders.js) inside it. One card is open at a
-// time. The click also sends AlifGunadi there; the cards are only a view. Rules and numbers: agent-detail.js. Needs net.js's serverState.
+// ---------- the agent cards: the Status list in the side panel, and the pop-up above the character ----------
+// A click on a desk or a character (control.js), a chip of "Butuh perhatian" (attention.js) or the keyboard list opens that agent's pop-up above its
+// head (#agent-pop, popover.js) with the social actions and the orders (interact.js, orders.js); its row in the Status tab unfolds with what the agent
+// did lately, but no tab comes forward and no sheet opens. One card is open at a time; none for AlifGunadi himself. The click also sends AlifGunadi
+// there; the cards are only a view. Rules and numbers: agent-detail.js. Needs net.js's serverState, popover.js.
 // Names kept from the floating card this replaced: openAgentCard, closeAgentCard, updateAgentCard, cardId.
 
 const cardList = document.getElementById('agent-cards');
 const cardPanel = document.getElementById('panel-status');
-const cardActions = document.getElementById('agent-card-actions');
-const cardHolder = document.getElementById('agent-actions-holder');
-const meCardEl = document.getElementById('me-card');
+const agentPopEl = document.getElementById('agent-pop');
+const agentPopDot = document.getElementById('agent-pop-dot');
+const agentPopTitle = document.getElementById('agent-pop-title');
+const agentPopBadge = document.getElementById('agent-pop-badge');
 const CARD_BADGE = { working: 'running', waiting: 'waiting', done: 'done', idle: 'queued' };
 const cardRows = new Map(); // desk id -> { li, head, dot, name, badge, preview, body, meta, log, open }
 let cardId = null;
@@ -47,27 +49,41 @@ function makeCardRow(id) {
   return { li, head, dot, name, badge, preview, body, meta, log };
 }
 
-function openAgentCard(id) {
-  if (!cardList || !id) return;
+// `fromKeyboard`: focus goes into the pop-up (and comes back when it closes); a mouse click does not take focus.
+function openAgentCard(id, fromKeyboard) {
+  if (!cardList || !agentPopEl || !id) return;
   if (typeof closePetCard === 'function') closePetCard(); // one card at a time
   if (typeof closeReceptionCard === 'function') closeReceptionCard();
+  if (id === MAIN_ID) { closeAgentCard(); return; } // nobody waves at himself
   const wasOpen = cardId === id;
   cardId = id;
-  if (typeof selectTab === 'function') selectTab(document.getElementById('tab-status'), false); // the Status tab comes forward
-  if (typeof setSheet === 'function' && typeof mqPhone !== 'undefined' && mqPhone.matches) setSheet(true); // on a phone the sheet opens
+  updateAgentPop();
+  if (!cardId) return; // the desk is gone
+  openCharPop(agentPopEl, () => { const a = agents.get(id); return a && a.hitR; }, !!fromKeyboard);
   updateAgentCard();
-  const target = id === MAIN_ID ? meCardEl : (cardRows.get(id) || {}).li;
-  if (target && target.scrollIntoView) target.scrollIntoView({ block: 'nearest' });
+  const row = !cardPanel.hidden && (cardRows.get(id) || {}).li; // the row unfolds in the Status list if that tab shows
+  if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
   if (!wasOpen && typeof announce === 'function') announce('Detail ' + (roleOf(id).label || id) + ' dibuka');
 }
 
 function closeAgentCard() {
   if (!cardList) return;
-  const hadFocus = cardPanel.contains(document.activeElement) && cardId && cardRows.has(cardId) && cardRows.get(cardId).body.contains(document.activeElement);
   const row = cardId && cardRows.get(cardId);
   cardId = null;
-  if (cardActions && cardHolder) cardHolder.append(cardActions); // park the buttons while no card is open
-  if (row) { row.body.hidden = true; row.head.setAttribute('aria-expanded', 'false'); row.li.classList.remove('is-open'); if (hadFocus) row.head.focus(); }
+  closeCharPop(agentPopEl);
+  if (row) { row.body.hidden = true; row.head.setAttribute('aria-expanded', 'false'); row.li.classList.remove('is-open'); }
+}
+
+// The head of the pop-up: colour dot, name and status as the rows of the Status tab show them, and which orders can be given now (orders.js).
+function updateAgentPop() {
+  const desk = deskMap.get(cardId);
+  if (!desk) { closeAgentCard(); return; }
+  const role = roleOf(cardId), name = role.label || cardId, status = desk.status || 'idle', text = MAIN_STATE_TEXT[status] || status;
+  if (agentPopTitle.textContent !== name) { agentPopTitle.textContent = name; agentPopEl.setAttribute('aria-label', 'Interaksi dengan ' + name); }
+  if (agentPopDot.dataset.color !== role.color) { agentPopDot.dataset.color = role.color; agentPopDot.style.backgroundColor = role.color; }
+  if (agentPopBadge.textContent !== text) agentPopBadge.textContent = text;
+  agentPopBadge.className = 'badge badge--' + (CARD_BADGE[status] || 'queued');
+  if (typeof updateOrderChips === 'function') updateOrderChips(cardId);
 }
 
 function fillCardRow(r, id, desk, d, role) {
@@ -82,6 +98,7 @@ function fillCardRow(r, id, desk, d, role) {
 
 // Called with every state update (net.js), every 5 s and when a card opens. While the Status tab is hidden nothing is built; selecting the tab calls it.
 function updateAgentCard() {
+  if (cardId && agentPopEl) updateAgentPop(); // the pop-up is kept up to date whatever tab shows
   if (!cardList || cardPanel.hidden) return;
   const now = Date.now(), log = serverState ? serverState.log : [];
   const ids = [];
@@ -111,9 +128,6 @@ function updateAgentCard() {
         r.log.append(li);
       }
       r.log.hidden = !d.recent.length;
-      if (cardActions && cardActions.parentNode !== r.body) r.body.append(cardActions);
-      if (cardActions) cardActions.hidden = false;
-      if (typeof updateOrderChips === 'function') updateOrderChips(id); // which orders can be given to this one now (orders.js)
     }
   }
   // keep the rows in desk order and drop the ones of guests that have left
@@ -129,7 +143,6 @@ function updateAgentCard() {
     if (li.parentNode !== cardList || (prev ? prev.nextSibling : cardList.firstChild) !== li) cardList.insertBefore(li, prev ? prev.nextSibling : cardList.firstChild);
     prev = li;
   }
-  if (cardId === MAIN_ID && cardActions && cardHolder) cardHolder.append(cardActions); // nobody waves at himself
   const heading = document.getElementById('agent-cards-heading');
   if (heading) heading.textContent = 'Semua agent (' + ids.length + ')';
 }
@@ -154,7 +167,8 @@ for (const t of cardTabs) {
   });
 }
 
-if (cardList) {
+if (cardList && agentPopEl) {
+  document.getElementById('agent-pop-close').addEventListener('click', closeAgentCard);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cardId && !isTypingTarget(document.activeElement)) closeAgentCard(); });
   setInterval(() => { if (!document.hidden) updateAgentCard(); }, 5000); // "5 mnt" ages without new events
 }

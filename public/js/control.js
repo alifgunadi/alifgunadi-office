@@ -198,8 +198,8 @@ function commandHome() {
 }
 
 // One entry for the keyboard list of agents: the same as clicking that desk.
-function commandForDesk(id) {
-  if (typeof openAgentCard === 'function') openAgentCard(id);
+function commandForDesk(id, fromKeyboard) {
+  if (typeof openAgentCard === 'function') openAgentCard(id, fromKeyboard);
   const ok = id === MAIN_ID ? commandHome() : commandTalk(id);
   if (!ok) showToast(NO_ROUTE_TEXT);
   return ok;
@@ -361,6 +361,7 @@ canvas.addEventListener('click', (e) => {
   const r = canvas.getBoundingClientRect();
   const hit = hitTest(e.clientX - r.left, e.clientY - r.top);
   if (!hit) return;
+  if (hit.kind !== 'pet' && hit.kind !== 'reception' && hit.kind !== 'desk' && hit.kind !== 'agent' && typeof closeCharPop === 'function') closeCharPop(); // a click on the floor (or his own desk) closes the pop-up above a character
   if (hit.kind === 'blocked') return refuse([hit.x, hit.y], BLOCKED_TEXT);
   if (hit.kind === 'pet') return typeof openPetCard === 'function' ? openPetCard() : undefined;
   if (hit.kind === 'reception') { // her card, and he walks up to her desk (the visitors' side)

@@ -356,18 +356,19 @@ canvas {
   gap: var(--space-3);
 }
 
-/* Folding the camera card (desktop only: below 1100px it is one bar that does not fold): the body shrinks and fades, the card narrows to a chip, the
-   title and the camera icon trade places and the arrow turns over. Reduced motion switches the transitions off (see the end of this file). */
+/* Folding the camera card (desktop only: below 1100px it is one bar that does not fold): the body hides and the card turns into a chip, the title and the
+   camera icon trade places and the arrow turns over. The size changes at once and only opacity and the arrow's transform are animated: animating
+   width/padding/max-height re-lays out and re-paints the shadowed card every frame (measured about 3x the GPU and renderer time of this).
+   Reduced motion switches the transitions off (see the end of this file). */
 @media (min-width: 1101px) {
-  .camera-card { transition: width .22s ease, padding .22s ease, border-radius .22s ease, gap .22s ease; }
   .camera-card.is-min { width: 150px; gap: 0; }
-  #camera-body { max-height: 240px; overflow: hidden; opacity: 1; transition: max-height .22s ease, opacity .18s ease, visibility 0s; }
-  .camera-card.is-min #camera-body { max-height: 0; opacity: 0; visibility: hidden; transition: max-height .22s ease, opacity .12s ease, visibility 0s .22s; }
-  .camera-card .camera-title { display: block; max-width: 80px; overflow: hidden; white-space: nowrap; transition: max-width .22s ease, opacity .15s ease; }
-  .camera-card.is-min .camera-title { display: block; max-width: 0; opacity: 0; }
-  .camera-card .camera-icon { display: block; width: 0; opacity: 0; transition: width .22s ease, opacity .15s ease; }
+  #camera-body { opacity: 1; transition: opacity .15s ease; }
+  .camera-card.is-min #camera-body { max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; }
+  .camera-card .camera-title { display: block; max-width: 80px; overflow: hidden; white-space: nowrap; }
+  .camera-card.is-min .camera-title { max-width: 0; opacity: 0; }
+  .camera-card .camera-icon { display: block; width: 0; opacity: 0; }
   .camera-card.is-min .camera-icon { width: 16px; opacity: 1; }
-  #camera-min svg { transition: transform .22s ease; }
+  #camera-min svg { transition: transform .15s ease; }
   .camera-card.is-min #camera-min svg { transform: rotate(180deg); }
 }
 
@@ -1208,25 +1209,36 @@ html.reduce-motion *::after {
   color: var(--color-muted);
 }
 
-/* ---- the agent card (click a desk): bottom left of the stage, clear of the legend, the camera and the minimap */
-.agent-card {
+/* ---- the pop-up above a character (popover.js): the agent actions, the dragon's card, the receptionist's card.
+   .char-pop is only the place (popover.js writes its transform); the panel inside animates in, and the tail points at the head.
+   The page-wide reduced-motion rules above switch the animation off. */
+.char-pop {
   position: absolute;
-  left: var(--stage-inset);
-  bottom: calc(var(--stage-inset) + var(--stage-sb));
-  max-height: calc(100% - 2 * var(--stage-inset));
-  min-height: 0;
+  left: 0;
+  top: 0;
+  z-index: 6; /* over the strips and cards of the stage (z-index 5) and under the bottom sheet (30) */
   width: 272px;
   max-width: calc(100% - 2 * var(--stage-inset));
+}
+.char-pop.is-unplaced { visibility: hidden; }
+.char-pop-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3);
   background: var(--color-paper);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-16);
   box-shadow: var(--shadow-float);
-  overflow: hidden;
+  animation: char-pop-in .12s ease-out;
 }
-.agent-card[hidden] { display: none; }
+.char-pop[data-side="above"] .char-pop-panel { transform-origin: 50% 100%; }
+.char-pop[data-side="below"] .char-pop-panel { transform-origin: 50% 0; }
+@keyframes char-pop-in { from { opacity: 0; transform: translateY(4px) scale(.96); } }
+.char-pop-tail { position: absolute; left: 50%; width: 12px; height: 12px; margin-left: -6px; background: var(--color-paper); border: 1px solid var(--color-line); transform: rotate(45deg); }
+.char-pop[data-side="above"] .char-pop-tail { bottom: -7px; border-top: 0; border-left: 0; }
+.char-pop[data-side="below"] .char-pop-tail { top: -7px; border-bottom: 0; border-right: 0; }
 .pet-card-dot { background-color: #5d2434; }
 .reception-card-dot { background-color: #9f1239; }
 .agent-card-head { display: flex; align-items: center; gap: var(--space-2); }
@@ -1267,41 +1279,15 @@ html.reduce-motion *::after {
 .agent-card-chips .chip:disabled { color: var(--color-disabled-fg); cursor: default; }
 @media (max-width: 1100px) {
   .dock { right: var(--space-4); bottom: var(--space-4); } /* the camera bar has no gutter offset at these widths */
-  .agent-card { left: var(--space-4); max-width: calc(100% - 2 * var(--space-4)); } /* the AlifGunadi card is hidden here: the corner is the card's */
 }
 @media (max-width: 900px) {
   .dock { display: contents; } /* the minimap is hidden here; the card is placed on its own below */
-  /* on a phone the card is a row of the stage, between the floor and the desk chips, so it hides no desk (the floor is far shorter than the stage) */
-  .agent-card {
-    position: static;
-    flex: none;
-    width: auto;
-    max-width: none;
-    max-height: none;
-    margin: 0 var(--space-3) var(--space-2);
-    padding: var(--space-3);
-    box-shadow: var(--shadow-card);
-  }
   .agent-card-log { max-height: calc(4 * var(--lh-16) + 3 * var(--space-1)); }
-  .agent-card .icon-btn--sm { --size: var(--ctl-44); }
-  .agent-card .chip { height: var(--ctl-44); }
+  .char-pop .icon-btn--sm { --size: var(--ctl-44); }
   .agent-card-tab { height: var(--ctl-44); }
 }
-@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
-  /* a phone on its side: the stage is too short for a row, so a small card in the corner */
-  .agent-card {
-    position: absolute;
-    top: var(--space-3);
-    right: var(--space-4);
-    left: auto;
-    bottom: auto;
-    width: min(280px, 45%);
-    margin: 0;
-    max-height: calc(100% - 2 * var(--space-3));
-    box-shadow: var(--shadow-float);
-    overflow-y: auto;
-  }
-  .agent-card-log { max-height: none; }
+@media (pointer: coarse), (any-pointer: coarse) {
+  .agent-card-tab { height: var(--ctl-44); }
 }
 
 /* ---- the replay bar (while the recent activity is played again): top middle of the stage */

@@ -248,6 +248,7 @@ function render(t) {
   safe(() => drawFlights(performance.now()));
   drawOverlays(cssW);
   safe(drawHoverTip);
+  if (charPopOpen) placeCharPopover(); // the pop-up above a character follows it (popover.js); nothing while none is open
 }
 
 // Render loop: runs only while the page is visible. With reduced motion nothing animates, so it draws on demand
