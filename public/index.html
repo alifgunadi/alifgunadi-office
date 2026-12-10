@@ -37,6 +37,10 @@
       <div class="stage-wrap">
         <div class="stage" tabindex="0"><canvas id="office" role="img"
             aria-label="Office floorplan with agent desks and their status"></canvas></div>
+        <div class="attention" id="attention" role="region" aria-label="Butuh perhatian" hidden>
+          <span class="attention-title">Butuh perhatian <span id="attention-count"></span></span>
+          <div class="attention-chips" id="attention-chips"></div>
+        </div>
         <div class="replay-bar" id="replay-bar" role="status" hidden>
           <span id="replay-text">Replay</span>
           <button class="btn btn--sm btn--secondary" id="replay-speed" type="button" aria-label="Kecepatan replay">10x</button>
@@ -194,6 +198,8 @@
   <script src="/js/session.js"></script>
   <script src="/js/tasklist.js"></script>
   <script src="/js/agent-card.js"></script>
+  <script src="/js/attention-logic.js"></script>
+  <script src="/js/attention.js"></script>
   <script src="/js/interact-logic.js"></script>
   <script src="/js/interact.js"></script>
   <script src="/js/orders-logic.js"></script>
