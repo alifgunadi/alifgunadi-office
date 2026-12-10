@@ -41,3 +41,6 @@ test-results/
 Thumbs.db
 desktop.ini
 *.lnk
+
+reports/
+research_notes/
