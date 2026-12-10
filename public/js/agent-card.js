@@ -10,6 +10,7 @@ const cardStatus = document.getElementById('agent-card-status');
 const cardMeta = document.getElementById('agent-card-meta');
 const cardLog = document.getElementById('agent-card-log');
 const cardEmpty = document.getElementById('agent-card-empty');
+const cardActions = document.getElementById('agent-card-actions');
 const CARD_BADGE = { working: 'running', waiting: 'waiting', done: 'done', idle: 'queued' };
 let cardId = null;
 
@@ -37,6 +38,7 @@ function updateAgentCard() {
   if (!desk) { closeAgentCard(); return; } // a guest that has left
   const role = roleOf(cardId), d = agentDetail(serverState ? serverState.log : [], desk, cardId, Date.now());
   cardTitle.textContent = role.label || cardId;
+  if (cardActions) cardActions.hidden = cardId === MAIN_ID; // nobody waves at himself
   cardDot.style.backgroundColor = role.color;
   cardStatus.textContent = MAIN_STATE_TEXT[d.status] || d.status;
   cardStatus.className = 'badge badge--' + (CARD_BADGE[d.status] || 'queued');

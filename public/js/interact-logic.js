@@ -1,0 +1,119 @@
+'use strict';
+
+// ---------- AlifGunadi and the other characters: the social actions, what they answer, when somebody glances up (pure, no DOM) ----------
+// Everything here is for fun and local to the page: nothing changes a desk, a status or the server. The runtime (walking up to the
+// character, the bubbles, the buttons in the agent card) is in interact.js; this file only decides what is said and when.
+
+const INTERACT_COOLDOWN_MS = 1500;   // between two actions on the same character
+const INTERACT_NEAR = 110;           // he is "there" when he stands this close to it (world units)
+const REACT_RADIUS = 80;             // somebody glances up when he comes this close...
+const REACT_COOLDOWN_MS = 45000;     // ...but at most once in this time
+const EMOTE_MS = 3600;               // how long an answer stays above a character
+const GLANCE_MS = 1800;              // how long a glance (a wave and the eyes turned to him) lasts
+
+const INTERACT_EMOTES = [
+  { id: 'wave', label: 'Sapa', icon: '👋' },
+  { id: 'highfive', label: 'High-five', icon: '✋' },
+  { id: 'coffee', label: 'Kasih kopi', icon: '☕' },
+  { id: 'cheer', label: 'Semangatin', icon: '💪' },
+];
+const INTERACT_TOPICS = [
+  { id: 'ask-work', label: 'Lagi ngapain?', icon: '💬' },
+  { id: 'ask-tired', label: 'Capek nggak?', icon: '😅' },
+  { id: 'ask-lunch', label: 'Makan yuk', icon: '🍜' },
+];
+
+// What each role is busy with when it is asked (a role that is not listed, a guest, uses "default").
+const INTERACT_WORK = {
+  'product-manager': 'Rapihin requirement',
+  'lead-business-analyst': 'Bedah business rule',
+  'lead-solution-engineer': 'Mikirin desain solusi',
+  'lead-ux': 'Ngerapihin alur user',
+  'lead-system-analyst': 'Nulis spek sistem',
+  'lead-software-engineer': 'Ngoding fitur',
+  'lead-ui': 'Nyusun komponen UI',
+  'lead-qa': 'Nyari bug di edge case',
+  'lead-security': 'Ngecek celah keamanan',
+  'lead-dba': 'Ngoptimasi query',
+  'lead-devops': 'Ngurus pipeline',
+  default: 'Lagi ngerjain tugas',
+};
+
+// Answers per action and per state of the desk (working, waiting, done; anything else counts as idle). Every line fits a bubble (32 characters).
+const INTERACT_REPLIES = {
+  wave: {
+    working: ['Hai! Lagi fokus nih', 'Halo, bentar ya', 'Yo! Lagi sibuk'],
+    waiting: ['Hai! Nunggu input nih', 'Halo, nungguin lo'],
+    idle: ['Halo bos!', 'Hai! Santai nih', 'Yo, sini sini'],
+    done: ['Hai! Baru kelar nih', 'Halo, tugas beres'],
+  },
+  highfive: {
+    working: ['Tos! Lanjut kerja ya', 'Tos! Gas terus'],
+    waiting: ['Tos! Sambil nunggu'],
+    idle: ['Tos!', 'Yeay, tos!', 'Mantap, tos!'],
+    done: ['Tos! Udah kelar nih'],
+  },
+  coffee: {
+    working: ['Wah makasih, pas banget', 'Kopi! Lanjut ngebut'],
+    waiting: ['Makasih! Sambil nunggu'],
+    idle: ['Asik, kopi gratis', 'Makasih bos!'],
+    done: ['Pas habis kelar, makasih'],
+  },
+  cheer: {
+    working: ['Siap, semangat!', 'Gas terus!'],
+    waiting: ['Makasih, sabar nunggu'],
+    idle: ['Siap, abis ini gas', 'Thanks, siap!'],
+    done: ['Thanks, udah kelar kok!'],
+  },
+  'ask-work': {
+    waiting: ['Nunggu input dari lo nih'],
+    idle: ['Lagi santai, belum ada tugas', 'Belum ada kerjaan nih'],
+    done: ['Baru beres satu tugas'],
+  },
+  'ask-tired': {
+    working: ['Lumayan, tapi masih kuat', 'Capek dikit, gas lagi'],
+    waiting: ['Nggak, cuma nunggu aja'],
+    idle: ['Santai kok, nggak capek', 'Seger, habis istirahat'],
+    done: ['Capek tapi puas, udah kelar'],
+  },
+  'ask-lunch': {
+    working: ['Nanti ya, lagi nanggung', 'Habis ini deh'],
+    waiting: ['Boleh, sambil nunggu!'],
+    idle: ['Ayo! Gue ikut', 'Gas, laper nih'],
+    done: ['Ayo, habis kelar enak makan'],
+  },
+};
+
+function interactActionById(id) {
+  return INTERACT_EMOTES.concat(INTERACT_TOPICS).find((a) => a.id === id) || null;
+}
+
+function interactGroup(status) {
+  return status === 'working' || status === 'waiting' || status === 'done' ? status : 'idle';
+}
+
+// The answer of a character (roleId, in the state `status`) to an action. n picks one of several lines in turn. '' for an unknown action.
+function interactReply(actionId, roleId, status, n) {
+  if (!interactActionById(actionId)) return '';
+  const g = interactGroup(status);
+  if (actionId === 'ask-work' && g === 'working') return (INTERACT_WORK[roleId] || INTERACT_WORK.default) + ' nih';
+  const by = INTERACT_REPLIES[actionId] || {};
+  const pool = by[g] || by.idle || [];
+  if (!pool.length) return '';
+  return pool[Math.abs(Math.floor(Number(n) || 0)) % pool.length];
+}
+
+// May an action be done now? `last` is when the last one was (undefined / 0: never).
+function interactReady(last, now) {
+  return !(last > 0) || now - last >= INTERACT_COOLDOWN_MS;
+}
+
+// Does somebody glance up now? dist = distance to him, last = when it last did (undefined / 0: never).
+function reactionDue(dist, last, now) {
+  return dist <= REACT_RADIUS && (!(last > 0) || now - last >= REACT_COOLDOWN_MS);
+}
+
+// Which way the eyes turn: dx = where he is, on the screen, from the one who looks (> 0: to the right).
+function reactionLook(dx) {
+  return dx > 1 ? 1 : dx < -1 ? -1 : 0;
+}
