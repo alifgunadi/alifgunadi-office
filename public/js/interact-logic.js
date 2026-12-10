@@ -112,6 +112,14 @@ const INTERACT_REPLIES = {
   },
 };
 
+// Warmer lines from somebody who knows him (relation-logic.js tier 1 Kenal, 2 Akrab, 3 Sahabat); used for the social emotes, every other answer. Every line fits a bubble (32 characters).
+const INTERACT_WARM = [
+  [],
+  ['Hai lagi, senang deh', 'Halo lagi, bos!'],
+  ['Wah, kangen nih!', 'Seneng banget ketemu lo', 'Sering mampir ya, hehe'],
+  ['Sahabat sejati, makasih!', 'Lo emang yang terbaik', 'Duh, bikin hari gue, bos'],
+];
+
 function interactActionById(id) {
   return INTERACT_EMOTES.concat(INTERACT_TOPICS).find((a) => a.id === id) || null;
 }
@@ -121,8 +129,12 @@ function interactGroup(status) {
 }
 
 // The answer of a character (roleId, in the state `status`) to an action. n picks one of several lines in turn. '' for an unknown action.
-function interactReply(actionId, roleId, status, n) {
+// tierIdx (optional, 0 = a stranger): from tier 1 on, a social emote gets a warmer line every other time.
+function interactReply(actionId, roleId, status, n, tierIdx) {
   if (!interactActionById(actionId)) return '';
+  const warm = INTERACT_WARM[tierIdx >= 0 && tierIdx < INTERACT_WARM.length ? Math.floor(tierIdx) : 0];
+  const k = Math.abs(Math.floor(Number(n) || 0));
+  if (warm.length && k % 2 === 1 && INTERACT_EMOTES.some((x) => x.id === actionId)) return warm[k % warm.length];
   const g = interactGroup(status);
   if (actionId === 'ask-work' && g === 'working') return (INTERACT_WORK[roleId] || INTERACT_WORK.default) + ' nih';
   const by = INTERACT_REPLIES[actionId] || {};
@@ -136,9 +148,11 @@ function interactReady(last, now) {
   return !(last > 0) || now - last >= INTERACT_COOLDOWN_MS;
 }
 
-// Does somebody glance up now? dist = distance to him, last = when it last did (undefined / 0: never).
-function reactionDue(dist, last, now) {
-  return dist <= REACT_RADIUS && (!(last > 0) || now - last >= REACT_COOLDOWN_MS);
+// Does somebody glance up now? dist = distance to him, last = when it last did (undefined / 0: never). radiusK and cooldownK (default 1) scale the
+// radius and the cooldown for somebody close to him (relationGreetScale in relation-logic.js).
+function reactionDue(dist, last, now, radiusK, cooldownK) {
+  const rk = radiusK > 0 ? radiusK : 1, ck = cooldownK > 0 ? cooldownK : 1;
+  return dist <= REACT_RADIUS * rk && (!(last > 0) || now - last >= REACT_COOLDOWN_MS * ck);
 }
 
 // Which way the eyes turn: dx = where he is, on the screen, from the one who looks (> 0: to the right).

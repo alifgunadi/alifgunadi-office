@@ -21,6 +21,7 @@
       <ul class="popover popover--menu menu-pop" id="gear-pop" role="menu" aria-label="Pengaturan" hidden>
         <li role="none"><button class="menu-item" id="btn-alert" type="button" role="menuitemcheckbox" aria-checked="true" title="Tab title, sound and notification when an agent needs your approval or input">Alert saat butuh kamu</button></li>
         <li role="none"><button class="menu-item" id="btn-replay" type="button" role="menuitemcheckbox" aria-checked="false" title="Play the recent activity again, faster">Putar ulang aktivitas</button></li>
+        <li role="none"><button class="menu-item" id="btn-reset-relations" type="button" role="menuitem" title="Delete the relationship progress with every character (asks for a second click)">Reset progres hubungan</button></li>
         <li role="none"><button class="menu-item" id="btn-restart" type="button" role="menuitem" title="Restart the server and reload this page">Restart</button></li>
         <li role="none"><button class="menu-item is-danger" id="btn-stop" type="button" role="menuitem" title="Exit: stops the server until a new Claude Code session or start-office.ps1">Exit</button></li>
       </ul>
@@ -78,6 +79,7 @@
             <div class="agent-card-head">
               <span class="agent-card-dot" id="agent-pop-dot" aria-hidden="true"></span>
               <h2 class="agent-card-title" id="agent-pop-title"></h2>
+              <span class="rel-chip" id="agent-pop-rel" data-tier="0" hidden><span class="rel-heart" aria-hidden="true">&#9829;</span> <span id="agent-pop-rel-text"></span></span>
               <span class="badge" id="agent-pop-badge"></span>
               <button class="icon-btn icon-btn--sm" id="agent-pop-close" type="button" aria-label="Tutup interaksi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
             </div>
@@ -173,6 +175,10 @@
             <div class="load-text" id="me-load">Agent aktif 0 / 0</div>
           </div>
         </div>
+        <section id="relation-top-wrap" hidden>
+          <h2 class="status-heading" id="relation-top-heading">Hubungan terdekat</h2>
+          <ol class="relation-top" id="relation-top" aria-labelledby="relation-top-heading"></ol>
+        </section>
         <h2 class="status-heading" id="agent-cards-heading">Semua agent</h2>
         <ul class="agent-cards" id="agent-cards" aria-labelledby="agent-cards-heading"></ul>
       </section>
@@ -229,6 +235,8 @@
   <script src="/js/tasklist.js"></script>
   <script src="/js/popover-logic.js"></script>
   <script src="/js/popover.js"></script>
+  <script src="/js/relation-logic.js"></script>
+  <script src="/js/relation.js"></script>
   <script src="/js/agent-card.js"></script>
   <script src="/js/chatlog-logic.js"></script>
   <script src="/js/chatlog.js"></script>

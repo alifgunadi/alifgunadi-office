@@ -63,6 +63,7 @@ function careForPet(actionId) {
   const text = petCareReply(actionId, full, ++petCareCount), icon = petCareIcon(actionId, full);
   petCare = { icon, text, t0: now, ttl: PET_CARE_MS };
   petCareLast = now;
+  if (!full) noteRelation('pet', 'pet', actionId); // relationship points under the key 'pet' (relation.js; no UI for it yet)
   const act = petCareActionById(actionId);
   logChat(MAIN_ID, CHATLOG_PET, 'action', act.icon + ' ' + act.label); // Obrolan tab (chatlog.js)
   logChat(CHATLOG_PET, MAIN_ID, 'reply', text);

@@ -1255,6 +1255,11 @@ html.reduce-motion *::after {
 
 /* ---- the Status tab: the AlifGunadi card, then one card per agent; the open one unfolds with its log and actions */
 #panel-status { overflow-y: auto; gap: var(--space-3); scrollbar-width: thin; }
+.rel-chip { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--fs-12); font-weight: 700; color: var(--color-muted); white-space: nowrap; }
+.rel-chip[hidden] { display: none; }
+.rel-chip[data-tier="0"] .rel-heart { color: var(--color-muted); }
+.rel-chip:not([data-tier="0"]) .rel-heart { color: var(--color-danger-fg); }
+.relation-top { margin: var(--space-1) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--fs-12); color: var(--color-ink); }
 .status-heading { margin: var(--space-2) 0 0; font-size: var(--fs-12); font-weight: 800; color: var(--color-muted); }
 .agent-cards { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
 .agent-row { background: var(--color-paper); border: 1px solid var(--color-line); border-radius: var(--radius-12, 12px); overflow: hidden; }

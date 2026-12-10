@@ -61,3 +61,28 @@ describe('cooldowns', () => {
     assert.equal(run('reactionLook(0.4)'), 0);
   });
 });
+
+describe('closeness (optional arguments)', () => {
+  it('reactionDue scales the radius and the cooldown, and ignores bad factors', () => {
+    const r = run('REACT_RADIUS'), cd = run('REACT_COOLDOWN_MS');
+    assert.equal(run(`reactionDue(${r * 1.2}, undefined, 5, 1.5, 1)`), true);
+    assert.equal(run(`reactionDue(${r * 1.2}, undefined, 5)`), false);
+    assert.equal(run(`reactionDue(${r - 1}, 1000, 1000 + ${cd * 0.5}, 1, 0.45)`), true);
+    assert.equal(run(`reactionDue(${r - 1}, 1000, 1000 + ${cd * 0.5})`), false);
+    assert.equal(run(`reactionDue(${r + 1}, undefined, 5, 0, -3)`), false);
+    assert.equal(run(`reactionDue(${r - 1}, 1000, 1000 + ${cd - 1}, NaN, NaN)`), false);
+  });
+  it('interactReply is unchanged without a tier and warmer lines (<= 32 characters) come only for emotes from tier 1', () => {
+    for (const a of actions()) for (const n of [0, 1, 2, 3, 7]) assert.equal(run(`interactReply(${JSON.stringify(a)}, 'lead-qa', 'idle', ${n}, 0)`), reply(a, 'lead-qa', 'idle', n));
+    const emotes = run('INTERACT_EMOTES.map((a) => a.id)');
+    for (const tier of [1, 2, 3]) for (const a of actions()) for (const s of statuses) for (const n of [0, 1, 2, 3, 5, 7, 9]) {
+      const t = run(`interactReply(${JSON.stringify(a)}, 'lead-qa', ${JSON.stringify(s)}, ${n}, ${tier})`);
+      assert.ok(typeof t === 'string' && t.length > 0 && t.length <= 32, `${a} / ${s} / ${n} / ${tier}: "${t}"`);
+      if (!emotes.includes(a) || n % 2 === 0) assert.equal(t, reply(a, 'lead-qa', s, n), 'topics and even turns keep the ordinary line');
+    }
+    assert.ok(run(`INTERACT_WARM[2]`).includes(run(`interactReply('wave', 'lead-qa', 'idle', 1, 2)`)));
+  });
+  it('a tier outside the table counts as a stranger', () => {
+    for (const t of ['-1', '9', 'NaN', 'undefined', "'x'"]) assert.equal(run(`interactReply('wave', 'lead-qa', 'idle', 1, ${t})`), reply('wave', 'lead-qa', 'idle', 1));
+  });
+});

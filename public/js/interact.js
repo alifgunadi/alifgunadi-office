@@ -4,7 +4,8 @@
 // The buttons live in the pop-up above the character (agent-card.js, popover.js, index.html): a wave, a high-five, coffee, a cheer, a hug, holding hands, coffee together, a flower and three questions. If he is not next to
 // the character yet he walks up to it first (control.js) and the action plays when he arrives. The character answers in a bubble above its
 // head, AlifGunadi shows the icon above his own. Passive: somebody who has him close glances up and waves now and then. What is said and
-// when: interact-logic.js. Nothing changes a desk or a status and nothing is sent to the server. Needs control.js, scene.js, agent-card.js.
+// when: interact-logic.js. Every accepted action gives relationship points (relation.js: Asing/Kenal/Akrab/Sahabat); somebody closer answers warmer and glances
+// up from further away and more often. Nothing changes a desk or a status and nothing is sent to the server. Needs control.js, scene.js, agent-card.js, relation.js.
 
 const emotes = new Map();    // who shows it (a desk id, MAIN_ID for AlifGunadi) -> { icon, text, t0, ttl } (t0 may be in the future: the answer comes a moment later)
 const lastAct = new Map();   // desk id -> when the last action on it was
@@ -43,11 +44,12 @@ function playAction(id, actionId) {
   const act = interactActionById(actionId), a = agents.get(id);
   if (!act || !a) return;
   const now = performance.now(), d = deskMap.get(id) || {}, delay = reduced ? 0 : ANSWER_DELAY_MS;
-  const text = interactReply(actionId, id, d.status || a.status, ++actCount);
+  const text = interactReply(actionId, id, d.status || a.status, ++actCount, relationTierOf(id)); // closer characters answer warmer (relation.js)
   emotes.set(MAIN_ID, { icon: act.icon, text: '', t0: now, ttl: delay + EMOTE_MS / 2 });
   emotes.set(id, { icon: act.icon, text, t0: now + delay, ttl: EMOTE_MS });
   lastAct.set(id, now);
   const topic = INTERACT_TOPICS.some((t) => t.id === actionId);
+  noteRelation(id, topic ? 'topic' : 'emote', actionId); // the action was accepted (interactReady in interactWith): relationship points
   logChat(MAIN_ID, id, topic ? 'question' : 'action', topic ? act.label : act.icon + ' ' + act.label); // Obrolan tab (chatlog.js)
   logChat(id, MAIN_ID, 'reply', text);
   announce('AlifGunadi: ' + act.label + '. ' + roleOf(id).label + ': ' + text);
@@ -63,7 +65,8 @@ function updateReactions(now) {
   for (const a of agents.values()) {
     if (n >= MAX_GLANCES) break;
     if (a.id === MAIN_ID || !isFinite(a.x) || !isFinite(a.y) || emotes.has(a.id)) continue;
-    if (!reactionDue(Math.hypot(a.x - m.x, a.y - m.y), a.reactAt, now)) continue;
+    const k = relationGreet(a.id); // somebody close to him glances up from further away and more often
+    if (!reactionDue(Math.hypot(a.x - m.x, a.y - m.y), a.reactAt, now, k.radius, k.cooldown)) continue;
     a.reactAt = now;
     a.react = { look: reactionLook(screenDu(m.x - a.x, m.y - a.y)), until: now + GLANCE_MS };
     emotes.set(a.id, { icon: '\u{1F44B}', text: '', t0: now, ttl: GLANCE_MS });
