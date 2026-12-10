@@ -1282,6 +1282,40 @@ html.reduce-motion *::after {
 .agent-card-chips[hidden] { display: none; }
 .agent-card-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .agent-card-chips .chip:disabled { color: var(--color-disabled-fg); cursor: default; }
+/* ---- the right-click menu of the stage (stage-menu.js): placed with a transform like .char-pop, rows are the gear menu's .menu-item (44px high) */
+.stage-menu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 7; /* over the char-pop (6), under the bottom sheet (30) */
+  width: 300px;
+  max-width: calc(100% - 2 * var(--stage-inset));
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-16);
+  box-shadow: var(--shadow-float);
+  /* The place is the element's own transform (stage-menu.js), so the animation must not touch `transform`: it uses the separate opacity, scale and
+     translate properties, growing out of the corner at the pointer. Opening is a little slower than closing. */
+  transform-origin: 0 0;
+  animation: stage-menu-in .14s cubic-bezier(.2, .8, .2, 1);
+}
+.stage-menu.is-closing { pointer-events: none; animation: stage-menu-out .08s ease-in forwards; }
+@keyframes stage-menu-in { from { opacity: 0; scale: .94; translate: 0 -4px; } }
+@keyframes stage-menu-out { to { opacity: 0; scale: .98; } }
+.stage-menu:focus { outline: none; }
+.stage-menu .menu-item { justify-content: flex-start; gap: var(--space-2); padding-top: var(--space-2); padding-bottom: var(--space-2); }
+.stage-menu .menu-item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.stage-menu-icon { flex: none; }
+.stage-menu-text { display: flex; flex-direction: column; min-width: 0; }
+.stage-menu-why { font-size: var(--fs-12); font-weight: 600; color: var(--color-muted); }
+.stage-menu-why[hidden] { display: none; }
+.stage-menu .menu-item[aria-disabled="true"] { color: var(--color-disabled-fg); cursor: default; }
+.stage-menu .menu-item[aria-disabled="true"]:hover { background: transparent; }
+.stage-menu-sep { height: 1px; margin: var(--space-1) 0; background: var(--color-line); }
+.stage-menu-sep[hidden] { display: none; }
 @media (max-width: 1100px) {
   .dock { right: var(--space-4); bottom: var(--space-4); } /* the camera bar has no gutter offset at these widths */
 }

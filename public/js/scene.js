@@ -34,6 +34,19 @@ function drawAgent(a, p, ride) {
     if (!a.man.moving) { const f = facingOf(a.man.facing[0], a.man.facing[1]); face = f.face; side = f.side; flip = f.flip; } else flip = a.flip;
   }
   if (ride) { pose = 'sit'; z = ride.z; anim = null; const f = facingOf(ride.face[0], ride.face[1]); face = f.face; side = f.side; flip = f.flip; }
+  // a bow to AlifGunadi (interact.js): whoever sits at a desk stands up, whoever walks stops; they stand facing him and bow (o.bow 0..2, characters.js)
+  let bow = 0;
+  const bowNow = performance.now();
+  if (a.bowAt && !reduced && !ride && bowActive(a.bowAt, bowNow)) {
+    bow = bowLevel(bowNow - a.bowAt);
+    if ((pose === 'sit' && atDesk) || pose === 'walk') { pose = 'stand'; z = 0; } // stands up from the desk, or stops on its way
+    const m = mainAgent();
+    if (pose === 'stand' && m && isFinite(m.x) && isFinite(m.y)) {
+      anim = null;
+      const f = facingOf(m.x - a.x, m.y - a.y);
+      face = f.face; side = f.side; flip = f.flip;
+    }
+  }
   // walking toward or away from the viewer shows the front or the back (four directions, like the sprites it imitates); sideways keeps the profile
   let walk4 = false;
   if (pose === 'walk' && !ride && CHIBI_LOOK) {
@@ -47,7 +60,6 @@ function drawAgent(a, p, ride) {
   const v = pj(a.x, a.y, z);
   const emo = emotionOf(a, { status: st, atDesk: atDesk && a.id !== MAIN_ID && !awakeActive(a.wakeUntil, performance.now()), inLounge, slotAnim: inLounge ? slot.anim : null, chatLaugh: !!(ch && ch.laugh), reacting: !!(a.react && performance.now() < a.react.until), reduced, recentFail: false }); // atDesk is false for AlifGunadi (he never dozes at his own desk) and for somebody he woke up in the last two minutes (no sleepy face). recentFail: no source on the page yet (SAD is not wired)
   shading = SMOOTH_SHADING && !CHIBI_LOOK; inking = CHIBI_LOOK; shadeFlip = !!flip;
-  const bow = a.bowAt && !reduced && !ride && pose !== 'walk' ? bowLevel(performance.now() - a.bowAt) : 0; // a bow to AlifGunadi (interact.js)
   try { drawChar(role, v[0], v[1], {
     pose, face, anim, side, flip, walk4, bow, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k: p.k * P.cs,
     status: st, emo,

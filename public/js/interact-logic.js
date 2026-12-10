@@ -14,7 +14,7 @@ const BOW_RADIUS = 100;              // somebody who stands this close to him bo
 const BOW_REARM = 150;               // ...and bows again only after it has been this far away
 const WAKE_RADIUS = 130;             // somebody asleep at the desk wakes up when he passes this close...
 const WAKE_MS = 120000;              // ...and stays awake (no sleepy face, no z) for two minutes after the last time he was that close
-const BOW_MS = 1560;                 // how long one bow lasts: down in two steps, held, up in one step
+const BOW_MS = 2200;                 // how long one bow lasts: stand up from the desk, bow (down in two steps, held, up), stand a moment, sit down again
 
 const INTERACT_EMOTES = [
   { id: 'wave', label: 'Sapa', icon: '👋' },
@@ -165,10 +165,11 @@ function reactionLook(dx) {
   return dx > 1 ? 1 : dx < -1 ? -1 : 0;
 }
 
-// A bow, in 0 (upright), 1 (half) or 2 (deep) by the time since it started: two steps down, a hold, one step up (like the walk, a few steps, not a smooth curve).
+// A bow, in 0 (upright), 1 (half) or 2 (deep) by the time since it started. The person is on their feet for the whole BOW_MS (bowActive): upright for the
+// first 300 ms, a half bow, the deep bow held, a half bow up, upright again (like the walk, a few steps, not a smooth curve).
 function bowLevel(age) {
   if (!(age >= 0) || age >= BOW_MS) return 0;
-  return age < 130 ? 1 : age < 1300 ? 2 : age < 1430 ? 1 : 0;
+  return age < 300 ? 0 : age < 430 ? 1 : age < 1700 ? 2 : age < 1830 ? 1 : 0;
 }
 
 // Is a bow that started at `startedAt` (undefined / 0: never) still going on at `now`?

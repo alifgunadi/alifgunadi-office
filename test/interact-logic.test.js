@@ -88,9 +88,9 @@ describe('closeness (optional arguments)', () => {
 });
 
 describe('bows', () => {
-  it('goes down in two steps, holds, comes up and is upright before and after', () => {
+  it('stands upright, goes down in two steps, holds, comes up and is upright before and after', () => {
     const lv = (age) => run(`bowLevel(${age})`);
-    assert.deepEqual([-5, 0, 100, 200, 1000, 1350, 1500, 1560, 99999].map(lv), [0, 1, 1, 2, 2, 1, 0, 0, 0]);
+    assert.deepEqual([-5, 0, 100, 300, 429, 430, 1000, 1699, 1700, 1829, 1830, 2199, 2200, 99999].map(lv), [0, 0, 0, 1, 1, 2, 2, 2, 1, 1, 0, 0, 0, 0]);
     for (const bad of ['NaN', 'undefined', 'null', "'x'"]) assert.equal(run(`bowLevel(${bad})`), 0);
   });
   it('is active only inside its time, and never when it never started', () => {

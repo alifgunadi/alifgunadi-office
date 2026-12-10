@@ -14,7 +14,6 @@ let actCount = 0;            // makes the answers rotate
 
 const PENDING_MS = 30000;    // he must arrive within this time for the action to play
 const ANSWER_DELAY_MS = 400; // the answer follows his action by this much (not with reduced motion)
-const MAX_GLANCES = 2;       // how many characters glance up in one frame at most
 
 function nearAgent(id) {
   const m = mainAgent(), a = agents.get(id);
@@ -57,24 +56,12 @@ function playAction(id, actionId) {
   setTimeout(requestRender, delay + EMOTE_MS + 80); // clears it when nothing else is redrawing (reduced motion)
 }
 
-// Every frame (scene.js): somebody who has him close glances up, waves, and turns the eyes to him; each one only now and then.
+// Every frame (scene.js): who wakes up and who bows because he is close (there is no icon greeting any more: a character that meets him stops, stands and bows).
 function updateReactions(now) {
   const m = mainAgent();
   if (!m || !isFinite(m.x) || !isFinite(m.y) || (typeof replayActive !== 'undefined' && replayActive)) return;
   updateWake(m, now);
   if (!reduced) updateBows(m, now);
-  let n = 0;
-  for (const a of agents.values()) {
-    if (n >= MAX_GLANCES) break;
-    if (a.id === MAIN_ID || !isFinite(a.x) || !isFinite(a.y) || emotes.has(a.id) || bowActive(a.bowAt, now)) continue;
-    const k = relationGreet(a.id); // somebody close to him glances up from further away and more often
-    if (!reactionDue(Math.hypot(a.x - m.x, a.y - m.y), a.reactAt, now, k.radius, k.cooldown)) continue;
-    a.reactAt = now;
-    a.react = { look: reactionLook(screenDu(m.x - a.x, m.y - a.y)), until: now + GLANCE_MS };
-    emotes.set(a.id, { icon: '\u{1F44B}', text: '', t0: now, ttl: GLANCE_MS });
-    setTimeout(requestRender, GLANCE_MS + 80);
-    n++;
-  }
 }
 
 // Somebody asleep at the desk wakes up when he passes close and stays awake for WAKE_MS after the last time he was close (scene.js: no sleepy face, no z). It only
@@ -88,14 +75,15 @@ function updateWake(m, now) {
   }
 }
 
-// Somebody who comes within BOW_RADIUS of him bows to him, once per approach (it must have been BOW_REARM away to bow again). Only somebody who stands or sits
-// (not while walking), and not with reduced motion. The bow itself is drawn by drawChar (o.bow, 0..2, characters.js) from `bowLevel` (interact-logic.js).
+// Somebody who comes within BOW_RADIUS of him stops at once, stands, turns to him and bows, once per meeting (it must have been BOW_REARM away to bow again), even
+// when it was walking: agents.js holds a bowing character where it is and it goes on afterwards. Not with reduced motion. The bow itself is drawn by drawScene's
+// drawAgent (o.bow, 0..2, characters.js) from `bowLevel` (interact-logic.js).
 function updateBows(m, now) {
   for (const a of agents.values()) {
     if (a.id === MAIN_ID || !isFinite(a.x) || !isFinite(a.y)) continue;
     const dist = Math.hypot(a.x - m.x, a.y - m.y);
     if (bowRearm(dist)) a.bowArmed = true;
-    else if (bowDue(dist, a.bowArmed) && a.dir === 0 && !a.st && !(a.man && a.man.moving) && !bowActive(a.bowAt, now)) {
+    else if (bowDue(dist, a.bowArmed) && !bowActive(a.bowAt, now)) {
       a.bowArmed = false;
       a.bowAt = now;
       setTimeout(requestRender, BOW_MS + 80); // clears the pose when nothing else is redrawing
