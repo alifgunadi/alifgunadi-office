@@ -2,7 +2,8 @@
 
 // ---------- drawing the scene ----------
 
-function drawAgent(a, p) {
+// ride (optional, { z, face }): he sits on the dragon, which draws him (pet.js), looking the way it faces, his seat z high above the floor.
+function drawAgent(a, p, ride) {
   const role = roleOf(a.id), g = layout.lounge, slot = a.slot >= 0 ? g.slots[a.slot] : null;
   const st = (deskMap.get(a.id) || {}).status || a.status;
   const atDesk = a.s <= 0.5, inLounge = !!slot && !a.st && a.s >= a.total - 0.5;
@@ -32,6 +33,7 @@ function drawAgent(a, p) {
     pose = a.man.moving ? 'walk' : 'stand'; z = 0; anim = null; face = 'front'; side = false;
     if (!a.man.moving) { const f = facingOf(a.man.facing[0], a.man.facing[1]); face = f.face; side = f.side; flip = f.flip; } else flip = a.flip;
   }
+  if (ride) { pose = 'sit'; z = ride.z; anim = null; const f = facingOf(ride.face[0], ride.face[1]); face = f.face; side = f.side; flip = f.flip; }
   const v = pj(a.x, a.y, z);
   shading = SMOOTH_SHADING; shadeFlip = !!flip;
   try { drawChar(role, v[0], v[1], {
@@ -213,7 +215,7 @@ function render(t) {
   const list = layout.items.slice();
   for (const a of agents.values()) {
     const p = layout.byId.get(a.id);
-    if (!p) continue;
+    if (!p || (a.id === MAIN_ID && pet.ride)) continue; // while he rides, the dragon draws him (pet.js)
     const f = pjr(a.x, a.y, 0), ck = p.k * P.cs;
     const vc = viewXY(a.x, a.y), vr = viewRect(a.x - 8, a.y - 5, a.x + 8, a.y + 5);
     list.push({
@@ -248,7 +250,7 @@ function renderNow() {
 }
 function isBusy() {
   for (const a of agents.values()) if (a.dir !== 0 || a.st || a.status === 'working') return true;
-  return pet.moving || flights.length > 0;
+  return pet.moving || !!pet.ride || flights.length > 0;
 }
 function frame(t) {
   rafId = 0;

@@ -95,3 +95,38 @@ describe('petAxis', () => {
     assert.equal(axis([0, -1], 0, 0), '[0,-1]');
   });
 });
+
+describe('riding', () => {
+  const moving = (a) => { ctx.__a = a; return run('petOwnerMoving(__a)'); };
+  it('counts a manual walk, a trip and a stroll as moving, and nothing else', () => {
+    assert.equal(moving({ man: { mode: 'walking' }, dir: 0, st: null }), true);
+    assert.equal(moving({ man: { mode: 'standing' }, dir: 1, st: null }), false, 'under manual control only a walk counts');
+    assert.equal(moving({ man: { mode: 'conversing' }, dir: 0, st: null }), false);
+    assert.equal(moving({ man: null, dir: 1, st: null }), true);
+    assert.equal(moving({ man: null, dir: -1, st: null }), true);
+    assert.equal(moving({ man: null, dir: 0, st: { p: 3 } }), true);
+    assert.equal(moving({ man: null, dir: 0, st: null }), false);
+    assert.equal(moving(undefined), false);
+  });
+  it('takes longer to reach him from afar, within limits', () => {
+    const secs = (d) => run(`petRideSecs(${d})`);
+    assert.equal(secs(0), 0.22);
+    assert.equal(secs(30), 0.22);
+    assert.ok(secs(350) > 0.22 && secs(350) < 0.9);
+    assert.equal(secs(5000), 0.9);
+  });
+  it('goes faster the higher the dragon is, up to the boost', () => {
+    const sp = (l) => run(`petFlySpeed(${l})`);
+    assert.equal(sp(0), 1);
+    assert.ok(Math.abs(sp(1) - run('PET_FLY_BOOST')) < 1e-9);
+    assert.ok(sp(0.5) > 1 && sp(0.5) < sp(1));
+  });
+  it('eases from 0 to 1 and stays inside that range', () => {
+    const e = (t) => run(`petRideEase(${t})`);
+    assert.equal(e(0), 0);
+    assert.equal(e(1), 1);
+    assert.equal(e(2), 1);
+    assert.equal(e(-1), 0);
+    assert.ok(e(0.5) > 0.5 && e(0.5) < 1);
+  });
+});

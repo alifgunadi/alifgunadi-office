@@ -221,7 +221,7 @@ function updateMain(a, dt, now) {
   if (m.key !== layoutKey(L)) { a.man = null; a.s = 0; return false; } // the floor was rebuilt (window resized across a layout change): back to the desk
   if (m.mode === 'conversing' && !L.byId.get(m.target.id)) { m.mode = 'standing'; } // the guest left
   if (m.mode === 'walking') {
-    m.d = Math.min(m.path.total, m.d + WALK_SPEED * dt);
+    m.d = Math.min(m.path.total, m.d + WALK_SPEED * (pet.ride ? petFlySpeed(pet.ride.lift) : 1) * dt); // faster on the dragon (pet.js)
     const q = samplePath(m.path.pts, m.path.cum, m.d);
     a.x = q.x; a.y = q.y;
     const du = screenDu(q.dx, q.dy);
