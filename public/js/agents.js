@@ -187,11 +187,13 @@ function updateAgents(dt, now, big) {
       const q = samplePath(a.st.pts, a.st.cum, a.st.p);
       a.x = q.x; a.y = q.y;
       const du = screenDu(q.dx, q.dy);
+      a.hdx = q.dx; a.hdy = q.dy;
       if (Math.abs(du) > 0.01) a.flip = du < 0;
     } else if (a.route && a.s > 0) {
       const q = samplePath(a.route, a.cum, Math.min(a.s, a.total));
       a.x = q.x; a.y = q.y;
       const du = screenDu(q.dx, q.dy) * a.lastDir;
+      a.hdx = q.dx * a.lastDir; a.hdy = q.dy * a.lastDir;
       if (Math.abs(du) > 0.01) a.flip = du < 0;
     } else {
       a.x = p.x + CX * p.k; a.y = p.y + 78 * p.k;

@@ -34,14 +34,24 @@ function drawAgent(a, p, ride) {
     if (!a.man.moving) { const f = facingOf(a.man.facing[0], a.man.facing[1]); face = f.face; side = f.side; flip = f.flip; } else flip = a.flip;
   }
   if (ride) { pose = 'sit'; z = ride.z; anim = null; const f = facingOf(ride.face[0], ride.face[1]); face = f.face; side = f.side; flip = f.flip; }
+  // walking toward or away from the viewer shows the front or the back (four directions, like the sprites it imitates); sideways keeps the profile
+  let walk4 = false;
+  if (pose === 'walk' && !ride && CHIBI_LOOK) {
+    const g = viewDir(a.hdx || 0, a.hdy || 0), ax = Math.abs(g[0]), ay = Math.abs(g[1]);
+    if (ax + ay > 0.01) { // a clear lead is needed to change between the two, so a diagonal path does not flicker
+      if (a.f4 === 'v' ? ax > ay * 1.4 : ay > ax * 1.4) a.f4 = a.f4 === 'v' ? 's' : 'v';
+      if (a.f4 === 'v') a.f4s = g[1] < 0 ? -1 : 1;
+    }
+    if (a.f4 === 'v') { walk4 = true; side = false; flip = false; face = (a.f4s || 1) > 0 ? 'front' : 'back'; }
+  }
   const v = pj(a.x, a.y, z);
-  shading = SMOOTH_SHADING; shadeFlip = !!flip;
+  shading = SMOOTH_SHADING && !CHIBI_LOOK; inking = CHIBI_LOOK; shadeFlip = !!flip;
   try { drawChar(role, v[0], v[1], {
-    pose, face, anim, side, flip, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k: p.k * P.cs,
+    pose, face, anim, side, flip, walk4, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k: p.k * P.cs,
     status: st, sleepy: atDesk && st === 'idle',
     speak: !!(ch && ch.speak), look: ch ? ch.look : (a.react && performance.now() < a.react.until ? a.react.look : 0), // a glance up at him (interact.js)
     laugh: !!(ch && ch.laugh), nod: !!(ch && ch.nod),
-  }, a); } finally { shading = false; } // the flat helpers are for everything else on the page
+  }, a); } finally { shading = false; inking = false; } // the flat helpers are for everything else on the page
 }
 
 // Which way a character looks on screen when it faces a world direction: toward the viewer, away, or sideways (flip = left).

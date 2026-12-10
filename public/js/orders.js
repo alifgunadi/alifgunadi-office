@@ -133,6 +133,7 @@ function walkOrderPath(a, m, speed, dt) {
   const q = samplePath(m.path.pts, m.path.cum, m.d);
   a.x = q.x; a.y = q.y;
   const du = screenDu(q.dx, q.dy);
+  a.hdx = q.dx; a.hdy = q.dy;
   if (Math.abs(du) > 0.01) a.flip = du < 0;
   m.dist += speed * dt;
   return m.d >= m.path.total;

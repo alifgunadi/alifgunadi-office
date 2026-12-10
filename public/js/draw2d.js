@@ -11,7 +11,7 @@ function rr(x, y, w, h, r, fill) {
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
-  if (fill) { ctx.fillStyle = shading ? shadeLinear(fill, x, y, x + w, y + h) : fill; ctx.fill(); if (shading) toonInk(); }
+  if (fill) { ctx.fillStyle = shading ? shadeLinear(fill, x, y, x + w, y + h) : fill; ctx.fill(); if (shading || inking) toonInk(); }
 }
 
 function circle(x, y, r, fill) {
@@ -19,12 +19,15 @@ function circle(x, y, r, fill) {
   ctx.arc(x, y, r, 0, TAU);
   ctx.fillStyle = shading ? shadeRadial(fill, x, y, r, r) : fill;
   ctx.fill();
-  if (shading && r >= 2.2) toonInk(); // not the tiny ones (the shine in an eye)
+  if ((shading || inking) && r >= 2.2) toonInk(); // not the tiny ones (the shine in an eye)
 }
 
 function limb(x0, y0, x1, y1, w, col) {
   ctx.lineCap = 'round';
-  if (shading && TOON_SHADING && w >= 3) { // the outline: the same line, a little wider, in ink, under the colour
+  if (inking && w >= 3) { // the outline: the same line, a little wider, in ink, under the colour
+    ctx.lineWidth = w + CHAR_INK_W * 2; ctx.strokeStyle = CHAR_INK;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+  } else if (shading && TOON_SHADING && w >= 3) { // the outline: the same line, a little wider, in ink, under the colour
     ctx.lineWidth = w + TOON_LINE * 2; ctx.strokeStyle = TOON_INK;
     ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
   }
