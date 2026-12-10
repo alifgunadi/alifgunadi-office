@@ -1160,6 +1160,7 @@ html.reduce-motion *::after {
 .agent-card-actions[hidden] { display: none; }
 .agent-card-actions-label { font-size: var(--fs-11); font-weight: 700; color: var(--color-muted); }
 .agent-card-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.agent-card-chips .chip:disabled { color: var(--color-disabled-fg); cursor: default; }
 @media (max-width: 1100px) {
   .dock { right: var(--space-4); bottom: var(--space-4); } /* the camera bar has no gutter offset at these widths */
   .agent-card { left: var(--space-4); max-width: calc(100% - 2 * var(--space-4)); } /* the AlifGunadi card is hidden here: the corner is the card's */
