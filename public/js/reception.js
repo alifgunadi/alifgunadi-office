@@ -39,7 +39,7 @@ function drawReceptionist(s) {
   try {
     drawChar(RECEPTIONIST, v[0], v[1], {
       pose: 'sit', face: 'front', anim: typing ? 'type' : null, side: false, flip: false, walk4: false, ph: 0, t: animT, seed: a.seed, k: s.k * P.cs,
-      status: typing ? 'working' : 'idle', sleepy: false, speak: talking, look, laugh: false, nod: false,
+      status: typing ? 'working' : 'idle', emo: talking ? Emotion.HAPPY : typing ? Emotion.FOCUSED : Emotion.NEUTRAL, speak: talking, look, laugh: false, nod: false,
     }, a);
   } finally { shading = false; inking = false; }
 }
@@ -87,6 +87,7 @@ function receptionSay(ans, now) {
   reception.talkUntil = now + RECEPTION_SAY_MS * 0.6;
   const says = document.getElementById('reception-card-says');
   if (says) says.textContent = ans.text;
+  logChat(RECEPTION_ID, MAIN_ID, 'reply', ans.text); // Obrolan tab (chatlog.js)
   if (typeof announce === 'function') announce('Resepsionis: ' + ans.text);
   requestRender();
   setTimeout(requestRender, RECEPTION_SAY_MS + 80); // clears it when nothing else is redrawing (reduced motion)
@@ -98,6 +99,7 @@ function askReception(actionId) {
   const now = performance.now();
   if (!receptionReady(reception.last, now)) return false;
   reception.last = now;
+  logChat(MAIN_ID, RECEPTION_ID, 'question', receptionActionById(actionId).label); // Obrolan tab (chatlog.js)
   receptionSay(receptionAnswer(actionId, receptionInfo(), ++reception.count), now);
   return true;
 }

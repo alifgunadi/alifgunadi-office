@@ -45,10 +45,11 @@ function drawAgent(a, p, ride) {
     if (a.f4 === 'v') { walk4 = true; side = false; flip = false; face = (a.f4s || 1) > 0 ? 'front' : 'back'; }
   }
   const v = pj(a.x, a.y, z);
+  const emo = emotionOf(a, { status: st, atDesk, inLounge, slotAnim: inLounge ? slot.anim : null, chatLaugh: !!(ch && ch.laugh), reacting: !!(a.react && performance.now() < a.react.until), reduced, recentFail: false }); // recentFail: no source on the page yet (SAD is not wired)
   shading = SMOOTH_SHADING && !CHIBI_LOOK; inking = CHIBI_LOOK; shadeFlip = !!flip;
   try { drawChar(role, v[0], v[1], {
     pose, face, anim, side, flip, walk4, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k: p.k * P.cs,
-    status: st, sleepy: atDesk && st === 'idle',
+    status: st, emo,
     speak: !!(ch && ch.speak), look: ch ? ch.look : (a.react && performance.now() < a.react.until ? a.react.look : 0), // a glance up at him (interact.js)
     laugh: !!(ch && ch.laugh), nod: !!(ch && ch.nod),
   }, a); } finally { shading = false; inking = false; } // the flat helpers are for everything else on the page
@@ -251,9 +252,9 @@ function render(t) {
 
 // Render loop: runs only while the page is visible. With reduced motion nothing animates, so it draws on demand
 // (a state change, resize, pointer move) plus a slow tick for the idle-to-lounge timer. When no agent is working
-// or walking the animation is light, so it is drawn at about 30 fps; otherwise at most about 60 fps.
+// or walking the animation is light (the people are bitmaps that change four times a second), so it is drawn at about 10 fps; while something moves at about 30 fps.
 let rafId = 0, lastDraw = 0, dirty = true, lastBusy = true;
-const FRAME_MS_NOW = 15, FRAME_MS_BUSY = 30, FRAME_MS_IDLE = 45; // least time between two frames (a frame is drawn on the first display refresh after it)
+const FRAME_MS_NOW = 15, FRAME_MS_BUSY = 30, FRAME_MS_IDLE = 90; // least time between two frames (a frame is drawn on the first display refresh after it)
 function requestRender() {
   dirty = true;
   if (!booted) return;
@@ -274,7 +275,7 @@ function frame(t) {
   if (!booted || document.hidden) return;
   applyPending();
   if (reduced && !dirty) return;
-  // ~30 fps while something moves (a click, a resize or a state change draws at once), ~20 fps when nothing does
+  // ~30 fps while something moves (a click, a resize or a state change draws at once), ~10 fps when nothing does
   if (!reduced && t - lastDraw < (dirty ? FRAME_MS_NOW : lastBusy ? FRAME_MS_BUSY : FRAME_MS_IDLE)) { rafId = requestAnimationFrame(frame); return; }
   dirty = false;
   lastDraw = t;

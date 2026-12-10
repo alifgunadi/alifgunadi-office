@@ -520,6 +520,86 @@ aside {
   font-weight: 700;
 }
 
+/* "Obrolan" tab: the transcript between him and the characters (chatlog.js). His lines on the right, the others' on the left. */
+.chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.chat-title {
+  margin: 0;
+  font-size: var(--fs-12);
+  line-height: var(--lh-16);
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+#chat-log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-1);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+
+.chat-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.chat-line {
+  max-width: 88%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-12);
+  font-size: var(--fs-13);
+  line-height: var(--lh-20);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.chat-line--me {
+  align-self: flex-end;
+  background: var(--color-running-bg);
+  border-bottom-right-radius: var(--radius-4);
+}
+
+.chat-line--them {
+  align-self: flex-start;
+  background: var(--color-wash);
+  border-bottom-left-radius: var(--radius-4);
+}
+
+.chat-line[data-kind="action"] .chat-text,
+.chat-line[data-kind="order"] .chat-text {
+  font-weight: 700;
+}
+
+.chat-meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--fs-12);
+  line-height: var(--lh-16);
+}
+
+.chat-who {
+  padding: 0 var(--space-2);
+  border-left: 4px solid var(--color-ink);
+  font-weight: 800;
+}
+
+.chat-time {
+  color: var(--color-muted);
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

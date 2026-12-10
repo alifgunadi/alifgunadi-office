@@ -47,6 +47,9 @@ function playAction(id, actionId) {
   emotes.set(MAIN_ID, { icon: act.icon, text: '', t0: now, ttl: delay + EMOTE_MS / 2 });
   emotes.set(id, { icon: act.icon, text, t0: now + delay, ttl: EMOTE_MS });
   lastAct.set(id, now);
+  const topic = INTERACT_TOPICS.some((t) => t.id === actionId);
+  logChat(MAIN_ID, id, topic ? 'question' : 'action', topic ? act.label : act.icon + ' ' + act.label); // Obrolan tab (chatlog.js)
+  logChat(id, MAIN_ID, 'reply', text);
   announce('AlifGunadi: ' + act.label + '. ' + roleOf(id).label + ': ' + text);
   requestRender();
   setTimeout(requestRender, delay + EMOTE_MS + 80); // clears it when nothing else is redrawing (reduced motion)

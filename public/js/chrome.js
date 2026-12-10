@@ -17,7 +17,7 @@ const LEGEND_ZONES = [['trainer', 'CEO Office'], ['product', 'Product'], ['eng',
 
 // Tabs (WAI-ARIA tabs pattern: roving tabindex, arrows, Home/End). Both panels stay in the DOM: a hidden panel is
 // still updated, so the activity log keeps filling while another tab is showing.
-const tabButtons = [document.getElementById('tab-tasks'), document.getElementById('tab-activity'), document.getElementById('tab-status')];
+const tabButtons = [document.getElementById('tab-tasks'), document.getElementById('tab-activity'), document.getElementById('tab-status'), document.getElementById('tab-chat')];
 const visibleTabs = () => tabButtons.filter((t) => !t.hidden); // the Tasks tab is hidden: the page has no way to start a task
 
 function selectTab(button, focus) {
@@ -28,6 +28,7 @@ function selectTab(button, focus) {
     document.getElementById(tab.getAttribute('aria-controls')).hidden = !on;
   }
   if (button.id === 'tab-status' && typeof updateAgentCard === 'function') updateAgentCard(); // the cards are only kept up to date while the tab shows
+  if (button.id === 'tab-chat' && typeof onChatTabShown === 'function') onChatTabShown(); // the transcript goes to its newest line
   if (focus) button.focus();
 }
 

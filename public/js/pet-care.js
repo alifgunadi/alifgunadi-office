@@ -63,6 +63,9 @@ function careForPet(actionId) {
   const text = petCareReply(actionId, full, ++petCareCount), icon = petCareIcon(actionId, full);
   petCare = { icon, text, t0: now, ttl: PET_CARE_MS };
   petCareLast = now;
+  const act = petCareActionById(actionId);
+  logChat(MAIN_ID, CHATLOG_PET, 'action', act.icon + ' ' + act.label); // Obrolan tab (chatlog.js)
+  logChat(CHATLOG_PET, MAIN_ID, 'reply', text);
   if (!full && !pet.rest) pet.joy = now + (reduced ? 0 : PET_JOY_MS); // a sleeping dragon does not hop
   announce('Dragon: ' + text);
   updatePetCard();
@@ -79,6 +82,9 @@ function toggleRest(now) {
   const text = petCareReply(id, false, ++petCareCount);
   petCare = { icon: petCareIcon(id, false), text, t0: now, ttl: PET_CARE_MS };
   petCareLast = now;
+  const rest = petCareActionById('rest');
+  logChat(MAIN_ID, CHATLOG_PET, 'action', waking ? PET_WAKE_ICON + ' ' + PET_WAKE_LABEL : rest.icon + ' ' + rest.label); // Obrolan tab (chatlog.js)
+  logChat(CHATLOG_PET, MAIN_ID, 'reply', text);
   announce('Dragon: ' + text);
   updatePetCard();
   requestRender();

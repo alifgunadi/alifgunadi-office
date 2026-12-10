@@ -42,6 +42,8 @@ function orderTo(id, orderId) {
   if (ok === 'refused') return false; // it showed its own reason
   if (!ok) { showToast(NO_ROUTE_TEXT); return false; }
   const text = orderReply(orderId, ++orderCount);
+  logChat(MAIN_ID, id, 'order', ord.icon + ' ' + ord.label); // Obrolan tab (chatlog.js)
+  logChat(id, MAIN_ID, 'reply', text);
   emotes.set(MAIN_ID, { icon: ord.icon, text: '', t0: now, ttl: 1800 });
   emotes.set(id, { icon: ord.icon, text, t0: now + (reduced ? 0 : 400), ttl: EMOTE_MS });
   announce('AlifGunadi menyuruh ' + roleOf(id).label + ': ' + ord.label);

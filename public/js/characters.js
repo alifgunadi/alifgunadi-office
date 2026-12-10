@@ -56,6 +56,65 @@ function hairBackFront(role, hy) {
   }
 }
 
+// The brows and the eyes for a mood (emotion-logic.js). Glasses are drawn after this, so they sit over the eyes.
+function drawFace(emo, f, hair, hy, ex, bx, live, ink) {
+  const E = Emotion;
+  const raised = emo === E.WAITING || emo === E.SURPRISED, by = raised ? -1.8 : emo === E.EXCITED ? -1 : emo === E.HAPPY ? -0.6 : 0;
+  ctx.strokeStyle = mix(hair, -0.15); ctx.lineCap = 'round'; ctx.lineWidth = f ? 1 : 1.7;
+  ctx.beginPath();
+  if (emo === E.FOCUSED) { // flat and a little low
+    ctx.moveTo(-6.6 + bx, hy - 2.2); ctx.lineTo(-2.2 + bx, hy - 2.4);
+    ctx.moveTo(2.2 + bx, hy - 2.4); ctx.lineTo(6.6 + bx, hy - 2.2);
+  } else if (emo === E.SAD) { // inner ends up
+    ctx.moveTo(-6.8 + bx, hy - 2); ctx.lineTo(-2.2 + bx, hy - 4);
+    ctx.moveTo(2.2 + bx, hy - 4); ctx.lineTo(6.8 + bx, hy - 2);
+  } else if (f) {
+    ctx.moveTo(-6.6 + bx, hy - 2.6 + by); ctx.quadraticCurveTo(-4.4 + bx, hy - 4.4 + by, -2.2 + bx, hy - 3 + by);
+    ctx.moveTo(2.2 + bx, hy - 3 + by); ctx.quadraticCurveTo(4.4 + bx, hy - 4.4 + by, 6.6 + bx, hy - 2.6 + by);
+  } else {
+    ctx.moveTo(-6.8 + bx, hy - 2.8 + by); ctx.lineTo(-2.2 + bx, hy - 3.7 + by);
+    ctx.moveTo(2.2 + bx, hy - 3.7 + by); ctx.lineTo(6.8 + bx, hy - 2.8 + by);
+  }
+  ctx.stroke();
+  if (emo === E.SLEEPY) {
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(-6, hy + 1.5); ctx.lineTo(-2, hy + 1.5); ctx.moveTo(2, hy + 1.5); ctx.lineTo(6, hy + 1.5); ctx.stroke();
+  } else if (emo === E.HAPPY) {
+    ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(-3.9 + ex, hy + 1.6, 2, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+    ctx.beginPath(); ctx.arc(3.9 + ex, hy + 1.6, 2, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+  } else {
+    const big = emo === E.EXCITED ? 1.25 : 1;
+    for (const sx of [-1, 1]) {
+      const x = sx * 3.9 + ex;
+      ctx.beginPath(); ctx.ellipse(x, hy + 1.1, (f ? 2.1 : 1.9) * big, (f ? 2.4 : 2.1) * big, 0, 0, TAU); ctx.fillStyle = ink; ctx.fill();
+      circle(x + 0.7, hy + 0.3, 0.8 * big, '#ffffff');
+      if (big > 1) circle(x - 0.8, hy + 1.9, 0.5, '#ffffff'); // the second highlight
+      if (f) { ctx.strokeStyle = ink; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(x + sx * 1.8, hy - 0.4); ctx.lineTo(x + sx * 3.3, hy - 1.7); ctx.stroke(); }
+    }
+  }
+}
+
+// The mouth for a mood. Talking (o.speak) opens and closes it for the moods that may talk; the others keep their own mouth.
+function drawMouth(emo, f, hy, bx, o, live, t) {
+  const E = Emotion, lip = f ? '#d4506b' : '#8a4b3a';
+  const talks = emo === E.NEUTRAL || emo === E.FOCUSED || emo === E.HAPPY || emo === E.EXCITED;
+  if (emo === E.WAITING || emo === E.SURPRISED) {
+    ctx.beginPath(); ctx.ellipse(0, hy + 6.7, 2, emo === E.SURPRISED ? 2.2 : 1.7, 0, 0, TAU); ctx.fillStyle = '#9b2c2c'; ctx.fill();
+  } else if (talks && o.speak && live && !(emo === E.HAPPY && o.laugh) && Math.sin(t / 180 + o.seed) > 0.2) {
+    ctx.beginPath(); ctx.ellipse(bx, hy + 6.3, 2.2, 1.8, 0, 0, TAU); ctx.fillStyle = f ? '#a8324d' : '#7c2d12'; ctx.fill();
+  } else if (emo === E.HAPPY || emo === E.EXCITED) { // wide open smile
+    const r = emo === E.EXCITED ? 3.7 : 3.3;
+    ctx.beginPath(); ctx.arc(bx, hy + 4.7, r, 0.02 * Math.PI, 0.98 * Math.PI); ctx.closePath(); ctx.fillStyle = '#7c2d12'; ctx.fill();
+  } else if (emo === E.SAD) {
+    ctx.strokeStyle = lip; ctx.lineWidth = f ? 1.7 : 1.3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(bx, hy + 8.4, 2.8, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke();
+  } else {
+    ctx.strokeStyle = lip; ctx.lineWidth = f ? 1.9 : 1.3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(bx, hy + 4.4, 3, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+  }
+}
+
 // head front: shape, hair, face. hy = head centre.
 function headFront(role, hy, o, live, t) {
   const f = role.g === 'f', skin = role.skin, hair = role.hair, hs = role.hs, st = o.status;
@@ -111,34 +170,9 @@ function headFront(role, hy, o, live, t) {
     ctx.globalAlpha = 0.5; circle(-1, hy - 13.4, 1.5, mix(hair, 0.45)); ctx.globalAlpha = 1;
   }
   hairShine(hair, 0, hy, 8.2);
-  // brows
-  ctx.strokeStyle = mix(hair, -0.15); ctx.lineCap = 'round'; ctx.lineWidth = f ? 1 : 1.7;
   const bx = ex * 0.5;
-  ctx.beginPath();
-  if (f) {
-    ctx.moveTo(-6.6 + bx, hy - 2.6); ctx.quadraticCurveTo(-4.4 + bx, hy - 4.4, -2.2 + bx, hy - 3);
-    ctx.moveTo(2.2 + bx, hy - 3); ctx.quadraticCurveTo(4.4 + bx, hy - 4.4, 6.6 + bx, hy - 2.6);
-  } else {
-    ctx.moveTo(-6.8 + bx, hy - 2.8); ctx.lineTo(-2.2 + bx, hy - 3.7);
-    ctx.moveTo(2.2 + bx, hy - 3.7); ctx.lineTo(6.8 + bx, hy - 2.8);
-  }
-  ctx.stroke();
-  // eyes
-  if (o.sleepy) {
-    ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(-6, hy + 1.5); ctx.lineTo(-2, hy + 1.5); ctx.moveTo(2, hy + 1.5); ctx.lineTo(6, hy + 1.5); ctx.stroke();
-  } else if (o.laugh && live) {
-    ctx.strokeStyle = ink; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(-3.9 + ex, hy + 1.6, 2, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
-    ctx.beginPath(); ctx.arc(3.9 + ex, hy + 1.6, 2, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
-  } else {
-    for (const sx of [-1, 1]) {
-      const x = sx * 3.9 + ex;
-      ctx.beginPath(); ctx.ellipse(x, hy + 1.1, f ? 2.1 : 1.9, f ? 2.4 : 2.1, 0, 0, TAU); ctx.fillStyle = ink; ctx.fill();
-      circle(x + 0.7, hy + 0.3, 0.8, '#ffffff');
-      if (f) { ctx.strokeStyle = ink; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(x + sx * 1.8, hy - 0.4); ctx.lineTo(x + sx * 3.3, hy - 1.7); ctx.stroke(); }
-    }
-  }
+  const emo = o.emo !== undefined ? o.emo : (o.laugh && live ? Emotion.HAPPY : st === 'waiting' ? Emotion.WAITING : Emotion.NEUTRAL); // no mood given: the old flags
+  drawFace(emo, f, hair, hy, ex, bx, live, ink);
   if (role.glasses) {
     ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 1.1;
     rr(-7.6 + ex, hy - 1.5, 6.8, 5.2, 2); ctx.stroke();
@@ -150,17 +184,7 @@ function headFront(role, hy, o, live, t) {
   ctx.beginPath(); ctx.moveTo(0.3, hy + 2.6); ctx.lineTo(0.9, hy + 4.4); ctx.lineTo(-0.2, hy + 4.6); ctx.stroke();
   if (f) { circle(-5.8 + bx, hy + 4.8, 2, 'rgba(240,100,125,0.28)'); circle(5.8 + bx, hy + 4.8, 2, 'rgba(240,100,125,0.28)'); }
   // mouth
-  const lip = f ? '#d4506b' : '#8a4b3a';
-  if (st === 'waiting') {
-    ctx.beginPath(); ctx.ellipse(0, hy + 6.7, 2, 1.7, 0, 0, TAU); ctx.fillStyle = '#9b2c2c'; ctx.fill();
-  } else if (o.laugh && live) {
-    ctx.beginPath(); ctx.ellipse(bx, hy + 6.4, 2.8, 2.4, 0, 0, TAU); ctx.fillStyle = '#7c2d12'; ctx.fill();
-  } else if (o.speak && live && Math.sin(t / 180 + o.seed) > 0.2) {
-    ctx.beginPath(); ctx.ellipse(bx, hy + 6.3, 2.2, 1.8, 0, 0, TAU); ctx.fillStyle = f ? '#a8324d' : '#7c2d12'; ctx.fill();
-  } else {
-    ctx.strokeStyle = lip; ctx.lineWidth = f ? 1.9 : 1.3; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.arc(bx, hy + 4.4, 3, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
-  }
+  drawMouth(emo, f, hy, bx, o, live, t);
   if (st === 'working') {
     ctx.globalAlpha = 0.14 + (live ? 0.07 * Math.sin(t / 120) : 0);
     ctx.beginPath(); ctx.ellipse(0, hy + 0.3, 8.4, 9.7, 0, 0, TAU); ctx.fillStyle = STATUS_COLOR.working; ctx.fill();

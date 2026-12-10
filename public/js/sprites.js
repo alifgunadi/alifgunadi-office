@@ -14,19 +14,27 @@ const PIXEL_SPRITES = true;
 const SPRITE_W = 36, SPRITE_H = 60;           // pixels
 const SPRITE_UNIT = 1.25;                      // character units per pixel
 const SPRITE_X0 = 22.5, SPRITE_Y0 = 59;        // the origin of the character (hips or feet) inside the bitmap, in units from the left and from the top
-const SPRITE_STEP_MS = 250, SPRITE_LOOP_MS = 12000;
+const SPRITE_STEP_MS = 250, SPRITE_LOOP_MS = 12000, SPRITE_SHORT_LOOP_MS = 4000;
 const SPRITE_MAX = 1600, // about 14 MB of bitmaps; when it is full the oldest 200 go
    SPRITE_BAKES_PER_FRAME = 6;
 const spriteCache = new Map();
 let spriteBakeStamp = -1, spriteBakes = 0;
 let spriteCanvas = null, spriteCtx = null;
 
+// A seated person with no lounge animation only breathes (about 4 s a breath) and types (every 140 ms), so a short loop is enough: 16 bitmaps instead of 48.
+// The lounge animations (watch, game, chat, a sip) have cycles of 12 and 14 s and keep the long loop.
+function spriteLoopMs(o) {
+  return o.pose === 'sit' && !o.laugh && !o.speak && !o.nod && (!o.anim || o.anim === 'type') ? SPRITE_SHORT_LOOP_MS : SPRITE_LOOP_MS;
+}
+// The step of the loop a person is baked at. A walk has no time in it.
+function spriteTq(o, live) {
+  return !live || (o.pose === 'walk' && !o.side && !o.laugh && !o.speak) ? 0 : Math.floor((o.t % spriteLoopMs(o)) / SPRITE_STEP_MS);
+}
+
 function spriteKey(a, o, live) {
-  const walk = o.pose === 'walk' && !o.side;
-  const stepped = walk && !o.laugh && !o.speak; // a walk has no time in it
   const ph = o.pose === 'walk' ? (((Math.round(o.ph / (Math.PI / 2)) % 4) + 4) % 4) : 0;
-  const tq = !live || stepped ? 0 : Math.floor((o.t % SPRITE_LOOP_MS) / SPRITE_STEP_MS);
-  return a.id + '|' + o.pose + '|' + o.face + '|' + (o.side ? 1 : 0) + (o.walk4 ? 1 : 0) + (o.laugh ? 1 : 0) + (o.speak ? 1 : 0) + (o.nod ? 1 : 0) + (o.sleepy ? 1 : 0) +
+  const tq = spriteTq(o, live);
+  return a.id + '|' + o.pose + '|' + o.face + '|' + (o.side ? 1 : 0) + (o.walk4 ? 1 : 0) + (o.laugh ? 1 : 0) + (o.speak ? 1 : 0) + (o.nod ? 1 : 0) + (o.face === 'back' ? 0 : emotionIndex(o.emo)) +
     '|' + (o.anim || '') + '|' + (o.look || 0) + '|' + (o.status || '') + '|' + ph + '|' + tq;
 }
 
@@ -62,7 +70,7 @@ function drawCharSprite(role, X, Y, o, a) {
     spriteBakes++;
     if (spriteCache.size >= SPRITE_MAX) { let n = 200; for (const old of spriteCache.keys()) { spriteCache.delete(old); if (--n <= 0) break; } }
     const walkStep = o.pose === 'walk' ? ((Math.round(o.ph / (Math.PI / 2)) % 4) + 4) % 4 : 0;
-    const tq = !live || (o.pose === 'walk' && !o.side && !o.laugh && !o.speak) ? 0 : Math.floor((o.t % SPRITE_LOOP_MS) / SPRITE_STEP_MS);
+    const tq = spriteTq(o, live);
     e = bakeSprite(role, o, a, tq, walkStep);
     spriteCache.set(key, e);
   }
@@ -128,7 +136,8 @@ function drawPetSprite() {
   let tq, ph = 0;
   if (walking) { ph = ((Math.round(pet.dist * PET_STRIDE / (Math.PI / 4)) % 8) + 8) % 8; tq = ph; }
   else tq = Math.floor((animT % (flying ? 1000 : 4000)) / SPRITE_STEP_MS);
-  const base = bf[0] + ',' + bf[1] + '|' + (flying ? 'f' + lv : 'g') + '|' + (walking ? 'w' : 's') + tq + '|' + (joyOn ? 1 : 0) + (restOn ? 'r' : '') + '|';
+  const petEmo = emotionIndex(petEmotion({ rest: restOn, joyOn }));
+  const base = bf[0] + ',' + bf[1] + '|' + (flying ? 'f' + lv : 'g') + '|' + (walking ? 'w' : 's') + tq + '|' + petEmo + '|';
   const layers = rider ? ['back', 'front'] : [null], bitmaps = [];
   for (const layer of layers) {
     const key = base + (layer || 'all');
@@ -138,7 +147,7 @@ function drawPetSprite() {
       if (petBakes >= PET_BAKES_PER_FRAME) return false;
       petBakes++;
       if (petSpriteCache.size >= 100) { let n = 20; for (const old of petSpriteCache.keys()) { petSpriteCache.delete(old); if (--n <= 0) break; } }
-      c = bakePetSprite({ face: bf, flying, tuck: lv / 4, walking, phase: ph * (Math.PI / 4), t: walking ? ph * 125 : tq * SPRITE_STEP_MS, joy: joyOn, rest: restOn, layer });
+      c = bakePetSprite({ face: bf, flying, tuck: lv / 4, walking, phase: ph * (Math.PI / 4), t: walking ? ph * 125 : tq * SPRITE_STEP_MS, joy: joyOn, rest: restOn, emo: petEmotion({ rest: restOn, joyOn }), layer });
       petSpriteCache.set(key, c);
     }
     bitmaps.push(c);

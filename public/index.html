@@ -116,6 +116,7 @@
         <button class="tab" id="tab-tasks" role="tab" type="button" aria-selected="false" aria-controls="panel-tasks" tabindex="-1" hidden>Tasks <span class="badge badge--count" id="tasks-count" hidden>0</span></button>
         <button class="tab" id="tab-activity" role="tab" type="button" aria-selected="true" aria-controls="panel-activity">Activity</button>
         <button class="tab" id="tab-status" role="tab" type="button" aria-selected="false" aria-controls="panel-status" tabindex="-1">Status</button>
+        <button class="tab" id="tab-chat" role="tab" type="button" aria-selected="false" aria-controls="panel-chat" tabindex="-1">Obrolan</button>
       </div>
       <section class="panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden>
         <div class="filters" role="group" aria-label="Filter tugas">
@@ -160,6 +161,14 @@
       </div>
         </div>
       </section>
+      <section class="panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
+        <div class="chat-head">
+          <p class="chat-title">Obrolan Alif dengan karakter</p>
+          <button class="btn btn--sm btn--secondary" id="chat-clear" type="button" disabled>Hapus</button>
+        </div>
+        <p class="empty" id="chat-empty">Belum ada obrolan. Klik karakter lalu pilih sapaan atau pertanyaan.</p>
+        <div id="chat-log" role="log" aria-label="Obrolan" aria-live="off" tabindex="0"></div>
+      </section>
       </div>
     </aside>
   </div>
@@ -183,6 +192,7 @@
   <script src="/js/shading.js"></script>
   <script src="/js/projection.js"></script>
   <script src="/js/overlays.js"></script>
+  <script src="/js/emotion-logic.js"></script>
   <script src="/js/characters.js"></script>
   <script src="/js/sprites.js"></script>
   <script src="/js/agents.js"></script>
@@ -203,6 +213,8 @@
   <script src="/js/session.js"></script>
   <script src="/js/tasklist.js"></script>
   <script src="/js/agent-card.js"></script>
+  <script src="/js/chatlog-logic.js"></script>
+  <script src="/js/chatlog.js"></script>
   <script src="/js/attention-logic.js"></script>
   <script src="/js/attention.js"></script>
   <script src="/js/interact-logic.js"></script>
