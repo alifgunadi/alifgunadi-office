@@ -38,6 +38,20 @@ function updateBarClear() {
 updateBarClear();
 window.addEventListener('resize', updateBarClear);
 
+// ---- the open sheet starts just under the "Fokus ke meja" chips when there is room for it (the design), so it covers neither the floor
+// nor the chips; on a short screen (or a phone on its side) it stays at most half the screen (app.css). Measured on resize only.
+const SHEET_MIN_ROOM = 240, SHEET_GAP = 12;
+const focusWrap = document.querySelector('.focus-wrap');
+function updateSheetRoom() {
+  const room = mqPhone.matches && focusWrap ? Math.floor(window.innerHeight - focusWrap.getBoundingClientRect().bottom - SHEET_GAP) : 0;
+  if (room >= SHEET_MIN_ROOM) document.documentElement.style.setProperty('--sheet-room', room + 'px');
+  else document.documentElement.style.removeProperty('--sheet-room');
+}
+updateSheetRoom();
+window.addEventListener('resize', updateSheetRoom);
+onMq(mqPhone, updateSheetRoom);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateSheetRoom, () => {}); // the bar above may grow with the web font
+
 // ---- dragging the sheet: swipe the grabber or the tab bar up to open it and down to close it (a plain tap still works as before).
 // The sheet follows the finger and, on release, goes to the nearer end (or the way a quick flick was going). The touch-action of the
 // two grab areas is none (app.css), so the browser does not scroll or pull to refresh instead. Only the grabber and the tabs start a
@@ -168,8 +182,9 @@ function syncFocusChips() {
     b.type = 'button';
     b.className = 'chip focus-chip';
     b.dataset.desk = d.id;
-    b.textContent = nameOf(d.id);
-    if (d.id === MAIN_ID) b.setAttribute('aria-label', nameOf(d.id) + ' (meja sendiri)');
+    b.textContent = plaqueText(d.id, nameOf(d.id)); // the name on the desk's plaque (the design)
+    if (d.id === MAIN_ID) b.setAttribute('aria-label', b.textContent + ', ' + nameOf(d.id) + ' (meja sendiri)');
+    else if (b.textContent !== nameOf(d.id)) b.setAttribute('aria-label', b.textContent + ', ' + nameOf(d.id)); // the whole name after the short one
     b.addEventListener('click', () => focusDesk(d.id));
     li.append(b);
     focusChips.append(li);

@@ -104,6 +104,8 @@ module.exports = [
       try {
         await phone(page);
         await page.waitFor(`layout.cols === 0`);
+        // the sheet slides into its closed place after the resize: measure the grabber once it stands still
+        await page.waitFor(`document.getElementById('side-panel').getAnimations().length === 0`);
         assert.equal(await isOpen(page), false);
 
         // swipe up on the grabber opens it
@@ -239,7 +241,7 @@ module.exports = [
         assert.equal(await val(page, `document.getElementById('gear-pop').hidden`), false);
         await val(page, `document.querySelector('#gear-pop .confirm-row .btn--secondary').click(); true`);
         assert.equal(await val(page, `window.__stopped`), 0);
-        assert.equal(await val(page, `document.querySelectorAll('#gear-pop [role=menuitem]').length`), 2);
+        assert.deepEqual(await val(page, `['btn-restart', 'btn-stop'].map((id) => document.getElementById(id).getClientRects().length > 0)`), [true, true], 'Batal brings back Restart and Exit');
         await val(page, `document.getElementById('btn-stop').click(); document.querySelector('#gear-pop .confirm-row .btn--danger').click(); true`);
         assert.equal(await val(page, `window.__stopped`), 1, 'Stop after the confirmation');
         await val(page, `stopServer = window.__stop; true`);
@@ -281,9 +283,9 @@ module.exports = [
         const names = await val(page, `JSON.stringify([...document.querySelectorAll('#focus-chips .focus-chip')].map((o) => o.textContent))`);
         assert.ok(JSON.parse(names).length >= 12, 'every desk has a chip: ' + names);
         const mainLabel = await val(page, `ROLES.main.label`);
-        assert.ok(JSON.parse(names).includes(mainLabel), 'the main desk is on a chip under the label of its plate: ' + names);
+        assert.ok(JSON.parse(names).includes('CEO'), 'the main desk is on a chip under the text of its plate: ' + names);
         assert.match(names, /Lead QA/);
-        assert.equal(await val(page, `document.getElementById('focus-chips').querySelector('[data-desk=main]').getAttribute('aria-label')`), mainLabel + ' (meja sendiri)');
+        assert.equal(await val(page, `document.getElementById('focus-chips').querySelector('[data-desk=main]').getAttribute('aria-label')`), 'CEO, ' + mainLabel + ' (meja sendiri)');
         await val(page, `[...document.querySelectorAll('#focus-chips .focus-chip')].find((o) => o.textContent === 'Lead QA').click(); true`);
         await page.waitFor(`mainAgent().man`);
       } finally { await back(page); }
