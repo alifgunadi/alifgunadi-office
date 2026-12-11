@@ -550,21 +550,23 @@ function addDesk(L, p) {
     ctx.font = '800 ' + fs + 'px ' + FONT;
     let tw = ctx.measureText(text).width;
     if (tw > 124) { fs = Math.max(13, fs * 124 / tw); ctx.font = '800 ' + fs + 'px ' + FONT; tw = ctx.measureText(text).width; }
-    const pw = Math.min(146, tw + 26), ph = 25;
+    const pw = Math.min(160, tw + 39), ph = 25, st = (deskMap.get(id) || {}).status || 'idle';
     const o = pj(X(0) - pw * k / 2, Y(124) + 0.2, 29);
     ctx.save();
     const q0 = pj(0, 0, 0), q1 = pj(1, 0, 0); // where one world unit along the panel goes on the screen (true view, no straightening)
     ctx.transform((q1[0] - q0[0]) * k, (q1[1] - q0[1]) * k, 0, P.zk * k, o[0], o[1]);
     ctx.globalAlpha = away ? 0.6 : 1;
-    rr(0, 0, pw, ph, 6, '#ffffff');
-    rr(0, 0, pw, ph, 6);
-    ctx.lineWidth = 1.5; ctx.strokeStyle = '#5b3b22'; ctx.stroke();
-    rr(2, 2, 7, ph - 4, 3, away ? '#9ca3af' : role.color);
+    // a cream pill with a dot for the desk status (the plaque of the design); the pill is part of the desk sprite, which is cached per status
+    rr(0, 0, pw, ph, ph / 2, '#f5efe6');
+    rr(0, 0, pw, ph, ph / 2);
+    ctx.lineWidth = 1.5; ctx.strokeStyle = '#3a2418'; ctx.stroke();
+    circle(ph / 2 + 1, ph / 2, 4.5, away ? '#8b93a1' : (STATUS_COLOR[st] || STATUS_COLOR.idle));
+    ctx.lineWidth = 1; ctx.strokeStyle = '#3a2418'; ctx.stroke();
     ctx.fillStyle = '#0f172a';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.font = '800 ' + fs + 'px ' + FONT;
-    ctx.fillText(text, 14, ph / 2 + 1);
+    ctx.fillText(text, 24, ph / 2 + 1);
     ctx.restore();
   };
   // desk: legs, full-width front panel carrying the name plaque, top, monitor (back faces the viewer), mug, papers
