@@ -560,7 +560,8 @@ aside {
   font-weight: 500;
 }
 
-/* "Obrolan" tab: the transcript between him and the characters (chatlog.js). His lines on the right, the others' on the left. */
+/* "Obrolan" tab: the transcript between him and the characters (chatlog.js), one bubble per line as the design: his lines a little to the
+   right on amber with a blue edge, the others' on the wash; the name in blue above the text, the time for screen readers only. */
 .chat-head {
   display: flex;
   align-items: center;
@@ -573,7 +574,7 @@ aside {
   margin: 0;
   font-size: var(--fs-12);
   line-height: var(--lh-16);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--color-muted);
 }
 
@@ -582,8 +583,8 @@ aside {
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-1);
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
   overflow-y: auto;
   overflow-x: hidden;
   scrollbar-width: thin;
@@ -592,34 +593,33 @@ aside {
 .chat-turn {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
 }
 
 .chat-line {
-  max-width: 88%;
-  padding: var(--space-2) var(--space-3);
+  width: calc(100% - var(--space-4));
+  padding: 7px 14px;
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-12);
-  font-size: var(--fs-13);
-  line-height: var(--lh-20);
+  font-size: var(--fs-12);
+  line-height: var(--lh-16);
+  font-weight: 500;
   color: var(--color-ink);
   overflow-wrap: anywhere;
 }
 
 .chat-line--me {
-  align-self: flex-end;
-  background: var(--color-running-bg);
-  border-bottom-right-radius: var(--radius-4);
+  margin-left: var(--space-2);
+  background: #5a3c0d;
+  border-color: #2f4fa8;
 }
 
 .chat-line--them {
-  align-self: flex-start;
   background: var(--color-wash);
-  border-bottom-left-radius: var(--radius-4);
 }
 
-.chat-line[data-kind="action"] .chat-text,
-.chat-line[data-kind="order"] .chat-text {
-  font-weight: 700;
+.chat-text {
+  margin-top: 2px;
 }
 
 .chat-meta {
@@ -631,13 +631,18 @@ aside {
 }
 
 .chat-who {
-  padding: 0 var(--space-2);
-  border-left: 4px solid var(--color-ink);
   font-weight: 800;
+  color: var(--color-running-fg);
 }
 
-.chat-time {
-  color: var(--color-muted);
+.chat-time { /* read out, not shown (the design has no clock on the bubbles) */
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 .sr-only {
@@ -1308,7 +1313,7 @@ html.reduce-motion *::after {
 .char-pop[data-side="above"] .char-pop-tail { bottom: -7px; border-top: 0; border-left: 0; }
 .char-pop[data-side="below"] .char-pop-tail { top: -7px; border-bottom: 0; border-right: 0; }
 .pet-card-dot { background-color: #e0728d; }
-.reception-card-dot { background-color: #f43f5e; }
+.reception-card-dot { background-color: #9f1239; } /* her colour (RECEPTIONIST in roles.js), as the design */
 .agent-card-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
 .agent-card-head .rel-chip { order: 5; flex-basis: 100%; padding-left: 20px; }
 .agent-card-head .rel-chip:not([data-tier="0"]) { color: #f9a8d4; }
@@ -1371,18 +1376,22 @@ html.reduce-motion *::after {
 .agent-card-chips[hidden] { display: none; }
 .agent-card-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .agent-card-chips .chip { background: var(--color-card); border-color: var(--color-line-strong); }
-/* the agent pop-up of the design: name with the status badge right after it, the close button in the corner, the heart line below,
-   then the tabs and the outlined chips (272px wide, 14px in from the left) */
-#agent-pop .char-pop-panel { gap: 11px; padding: 6px var(--space-3) var(--space-4) 14px; }
-#agent-pop .agent-card-head { column-gap: var(--space-2); row-gap: 6px; }
-#agent-pop .agent-card-title { flex: 0 1 auto; font-size: 14px; line-height: 17px; }
-#agent-pop .agent-card-head .badge { margin-left: var(--space-1); }
-#agent-pop .agent-card-head .icon-btn--sm { margin-left: auto; }
-#agent-pop .agent-card-head .rel-chip { padding-left: 0; }
-#agent-pop .agent-card-head .rel-chip:not([data-tier="0"]) .rel-heart { color: #f9a8d4; }
-#agent-pop .agent-card-actions { gap: 14px; padding-top: 0; border-top: 0; }
-#agent-pop .agent-card-chips { gap: 6px; }
-#agent-pop .agent-card-chips .chip { padding: 0 var(--space-4); border-color: var(--color-chip-line); }
+/* the pop-ups of the design (agent, receptionist, dragon): name with the status badge right after it, the close button in the corner, a line
+   below (heart or note), then the tabs and the outlined chips (272px wide, 14px in from the left) */
+.char-pop .char-pop-panel { gap: 11px; padding: 6px var(--space-3) var(--space-4) 14px; }
+.char-pop .agent-card-head { column-gap: var(--space-2); row-gap: 6px; }
+.char-pop .agent-card-title { flex: 0 1 auto; font-size: 14px; line-height: 17px; }
+.char-pop .agent-card-head .badge { margin-left: var(--space-1); }
+.char-pop .agent-card-head .icon-btn--sm { margin-left: auto; }
+.char-pop .agent-card-head .rel-chip { padding-left: 0; }
+.char-pop .agent-card-head .rel-chip:not([data-tier="0"]) .rel-heart { color: #f9a8d4; }
+.char-pop .agent-card-actions { gap: 14px; padding-top: 0; border-top: 0; }
+.char-pop .agent-card-chips { gap: 6px; }
+.char-pop .agent-card-chips .chip { padding: 0 var(--space-4); border-color: var(--color-chip-line); }
+.char-pop-sub { margin: -7px 0 0; font-size: var(--fs-12); line-height: var(--lh-16); font-weight: 600; color: var(--color-muted); }
+#reception-card-says { padding: var(--space-2) var(--space-3); font-weight: 600; line-height: var(--lh-16); color: var(--color-ink); background: var(--color-wash); border-radius: var(--radius-12); }
+#reception-card-says:empty { display: none; }
+#reception-card-says + .agent-card-actions { margin-top: 5px; }
 .agent-card-chips .chip:disabled { color: var(--color-disabled-fg); cursor: default; }
 /* ---- the right-click menu of the stage (stage-menu.js): placed with a transform like .char-pop, rows are the gear menu's .menu-item (44px high) */
 .stage-menu {

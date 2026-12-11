@@ -67,6 +67,7 @@
             <h2 class="agent-card-title" id="reception-card-title">Resepsionis</h2>
             <button class="icon-btn icon-btn--sm" id="reception-card-close" type="button" aria-label="Tutup resepsionis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
           </div>
+          <p class="char-pop-sub">Bukan agent · tidak punya status</p>
           <p class="agent-card-meta" id="reception-card-says" aria-live="polite"></p>
           <div class="agent-card-actions" role="group" aria-label="Tanya resepsionis">
             <div class="agent-card-chips" id="reception-card-chips"></div>
@@ -185,8 +186,8 @@
       </section>
       <section class="panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
         <div class="chat-head">
-          <p class="chat-title">Obrolan Alif dengan karakter</p>
-          <button class="btn btn--sm btn--secondary" id="chat-clear" type="button" disabled>Hapus</button>
+          <p class="chat-title">Obrolan · hanya di halaman ini, hilang saat reload</p>
+          <button class="icon-btn icon-btn--sm" id="chat-clear" type="button" aria-label="Hapus obrolan" title="Hapus obrolan" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6l.9-12.2M10.3 10.5v5.5M13.7 10.5v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
         <p class="empty" id="chat-empty">Belum ada obrolan. Klik karakter lalu pilih sapaan atau pertanyaan.</p>
         <div id="chat-log" role="log" aria-label="Obrolan" aria-live="off" tabindex="0"></div>

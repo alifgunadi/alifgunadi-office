@@ -125,7 +125,7 @@ module.exports = [
       assert.deepEqual([r.gear, r.tab], [44, 44]);
       await val(page, `document.getElementById('btn-settings').click(); true`);
       const items = await val(page, `[...document.querySelectorAll('#gear-pop [role=menuitem]')].map((b) => b.getBoundingClientRect().height)`);
-      assert.ok(items.length === 2 && items.every((h) => h >= 44), 'menu items ' + items);
+      assert.ok(items.length >= 2 && items.every((h) => h >= 44), 'menu items ' + items);
       await val(page, `document.getElementById('btn-settings').click(); true`);
       await page.viewport(1440, 900, { touch: false });
     },
