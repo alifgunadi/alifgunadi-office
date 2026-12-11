@@ -18,6 +18,15 @@ powershell -ExecutionPolicy Bypass -File desktop\install-shortcut.ps1   # "AlifG
 
 Double-click **AlifGunadi Office** on the Desktop. Remove the shortcuts with `desktop\uninstall-shortcut.ps1`.
 
+New icon (`host-dotnet\assets\app.ico`) built but the taskbar still shows the old one or a blank page, even after the
+icon cache was cleared? Windows keeps its own record of the app behind the Start Menu shortcut. Close the app, recreate
+the shortcuts, then start it again:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File desktop\uninstall-shortcut.ps1
+powershell -ExecutionPolicy Bypass -File desktop\install-shortcut.ps1
+```
+
 ## Behavior
 
 | What | Behavior |
