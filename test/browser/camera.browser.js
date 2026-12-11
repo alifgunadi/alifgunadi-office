@@ -9,54 +9,34 @@ const click = (page, id) => val(page, `document.getElementById('${id}').click()`
 
 module.exports = [
   {
-    name: 'camera: starts at 0° · 100% with the cutaway walls, and the card has the design controls',
+    name: 'camera: starts at 100% with the cutaway walls, and the card has the design controls',
     async run(page) {
-      assert.equal(await readout(page), '0° · 100%');
+      assert.equal(await readout(page), '100%');
       assert.equal(await val(page, `camera.walls`), 'cut');
       const r = JSON.parse(await val(page, `JSON.stringify({
-        left: document.getElementById('cam-left').getBoundingClientRect().height, right: document.getElementById('cam-right').getBoundingClientRect().height,
         zoom: document.getElementById('cam-zoom-out').getBoundingClientRect().height, card: document.getElementById('camera').getBoundingClientRect().width,
         walls: [...document.querySelectorAll('#camera-walls [role=radio]')].map(b => b.textContent + ':' + b.getAttribute('aria-checked')),
         group: document.getElementById('camera').getAttribute('aria-label'), range: document.getElementById('cam-zoom').getAttribute('aria-valuetext') })`));
-      assert.deepEqual([r.left, r.right, r.zoom, r.card], [44, 44, 40, 216]);
+      assert.deepEqual([r.zoom, r.card], [40, 216]);
       assert.deepEqual(r.walls, ['Naik:false', 'Potong:true', 'Turun:false']);
       assert.equal(r.group, 'Kamera');
       assert.equal(r.range, '100%');
     },
   },
   {
-    name: 'camera: the turn buttons rotate the floor a quarter turn, rebuild the layout and announce it',
-    async run(page) {
-      await click(page, 'cam-right');
-      assert.equal(await readout(page), '90° · 100%');
-      await page.waitFor(`layout.rot === 1`);
-      assert.match(await val(page, `document.getElementById('announce').textContent`), /Kamera 90 derajat, zoom 100 persen/);
-      assert.equal(await val(page, `document.getElementById('camera-compass').style.transform`), 'rotate(-90deg)');
-      await click(page, 'cam-left'); await click(page, 'cam-left');
-      assert.equal(await readout(page), '270° · 100%', 'wraps around');
-      await click(page, 'cam-right');
-      assert.equal(await readout(page), '0° · 100%');
-    },
-  },
-  {
-    name: 'camera: shortcuts Q/E turn, +/- zoom, 0 resets, and typing in a field is left alone',
+    name: 'camera: shortcuts +/- zoom, 0 resets, and typing in a field is left alone',
     async run(page) {
       await val(page, `document.body.focus()`);
-      await page.key('e', { text: 'e' });
-      assert.equal(await readout(page), '90° · 100%');
-      await page.key('q', { text: 'q' });
-      assert.equal(await readout(page), '0° · 100%');
       await page.key('+', { text: '+' });
-      assert.equal(await readout(page), '0° · 130%');
+      assert.equal(await readout(page), '130%');
       await page.key('-', { text: '-' }); await page.key('-', { text: '-' });
-      assert.equal(await readout(page), '0° · 80%');
-      await page.key('e', { text: 'e' });
+      assert.equal(await readout(page), '80%');
       await page.key('0', { text: '0' });
-      assert.equal(await readout(page), '0° · 100%');
+      assert.equal(await readout(page), '100%');
       // a text field must not trigger them
       await val(page, `(() => { const i = document.createElement('input'); i.id = 'tmp-input'; document.body.append(i); i.focus(); return true; })()`);
-      await page.key('e', { text: 'e' });
-      assert.equal(await readout(page), '0° · 100%', 'typing e in an input must not turn the camera');
+      await page.key('+', { text: '+' });
+      assert.equal(await readout(page), '100%', 'typing + in an input must not zoom');
       await val(page, `document.getElementById('tmp-input').remove()`);
     },
   },
@@ -76,14 +56,12 @@ module.exports = [
   {
     name: 'camera: choices are saved per browser and restored after a reload',
     async run(page) {
-      await click(page, 'cam-right');
       await page.key('+', { text: '+' });
       await click(page, 'camera-min');
       await page.evaluate('location.reload(); true');
       await page.sleep(1500);
       await page.waitFor(`document.getElementById('conn') && document.getElementById('conn').textContent === 'live'`, 15000);
-      assert.equal(await readout(page), '90° · 130%');
-      assert.equal(await val(page, `layout && layout.rot`), 1);
+      assert.equal(await readout(page), '130%');
       assert.equal(await val(page, `document.getElementById('camera').classList.contains('is-min')`), true);
     },
   },
@@ -94,7 +72,7 @@ module.exports = [
       await page.evaluate('location.reload(); true');
       await page.sleep(1500);
       await page.waitFor(`document.getElementById('conn') && document.getElementById('conn').textContent === 'live'`, 15000);
-      assert.equal(await readout(page), '0° · 100%');
+      assert.equal(await readout(page), '100%');
       await val(page, `localStorage.removeItem('alifgunadi-office.camera'); true`);
     },
   },
@@ -108,32 +86,13 @@ module.exports = [
       assert.deepEqual([s.exp, s.label, s.bodyHidden], ['false', 'Buka kamera', true]);
       assert.ok(s.w < 160, 'chip is narrow: ' + s.w);
       await val(page, `document.body.focus()`);
-      await page.key('e', { text: 'e' });
-      assert.equal(await readout(page), '90° · 100%', 'shortcuts still work when minimized');
+      await page.key('+', { text: '+' });
+      assert.equal(await readout(page), '130%', 'shortcuts still work when minimized');
+      await page.key('0', { text: '0' });
       await click(page, 'camera-min');
       await page.sleep(350);
       s = await b();
       assert.deepEqual([s.exp, s.label, s.bodyHidden], ['true', 'Minimalkan kamera', false]);
-    },
-  },
-  {
-    name: 'camera: on a phone the floor plan turns too (the buttons work and the turn is kept), and the wall mode can be cycled',
-    async run(page) {
-      await click(page, 'cam-right');
-      await page.viewport(390, 844, { touch: true });
-      await page.waitFor(`layout.cols === 0 && layout.rot === 1`);
-      const r = JSON.parse(await val(page, `JSON.stringify({ dis: ['cam-left', 'cam-right'].map(i => document.getElementById(i).getAttribute('aria-disabled')), readout: document.getElementById('camera-readout').textContent, w: document.getElementById('cam-walls-cycle').textContent })`));
-      assert.deepEqual(r.dis, ['false', 'false']);
-      assert.equal(r.readout, '90° · 100%');
-      assert.equal(r.w, 'Dinding: Potong');
-      await val(page, `document.getElementById('cam-right').click(); true`);
-      await page.waitFor(`layout.rot === 2`);
-      await val(page, `document.getElementById('cam-walls-cycle').click(); true`);
-      await page.waitFor(`camera.walls === 'down'`);
-      assert.equal(await val(page, `document.getElementById('cam-walls-cycle').textContent`), 'Dinding: Turun');
-      await page.viewport(1440, 900, { touch: false });
-      await page.waitFor(`layout.cols === 0 && layout.rot === 2`);
-      assert.equal(await readout(page), '180° · 100%');
     },
   },
   {
@@ -195,19 +154,6 @@ module.exports = [
       await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 500, y: 400, button: 'left', clickCount: 1 });
       await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 502, y: 400, button: 'left', clickCount: 1 });
       assert.equal(await val(page, `stage.scrollLeft`), x1, 'a 2px wobble is a click, not a drag');
-    },
-  },
-  {
-    name: 'camera: every turn and zoom draws without page errors and keeps the canvas sized to the window',
-    async run(page) {
-      for (const rot of [0, 1, 2, 3]) {
-        for (const zoom of [0.8, 1, 1.3]) {
-          await val(page, `setCamera({ rot: ${rot}, zoom: ${zoom} }); true`);
-          await page.sleep(150);
-          const ok = await val(page, `layout.rot === ${rot} && canvas.width > 0 && parseFloat(canvas.style.width) > 0`);
-          assert.equal(ok, true, `turn ${rot} zoom ${zoom}`);
-        }
-      }
     },
   },
 ];

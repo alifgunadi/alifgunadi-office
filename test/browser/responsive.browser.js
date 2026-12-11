@@ -42,10 +42,6 @@ module.exports = [
         assert.equal(await val(page, `getComputedStyle(document.getElementById('menu-pop')).display`), 'none');
         assert.equal(await val(page, `getComputedStyle(document.querySelector('.menu-wrap')).display`), 'none', 'the hamburger is for phones');
         assert.equal(await val(page, `document.getElementById('cam-walls-cycle').textContent`), 'Dinding: Potong');
-        // the camera still turns and zooms
-        await val(page, `document.getElementById('cam-right').click(); true`);
-        assert.equal(await val(page, `camera.rot`), 1);
-        await val(page, `document.getElementById('cam-left').click(); true`);
       } finally { await back(page); }
     },
   },
