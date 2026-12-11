@@ -36,7 +36,7 @@ module.exports = [
       assert.ok(target, 'a free floor spot');
       assert.equal(await val(page, `commandMove(${target[0]}, ${target[1]})`), true);
       await page.waitFor(`mainAgent().man && mainAgent().man.mode === 'standing'`, 15000);
-      await page.waitFor(`!pet.moving && Math.hypot(pet.x - mainAgent().x, pet.y - mainAgent().y) <= 2 * PET_GAP + 6`, 15000);
+      await page.waitFor(`!pet.ride && !pet.moving && Math.hypot(pet.x - mainAgent().x, pet.y - mainAgent().y) <= 2 * PET_GAP + 6`, 15000); // not while it lands with him on its back
       assert.equal(await val(page, `navFree(layoutNav(layout), pet.x, pet.y)`), true);
       assert.ok((await distToOwner(page)) >= 10, 'it does not stand on top of him');
     },

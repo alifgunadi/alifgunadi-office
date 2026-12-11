@@ -257,7 +257,7 @@ function torsoFront(role, tt) {
 }
 
 function drawChar(role, X, Y, o, a) {
-  if (typeof PIXEL_SPRITES !== 'undefined' && PIXEL_SPRITES && CHIBI_LOOK && !o.bake && drawCharSprite(role, X, Y, o, a)) return; // a baked pixel sprite (sprites.js)
+  if (CHIBI_LOOK) { drawChibi(role, X, Y, o, a); return; } // the people of the Penpot design (chibi.js)
   const k = o.k, t = o.t, live = !reduced, skin = role.skin, hair = role.hair, col = role.color;
   const f = role.g === 'f';
   const pants = f ? (role.outfit === 'blazer' ? '#4b5563' : mix(skin, -0.04)) : (role.pants || '#374151');

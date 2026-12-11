@@ -10,8 +10,8 @@ const PET_SPEED = 165;       // world units per second (a little faster than Ali
 const PET_TRIES = 5;         // candidate places tried per plan
 const PET_STRIDE = 0.11;
 const PET_SPOT_DX = 70;       // its place in front of the desk is this far (times the desk scale) to the side of the middle, beside the name plate...
-const PET_SPOT_NOSE = 36;    // ...and this much farther, because it faces the desk and its nose (about 40 long) must not cover the plate
-const PET_SCALE = 1.25;      // the model below is built in small units; this makes it a good deal taller than a person at a desk
+const PET_SPOT_NOSE = 23;    // ...and this much farther, because it faces the desk and its nose (PET_NOSE x PET_SCALE long) must not cover the plate
+const PET_SCALE = 0.7;       // the size of the model below in the world: about the 44 x 30 of the design's dragon, small enough that its whole body (petFits) fits beside the name plate of a desk in the CEO office
 
 const pet = { ready: false, key: '', x: 0, y: 0, face: [0, 1], path: null, d: 0, moving: false, dist: 0, nextPlan: 0, goal: null,
   joy: 0, ride: null, lx: NaN, ly: NaN, away: false }; // ride: { t (hop onto it), fx, fy, secs, lift (0..1 in the air), land } while AlifGunadi sits on it; lx, ly: where he was last frame; away: it is walking off after he got down
@@ -44,7 +44,7 @@ const petIsSpot = (owner, x, y) => !!owner.spots && owner.spots.some((s) => s[0]
 
 // Put the pet beside the owner at once (first frame, a rebuilt floor, reduced motion, a long gap).
 function petPlaceNear(g, owner) {
-  const spot = petCandidates(g, { x: owner.x, y: owner.y + 1 }, owner)[0] || navNearestFree(g, owner.x, owner.y, 12);
+  const spot = petCandidates(g, { x: owner.x, y: owner.y + 1 }, owner, PET_SCALE)[0] || navNearestFree(g, owner.x, owner.y, 12);
   pet.x = spot ? spot[0] : owner.x;
   pet.y = spot ? spot[1] : owner.y;
   pet.path = null; pet.d = 0; pet.moving = false;
@@ -52,7 +52,7 @@ function petPlaceNear(g, owner) {
 }
 
 function petPlan(g, owner, now) {
-  const cands = petCandidates(g, pet, owner);
+  const cands = petCandidates(g, pet, owner, PET_SCALE);
   for (let i = 0; i < Math.min(cands.length, PET_TRIES); i++) {
     const found = navFindPath(g, pet.x, pet.y, cands[i][0], cands[i][1]);
     if (!found) continue;
@@ -111,8 +111,15 @@ function updatePet(dt, now, big) {
   if (!pet.moving) {
     // standing: it looks at him, except at a spot in front of his desk, where it looks along the desk towards the middle of it
     const atSpot = pet.goal && pet.goal.spot && petSettled(pet, pet.goal, owner);
-    pet.face = atSpot ? [owner.x >= pet.x ? 1 : -1, 0] : petAxis(pet.face, owner.x - pet.x, owner.y - pet.y);
+    pet.face = petRoomyFace(g, atSpot ? [owner.x >= pet.x ? 1 : -1, 0] : petAxis(pet.face, owner.x - pet.x, owner.y - pet.y));
   }
+}
+
+// The facing closest to `want` in which its whole body is on free floor (want, the way it faces now, then the other axes), so a tail or a head
+// does not stand in a wall; want when none of them fits.
+function petRoomyFace(g, want) {
+  for (const f of [want, pet.face, [want[1], want[0]], [-want[1], -want[0]], [-want[0], -want[1]]]) if (petFits(g, pet.x, pet.y, f, PET_SCALE)) return f;
+  return want;
 }
 
 // While he rides: the dragon flies to him, lifts off with him and goes where he goes (the way he walks, so round the furniture), facing the way he heads.
@@ -149,11 +156,11 @@ function petItem() {
   // must be put in front of or behind the desk as a whole. Its tie-break key is the near corner of that footprint, not its middle: with the
   // middle, a pet in front of the desk and to the left of AlifGunadi could be drawn before the desk (the head vanished behind it).
   const fw = pet.face, rt = [-fw[1], fw[0]], S = PET_SCALE;
-  const ca = [-52 * S, -14 * S], cb = [32 * S, 14 * S];
+  const ca = [-PET_TAIL * S, -PET_HALF * S], cb = [PET_NOSE * S, PET_HALF * S];
   const xa = pet.x + fw[0] * ca[0] + rt[0] * ca[1], ya = pet.y + fw[1] * ca[0] + rt[1] * ca[1];
   const xb = pet.x + fw[0] * cb[0] + rt[0] * cb[1], yb = pet.y + fw[1] * cb[0] + rt[1] * cb[1];
   const f = pjr(pet.x, pet.y, 0), vr = viewRect(Math.min(xa, xb), Math.min(ya, yb), Math.max(xa, xb), Math.max(ya, yb));
-  return { x0: vr[0], x1: vr[2], y0: vr[1], y1: vr[3], k: P.s > 0 ? vr[2] + vr[3] : vr[3], sb: [f[0] - 84, f[1] - 150, f[0] + 84, f[1] + 20], draw: drawPet };
+  return { x0: vr[0], x1: vr[2], y0: vr[1], y1: vr[3], k: P.s > 0 ? vr[2] + vr[3] : vr[3], sb: [f[0] - 60, f[1] - 84, f[0] + 60, f[1] + 44], draw: drawPet };
 }
 
 // A capsule (the hull of two circles a and b, each [x, y, radius] in screen px) as the current path. Tapering tubes are chains of these.
@@ -174,7 +181,11 @@ function petShadow(tuck) {
   const fw = pet.face, rt = [-fw[1], fw[0]], S = PET_SCALE;
   const world = (u, v) => [pet.x + (fw[0] * u + rt[0] * v) * S, pet.y + (fw[1] * u + rt[1] * v) * S];
   if (SMOOTH_SHADING && !(typeof CHIBI_LOOK !== 'undefined' && CHIBI_LOOK)) floorBlob(pet.x, pet.y, fw, rt, 36 * S * (1 - 0.2 * tuck), 15 * S * (1 - 0.2 * tuck));
-  else { const a = world(-52, -14), b = world(31.9, 14); groundShadow(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), 34 * S); }
+  else { // the chibi look: a flat ellipse under the body, black at 20 % like the shadow of the people
+    const sh = 1 - 0.2 * tuck, pts = [];
+    for (let i = 0; i < 20; i++) { const t = (i / 20) * TAU, w = world(-10 + Math.cos(t) * 36 * sh, Math.sin(t) * 13 * sh); pts.push(pj(w[0], w[1], 0)); }
+    fillPoly(pts, 'rgba(0,0,0,0.2)');
+  }
 }
 
 function drawPet(bk) {

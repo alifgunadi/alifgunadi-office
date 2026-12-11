@@ -1,6 +1,6 @@
 'use strict';
 
-// g: 'f' | 'm'. hs: hairstyle (women: long wavy bob (pony and bun are still drawn but no role uses them); men: side quiff undercut wave). outfit: tie polo blazer blouse dress.
+// g: 'f' | 'm'. hs: hairstyle (women: long wavy bob lob (the longer bob of Lead UI in the design; pony and bun are still drawn but no role uses them); men: side quiff undercut wave). outfit: tie polo blazer blouse dress.
 const ROLES = {
   'main': { label: 'Alif Gunadi', color: '#e5e7eb', hair: '#3f2a1d', skin: '#ffe3cc', g: 'm', hs: 'side', outfit: 'blazer', glasses: true },
   'product-manager': { label: 'Product Manager', color: '#f59e0b', hair: '#111827', skin: '#e0ac69', g: 'f', hs: 'wavy', outfit: 'blouse' },
@@ -8,8 +8,8 @@ const ROLES = {
   'lead-solution-engineer': { label: 'Solution Eng', color: '#6366f1', hair: '#1f2937', skin: '#c68642', g: 'm', hs: 'quiff', outfit: 'polo', stubble: true },
   'lead-ux': { label: 'Lead UX', color: '#84cc16', hair: '#78350f', skin: '#f1c27d', g: 'f', hs: 'bob', outfit: 'blouse' },
   'lead-system-analyst': { label: 'System Analyst', color: '#f97316', hair: '#374151', skin: '#d9a066', g: 'm', hs: 'undercut', outfit: 'tie' },
-  'lead-software-engineer': { label: 'Lead SWE', color: '#3b82f6', hair: '#0f172a', skin: '#f8dcb8', g: 'm', hs: 'undercut', outfit: 'polo', pants: '#1f2937' },
-  'lead-ui': { label: 'Lead UI', color: '#ec4899', hair: '#a16207', skin: '#ffdbac', g: 'f', hs: 'bob', outfit: 'dress' },
+  'lead-software-engineer': { label: 'Lead SWE', color: '#3b82f6', hair: '#1f1913', skin: '#f8dcb8', g: 'm', hs: 'undercut', outfit: 'polo', pants: '#1f2937' },
+  'lead-ui': { label: 'Lead UI', color: '#ec4899', hair: '#a16207', skin: '#ffdbac', g: 'f', hs: 'lob', outfit: 'dress' },
   'lead-qa': { label: 'Lead QA', color: '#22c55e', hair: '#451a03', skin: '#f7d6b8', g: 'f', hs: 'bob', outfit: 'blouse' },
   'lead-security': { label: 'Lead Security', color: '#ef4444', hair: '#1b1226', skin: '#ffe3cc', g: 'f', hs: 'long', outfit: 'blazer' },
   'lead-dba': { label: 'Lead DBA', color: '#a855f7', hair: '#57534e', skin: '#c68642', g: 'm', hs: 'wave', outfit: 'blazer', glasses: true, pants: '#44403c' },
