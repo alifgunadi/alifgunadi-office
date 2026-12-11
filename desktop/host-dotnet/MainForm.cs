@@ -10,7 +10,12 @@ namespace AlifGunadiOffice.Desktop;
 internal sealed class MainForm : Form
 {
     // Matches --color-stage in public/tokens.css so there is no white flash before the page paints.
-    private static readonly Color PageBackground = Color.FromArgb(0xdc, 0xe2, 0xeb);
+    private static readonly Color PageBackground = Color.FromArgb(0x1f, 0x19, 0x13);
+    // The title bar continues the page's top bar: --color-paper, --color-ink (--color-muted while inactive), --color-line.
+    private static readonly Color TitleBarBackground = Color.FromArgb(0x27, 0x1f, 0x18);
+    private static readonly Color TitleBarText = Color.FromArgb(0xf5, 0xef, 0xe6);
+    private static readonly Color TitleBarTextInactive = Color.FromArgb(0xb5, 0xa8, 0x9a);
+    private static readonly Color WindowBorder = Color.FromArgb(0x43, 0x37, 0x2c);
     private static readonly Size DefaultClientSizeLogical = new(1600, 900);
     private static readonly TimeSpan StartupWait = TimeSpan.FromSeconds(8);
     private static readonly TimeSpan OfflineRetry = TimeSpan.FromSeconds(2);
@@ -160,7 +165,7 @@ internal sealed class MainForm : Form
         _showingPage = false;
         _webView.CoreWebView2?.NavigateToString(
             "<!doctype html><html><head><title>AlifGunadi Office</title></head>" +
-            "<body style=\"margin:0;background:#dce2eb;height:100vh\"></body></html>");
+            $"<body style=\"margin:0;background:{ColorTranslator.ToHtml(PageBackground)};height:100vh\"></body></html>");
         _offlineTimer.Start();
     }
 
@@ -237,6 +242,25 @@ internal sealed class MainForm : Form
     {
         base.OnResize(e);
         ApplyMemoryMode();
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        NativeMethods.ThemeTitleBar(Handle, TitleBarBackground, TitleBarText, WindowBorder);
+    }
+
+    // Windows greys the caption text of an inactive window; a custom text colour has to do the same itself.
+    protected override void OnActivated(EventArgs e)
+    {
+        base.OnActivated(e);
+        NativeMethods.SetTitleBarText(Handle, TitleBarText);
+    }
+
+    protected override void OnDeactivate(EventArgs e)
+    {
+        base.OnDeactivate(e);
+        NativeMethods.SetTitleBarText(Handle, TitleBarTextInactive);
     }
 
     /// <summary>Minimized: hide the WebView (stops rendering) and ask WebView2 to trim memory. Visuals are unchanged when shown.</summary>
@@ -384,4 +408,38 @@ internal static class NativeMethods
 
     [System.Runtime.InteropServices.DllImport("shcore.dll")]
     internal static extern int GetDpiForMonitor(IntPtr hmonitor, int dpiType, out uint dpiX, out uint dpiY);
+
+    [System.Runtime.InteropServices.DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
+    private const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20; // Windows 10 20H1+: dark frame and light caption buttons
+    private const int DWMWA_BORDER_COLOR = 34;            // Windows 11 (build 22000+) only, like the two below
+    private const int DWMWA_CAPTION_COLOR = 35;
+    private const int DWMWA_TEXT_COLOR = 36;
+
+    /// <summary>
+    /// Title bar in the page's colours. Windows 10 does not know the colour attributes (the calls fail and it stays
+    /// a plain dark title bar); with High Contrast on, the system's colours are kept.
+    /// </summary>
+    internal static void ThemeTitleBar(IntPtr hwnd, Color caption, Color text, Color border)
+    {
+        if (SystemInformation.HighContrast) return;
+        int on = 1;
+        DwmSetWindowAttribute(hwnd, DWMWA_USE_IMMERSIVE_DARK_MODE, ref on, sizeof(int));
+        SetColor(hwnd, DWMWA_CAPTION_COLOR, caption);
+        SetColor(hwnd, DWMWA_TEXT_COLOR, text);
+        SetColor(hwnd, DWMWA_BORDER_COLOR, border);
+    }
+
+    internal static void SetTitleBarText(IntPtr hwnd, Color text)
+    {
+        if (SystemInformation.HighContrast) return;
+        SetColor(hwnd, DWMWA_TEXT_COLOR, text);
+    }
+
+    private static void SetColor(IntPtr hwnd, int attribute, Color color)
+    {
+        int colorRef = color.R | (color.G << 8) | (color.B << 16); // COLORREF is 0x00BBGGRR
+        DwmSetWindowAttribute(hwnd, attribute, ref colorRef, sizeof(int));
+    }
 }

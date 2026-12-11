@@ -321,7 +321,7 @@ async function main() {
       return `live in ${Date.now() - t0} ms, window "${appWindowTitle()}"`;
     });
 
-    await test('T02 window: 1600x900 CSS px (or as large as the screen allows), DPI aware, sharp canvas, Nunito font', async () => {
+    await test('T02 window: 1600x900 CSS px (or as large as the screen allows), DPI aware, sharp canvas, Nunito font, title bar in the page colours', async () => {
       const m = await cdp.eval(`(async () => {
         await document.fonts.ready;
         const c = document.getElementById('office');
@@ -336,7 +336,12 @@ async function main() {
       assert(m.w <= m.aw && m.h <= m.ah, `client ${m.w}x${m.h} larger than work area ${m.aw}x${m.ah}`);
       assert(Math.abs(m.cw - Math.round(m.ccss * m.dpr)) <= 1, `canvas backing ${m.cw} vs css ${m.ccss} * ${m.dpr}`);
       assert(m.font, 'Nunito not loaded');
-      return `client ${m.w}x${m.h} (work area ${m.aw}x${m.ah}), devicePixelRatio ${m.dpr}, canvas ${m.cw}px for ${m.ccss} css px, Nunito loaded`;
+      // The title bar continues the page's top bar (--color-paper #271f18) instead of the light system caption. The colour
+      // attributes cannot be read back from DWM, so the window is rendered with PrintWindow (other windows on top do not matter).
+      const [dark, ...caption] = ps(`Add-Type -AssemblyName System.Drawing; Add-Type -Namespace W3 -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr SetThreadDpiAwarenessContext(System.IntPtr c); [DllImport("user32.dll")] public static extern bool GetWindowRect(System.IntPtr h, out RECT r); [DllImport("user32.dll")] public static extern bool PrintWindow(System.IntPtr h, System.IntPtr dc, uint f); [DllImport("dwmapi.dll")] public static extern int DwmGetWindowAttribute(System.IntPtr h, int a, out int v, int s); public struct RECT { public int L, T, R, B; }'; $h = (Get-Process -Name AlifGunadiOffice | Select-Object -First 1).MainWindowHandle; [W3.U]::SetThreadDpiAwarenessContext([System.IntPtr]-4) | Out-Null; $r = New-Object W3.U+RECT; [W3.U]::GetWindowRect($h, [ref]$r) | Out-Null; $b = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T); $g = [System.Drawing.Graphics]::FromImage($b); $dc = $g.GetHdc(); [W3.U]::PrintWindow($h, $dc, 2) | Out-Null; $g.ReleaseHdc($dc); $d = 0; [W3.U]::DwmGetWindowAttribute($h, 20, [ref]$d, 4) | Out-Null; $c = $b.GetPixel([int](($r.R - $r.L) / 3), 14); '{0},{1},{2},{3}' -f $d, $c.R, $c.G, $c.B`).split(',').map(Number);
+      assert(dark === 1, 'dark title bar not set');
+      assert(caption.every((v, i) => Math.abs(v - [0x27, 0x1f, 0x18][i]) <= 4), `title bar rgb(${caption}) is not --color-paper #271f18`);
+      return `client ${m.w}x${m.h} (work area ${m.aw}x${m.ah}), devicePixelRatio ${m.dpr}, canvas ${m.cw}px for ${m.ccss} css px, Nunito loaded, title bar rgb(${caption})`;
     });
 
     await test('T03 hooks still drive the office (POST /event -> desk status)', async () => {
@@ -442,6 +447,8 @@ async function main() {
       await waitFor(() => cdp.eval(`!location.href.startsWith('${ORIGIN}') && !location.href.startsWith('chrome-error') && document.readyState === 'complete'`), 8000, 'offline background page');
       const errorPage = await cdp.eval(`document.body.innerText.trim()`);
       assert(errorPage === '', `visible text while offline: ${errorPage.slice(0, 80)}`);
+      const offlineBg = await cdp.eval(`getComputedStyle(document.body).backgroundColor`);
+      assert(offlineBg === 'rgb(31, 25, 19)', `offline background ${offlineBg}, not --color-stage #1f1913`);
       ensureServer();
       await waitFor(() => cdp.eval(`location.origin === '${ORIGIN}' && document.readyState === 'complete' && document.getElementById('conn').textContent === 'connected'`), 15000, 'back to live');
       expectNetErrors = false;

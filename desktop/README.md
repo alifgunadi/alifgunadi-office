@@ -40,6 +40,7 @@ powershell -ExecutionPolicy Bypass -File desktop\install-shortcut.ps1
 | F5 while the server is down | No Chromium error page: a blank office background, then the office returns as soon as the server is up. |
 | Second launch | Focuses the open window (single instance). |
 | Minimize | WebView2 is hidden and asked to trim memory; rendering stops until restored. |
+| Title bar | Dark, in the page's top bar colours (`--color-paper`, `--color-ink`, dimmed to `--color-muted` while inactive) through DWM. Windows 10 shows a plain dark title bar; High Contrast keeps the system's colours. |
 | Window size/position | Default 1600x900 CSS px (shrunk to fit the screen), then remembered in `%LOCALAPPDATA%\AlifGunadiOffice\window.json`. |
 | Links / other sites | Blocked; only the office origin loads. Context menu and DevTools are off in Release builds. |
 | Zoom | Same as a browser tab (Ctrl+wheel, Ctrl +/-), starts at 100%. |
