@@ -27,7 +27,7 @@ function polyFill(pts, fill) {
 }
 
 // A big head is what makes a person look chibi: the head, its hair and its face are drawn scaled up about the neck, so the body stays as it was.
-const HEAD_SCALE = 1.2, HEAD_RISE = 4; // HEAD_RISE: how much higher the top of the head ends up (about 20 units of head above the neck x 0.2)
+const HEAD_SCALE = 1.6, HEAD_RISE = 12; // HEAD_RISE: how much higher the top of the head ends up (about 20 units of head above the neck x 0.2)
 function headScaled(cx, cy, fn) {
   ctx.save(); ctx.translate(cx, cy); ctx.scale(HEAD_SCALE, HEAD_SCALE); ctx.translate(-cx, -cy);
   fn();
