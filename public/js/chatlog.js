@@ -11,17 +11,11 @@ const chatLog = makeChatLog(CHATLOG_MAX);
 const chatLogEl = document.getElementById('chat-log');
 const chatEmptyEl = document.getElementById('chat-empty');
 const chatClearEl = document.getElementById('chat-clear');
-const CHATLOG_PET_COLOR = '#5d2434';  // the dot of the dragon's card (app.css .pet-card-dot)
 const CHATLOG_NEAR_PX = 48;           // the list follows new lines only while it is scrolled to within this distance of the bottom
 let chatLines = 0;                    // lines in the DOM
 
 function chatSpeaker(id) {
   return chatSpeakerLabel(id, nameOf);
-}
-
-function chatColor(id) {
-  if (id === CHATLOG_PET) return CHATLOG_PET_COLOR;
-  return roleOf(id).color;
 }
 
 function chatBuildLine(e) {
@@ -33,7 +27,6 @@ function chatBuildLine(e) {
   meta.className = 'chat-meta';
   const who = document.createElement('span');
   who.className = 'chat-who';
-  if (!mine) who.style.borderLeftColor = chatColor(e.from);
   who.textContent = chatSpeaker(e.from);
   const time = document.createElement('span');
   time.className = 'chat-time';
