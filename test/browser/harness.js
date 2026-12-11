@@ -103,7 +103,7 @@ async function launch(options = {}) {
       await sleep(200);
       await send('Page.navigate', { url });
       await sleep(300);
-      await api.waitFor(`typeof booted !== 'undefined' && booted && document.getElementById('conn').textContent === 'live'`, 15000);
+      await api.waitFor(`typeof booted !== 'undefined' && booted && document.getElementById('conn').textContent === 'connected'`, 15000);
     },
     clearCookies: () => send('Network.clearBrowserCookies'),
     // A test that provokes a page problem on purpose (a CSP violation, say) removes it so the runner does not fail it.
@@ -162,7 +162,7 @@ async function launch(options = {}) {
       await sleep(400);
     },
   };
-  await api.waitFor(`document.getElementById('conn') && document.getElementById('conn').textContent === 'live'`, 15000);
+  await api.waitFor(`document.getElementById('conn') && document.getElementById('conn').textContent === 'connected'`, 15000);
   return api;
 }
 

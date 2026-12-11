@@ -138,7 +138,7 @@ function connect() {
   source = new EventSource('/events');
   source.onopen = () => {
     retryMs = 1000;
-    setStatus('live', true);
+    setStatus('connected', true); // the pill of the design
     setButtons(true);
     showNotice('');
   };

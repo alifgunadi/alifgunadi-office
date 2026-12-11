@@ -57,11 +57,13 @@ function drawAgent(a, p, ride) {
     }
     if (a.f4 === 'v') { walk4 = true; side = false; flip = false; face = (a.f4s || 1) > 0 ? 'front' : 'back'; }
   }
+  // away from the desk a person is drawn at AWAY_SCALE, as in the design (the station shows its seated owner close up); the change follows the first steps
+  const away = a.man || ride ? 1 : Math.min(1, Math.max(0, a.s / 18)), k = p.k * P.cs * (1 - (1 - AWAY_SCALE) * away);
   const v = pj(a.x, a.y, z);
   const emo = emotionOf(a, { status: st, atDesk: atDesk && a.id !== MAIN_ID && !awakeActive(a.wakeUntil, performance.now()), inLounge, slotAnim: inLounge ? slot.anim : null, chatLaugh: !!(ch && ch.laugh), reacting: !!(a.react && performance.now() < a.react.until), reduced, recentFail: false }); // atDesk is false for AlifGunadi (he never dozes at his own desk) and for somebody he woke up in the last two minutes (no sleepy face). recentFail: no source on the page yet (SAD is not wired)
   shading = SMOOTH_SHADING && !CHIBI_LOOK; inking = CHIBI_LOOK; shadeFlip = !!flip;
   try { drawChar(role, v[0], v[1], {
-    pose, face, anim, side, flip, walk4, bow, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k: p.k * P.cs,
+    pose, face, anim, side, flip, walk4, bow, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k,
     status: st, emo,
     speak: !!(ch && ch.speak), look: ch ? ch.look : (a.react && performance.now() < a.react.until ? a.react.look : 0), // a glance up at him (interact.js)
     laugh: !!(ch && ch.laugh), nod: !!(ch && ch.nod),
@@ -102,22 +104,15 @@ function drawOverlays(cssW) {
   }
 
   const hitOf = (r, ignore) => (list.some((o) => o !== ignore && o.hitR && overlapsRect(r, o.hitR)));
-  const draws = [], bubbles = [], tags = [], dots = [];
+  const draws = [], bubbles = [], tags = [];
   const takenTags = [];
   let hoverTag = null;
   const MAX_TAGS = 3;
-  // No name labels above characters (walking or hovered): agents away from the desk show only a colour dot.
-  const showTag = new Set();
 
   for (const a of list) {
-    const role = roleOf(a.id);
     const cx = Math.max(40, Math.min(a.hx * sc, cssW - 40));
     if (a.s > 0.5) {
-      // away from the desk: colour dot unless the agent has a tag
-      if (!showTag.has(a)) dots.push(() => {
-        circle(a.hx * sc, a.hy * sc - 8, 5, '#ffffff');
-        circle(a.hx * sc, a.hy * sc - 8, 3.5, role.color);
-      });
+      // away from the desk: no marker above the head (the design); the look of each person tells them apart, a hover or focus shows the name
       if (a.man && a.man.mode === 'conversing' && !emotes.has(a.id)) {
         draws.push(() => speechIcon(cx, a.hy * sc - 60, '💬'));
       } else if (a.loc === 'in the lounge' && a.slot >= 0 && layout.lounge.slots[a.slot] && /^(watch|game)$/.test(layout.lounge.slots[a.slot].anim || '') && (reduced || ((animT / 1000 + a.seed) % 9) < 3)) {
@@ -148,7 +143,7 @@ function drawOverlays(cssW) {
       tags.push(() => tag(frole, fx, Math.max(22, fa.hy * sc - 44)));
     }
   }
-  for (const group of [dots, draws, bubbles, tags]) for (const f of group) safe(f);
+  for (const group of [draws, bubbles, tags]) for (const f of group) safe(f);
   safe(() => drawPetCare(cssW)); // the dragon's answer (pet-care.js)
   safe(() => drawReceptionCare(cssW)); // the receptionist's answer (reception.js)
   safe(() => drawEmotes(cssW)); // the answers of the social actions (interact.js)

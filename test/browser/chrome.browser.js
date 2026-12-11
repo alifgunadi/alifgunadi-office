@@ -30,7 +30,7 @@ module.exports = [
         buttons: [...document.querySelectorAll('.topbar button')].filter((b) => b.getClientRects().length).map((b) => b.id),
         hidden: document.getElementById('gear-pop').hidden, exp: document.getElementById('btn-settings').getAttribute('aria-expanded') })`));
       assert.equal(r.title, 'ALIFGUNADI OFFICE');
-      assert.equal(r.conn, 'live');
+      assert.equal(r.conn, 'connected');
       assert.deepEqual(r.buttons, ['btn-settings'], 'the bar shows only the gear at 1440');
       assert.deepEqual([r.hidden, r.exp], [true, 'false']);
       await val(page, `document.getElementById('btn-settings').click(); true`);
