@@ -167,7 +167,7 @@ function petHull(a, b) {
   ctx.closePath();
 }
 
-// bk (optional, sprites.js): the pose to bake into a bitmap { face, flying, tuck, walking, phase, t, joy, layer } instead of the live one; layer 'back' / 'front' is the
+// bk (optional, sprites.js): the pose to bake into a bitmap { face, flying, tuck, walking, phase, t, joy, rest, emo, layer } instead of the live one; layer 'back' / 'front' is the
 // part of the dragon behind / in front of the rider.
 // The soft (or, in the chibi look, flat) shadow on the floor under the dragon.
 function petShadow(tuck) {
@@ -194,7 +194,9 @@ function drawPet(bk) {
   const asleep = bk ? !!bk.rest : !!pet.rest && !flying; // lying still: slow breathing, no wing flaps, no jaw twitch
   const joy = (bk ? bk.joy : pet.joy > performance.now() && !flying) ? Math.abs(Math.sin(t / 110)) : 0; // petted or fed: it hops (pet-care.js)
   const bob = asleep ? Math.sin(t / 1100) * 0.6 - 1.5 : joy * 3 + (flying ? Math.sin(t / 260) * 1.2 * tuck : walking ? Math.abs(Math.sin(phase)) * 1.4 : Math.sin(t / 700) * 0.5);
-  const flap = asleep ? Math.sin(t / 1400) * 0.6 : flying ? Math.sin(t / 105) * (1.8 + 5.2 * tuck) : Math.sin(t / (walking ? 120 : 520)) * (walking ? 4.5 : 1.8);
+  // flying: one wing beat per 1000 ms, so the four baked steps (SPRITE_STEP_MS, sprites.js) land on fixed poses (middle, up, middle, down) instead of aliasing a fast beat
+  const flap = asleep ? Math.sin(t / 1400) * 0.6 : flying ? Math.sin(t * TAU / 1000) * (1.8 + 5.2 * tuck) : Math.sin(t / (walking ? 120 : 520)) * (walking ? 4.5 : 1.8);
+  const emo = bk ? bk.emo : petEmotion({ rest: !!pet.rest && !flying, joyOn: pet.joy > performance.now() && !flying }); // its face: asleep, happy or plain (emotion-logic.js)
   const sway = Math.sin(t / (joy ? 140 : 420)) * 3 * (1 + joy), snarl = !asleep && Math.sin(t / 900) > 0.92 ? 1.4 : 0; // now and then the jaw drops a little
 
   // ---- round primitives (screen space, shaded like the people: soft gradients, or bands and an ink line in toon style)
@@ -265,8 +267,13 @@ function drawPet(bk) {
   part(depth(29.2, 0, 37.6), () => ball(29.2, 0, 37.6 - snarl * 0.5 + bob, 1.2, C.ember));
   for (const s of [-1, 1]) {
     part(depth(30.2, s * 2, 36.4), () => tube([[30.2, s * 2, 37.6 - snarl + bob, 0.9], [30.2, s * 2, 35.2 - snarl + bob, 0.15]], C.bone)); // fang
-    part(depth(26.4, s * 3.2, 41.6), () => { ball(26.4, s * 3.2, 41.6 + bob, 1.3, C.eye); ball(26.9, s * 3.2, 41.7 + bob, 0.6, C.eyeCore); });
-    part(depth(26.2, s * 2.8, 43.2), () => tube([[25, s * 1.2, 43.5 + bob, 1], [27.4, s * 4.4, 42.6 + bob, 0.8]], C.scale)); // heavy, level brow: it frowns
+    part(depth(26.4, s * 3.2, 41.6), () => {
+      if (emo === Emotion.SLEEPY) tube([[26.2, s * 1.8, 41.3 + bob, 0.5], [26.2, s * 4.6, 41.3 + bob, 0.5]], C.dark); // closed lid
+      else if (emo === Emotion.HAPPY) tube([[26.2, s * 1.9, 40.9 + bob, 0.55], [26.6, s * 3.2, 42.4 + bob, 0.55], [26.2, s * 4.5, 40.9 + bob, 0.55]], C.eye); // a happy arc
+      else { ball(26.4, s * 3.2, 41.6 + bob, 1.3, C.eye); ball(26.9, s * 3.2, 41.7 + bob, 0.6, C.eyeCore); }
+    });
+    const bz = emo === Emotion.HAPPY ? 1.2 : 0; // a raised brow when it is happy
+    part(depth(26.2, s * 2.8, 43.2), () => tube([[25, s * 1.2, 43.5 + bz + bob, 1], [27.4, s * 4.4, 42.6 + bz + bob, 0.8]], C.scale)); // heavy, level brow: it frowns
     // swept-back horn
     part(depth(12, s * 4, 49), () => tube([[20.5, s * 3.4, 45 + bob, 1.8], [14.5, s * 4.3, 48.6 + bob, 1.4], [8.5, s * 4, 51.3 + bob, 0.9], [3.5, s * 3.2, 52 + bob, 0.25]], C.bone));
   }

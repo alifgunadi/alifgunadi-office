@@ -123,6 +123,7 @@ function updateAgents(dt, now, big) {
   for (const a of agents.values()) {
     const p = L.byId.get(a.id);
     if (!p) continue;
+    if (a.id !== MAIN_ID && bowActive(a.bowAt, now)) { a.dir = 0; continue; } // it met him: it stops where it is, stands and bows (interact.js), then goes on
     if (a.id === MAIN_ID && a.man && updateMain(a, dt, now)) continue; // under manual control (control.js)
     if (a.id !== MAIN_ID && a.man && updateOrdered(a, dt, now)) continue; // sent somewhere by him (orders.js)
     // sent to the lounge by him (orders.js): it goes at once and stays for a while, whatever its state, unless real work arrives

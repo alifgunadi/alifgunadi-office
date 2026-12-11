@@ -1,10 +1,11 @@
 'use strict';
 
 // ---------- AlifGunadi and the other characters: social actions ----------
-// The buttons live in the agent card (agent-card.js, index.html): a wave, a high-five, coffee, a cheer and three questions. If he is not next to
+// The buttons live in the pop-up above the character (agent-card.js, popover.js, index.html): a wave, a high-five, coffee, a cheer, a hug, holding hands, coffee together, a flower and three questions. If he is not next to
 // the character yet he walks up to it first (control.js) and the action plays when he arrives. The character answers in a bubble above its
 // head, AlifGunadi shows the icon above his own. Passive: somebody who has him close glances up and waves now and then. What is said and
-// when: interact-logic.js. Nothing changes a desk or a status and nothing is sent to the server. Needs control.js, scene.js, agent-card.js.
+// when: interact-logic.js. Every accepted action gives relationship points (relation.js: Asing/Kenal/Akrab/Sahabat); somebody closer answers warmer and glances
+// up from further away and more often. Nothing changes a desk or a status and nothing is sent to the server. Needs control.js, scene.js, agent-card.js, relation.js.
 
 const emotes = new Map();    // who shows it (a desk id, MAIN_ID for AlifGunadi) -> { icon, text, t0, ttl } (t0 may be in the future: the answer comes a moment later)
 const lastAct = new Map();   // desk id -> when the last action on it was
@@ -13,7 +14,6 @@ let actCount = 0;            // makes the answers rotate
 
 const PENDING_MS = 30000;    // he must arrive within this time for the action to play
 const ANSWER_DELAY_MS = 400; // the answer follows his action by this much (not with reduced motion)
-const MAX_GLANCES = 2;       // how many characters glance up in one frame at most
 
 function nearAgent(id) {
   const m = mainAgent(), a = agents.get(id);
@@ -43,29 +43,51 @@ function playAction(id, actionId) {
   const act = interactActionById(actionId), a = agents.get(id);
   if (!act || !a) return;
   const now = performance.now(), d = deskMap.get(id) || {}, delay = reduced ? 0 : ANSWER_DELAY_MS;
-  const text = interactReply(actionId, id, d.status || a.status, ++actCount);
+  const text = interactReply(actionId, id, d.status || a.status, ++actCount, relationTierOf(id)); // closer characters answer warmer (relation.js)
   emotes.set(MAIN_ID, { icon: act.icon, text: '', t0: now, ttl: delay + EMOTE_MS / 2 });
   emotes.set(id, { icon: act.icon, text, t0: now + delay, ttl: EMOTE_MS });
   lastAct.set(id, now);
+  const topic = INTERACT_TOPICS.some((t) => t.id === actionId);
+  noteRelation(id, topic ? 'topic' : 'emote', actionId); // the action was accepted (interactReady in interactWith): relationship points
+  logChat(MAIN_ID, id, topic ? 'question' : 'action', topic ? act.label : act.icon + ' ' + act.label); // Obrolan tab (chatlog.js)
+  logChat(id, MAIN_ID, 'reply', text);
   announce('AlifGunadi: ' + act.label + '. ' + roleOf(id).label + ': ' + text);
   requestRender();
   setTimeout(requestRender, delay + EMOTE_MS + 80); // clears it when nothing else is redrawing (reduced motion)
 }
 
-// Every frame (scene.js): somebody who has him close glances up, waves, and turns the eyes to him; each one only now and then.
+// Every frame (scene.js): who wakes up and who bows because he is close (there is no icon greeting any more: a character that meets him stops, stands and bows).
 function updateReactions(now) {
   const m = mainAgent();
   if (!m || !isFinite(m.x) || !isFinite(m.y) || (typeof replayActive !== 'undefined' && replayActive)) return;
-  let n = 0;
+  updateWake(m, now);
+  if (!reduced) updateBows(m, now);
+}
+
+// Somebody asleep at the desk wakes up when he passes close and stays awake for WAKE_MS after the last time he was close (scene.js: no sleepy face, no z). It only
+// changes how they are drawn, never a desk status. The redraws are for reduced motion, where nothing else redraws.
+function updateWake(m, now) {
   for (const a of agents.values()) {
-    if (n >= MAX_GLANCES) break;
-    if (a.id === MAIN_ID || !isFinite(a.x) || !isFinite(a.y) || emotes.has(a.id)) continue;
-    if (!reactionDue(Math.hypot(a.x - m.x, a.y - m.y), a.reactAt, now)) continue;
-    a.reactAt = now;
-    a.react = { look: reactionLook(screenDu(m.x - a.x, m.y - a.y)), until: now + GLANCE_MS };
-    emotes.set(a.id, { icon: '\u{1F44B}', text: '', t0: now, ttl: GLANCE_MS });
-    setTimeout(requestRender, GLANCE_MS + 80);
-    n++;
+    if (a.id === MAIN_ID || !isFinite(a.x) || !isFinite(a.y) || !wakeDue(Math.hypot(a.x - m.x, a.y - m.y))) continue;
+    const was = awakeActive(a.wakeUntil, now);
+    a.wakeUntil = now + WAKE_MS;
+    if (!was) { requestRender(); setTimeout(requestRender, WAKE_MS + 80); }
+  }
+}
+
+// Somebody who comes within BOW_RADIUS of him stops at once, stands, turns to him and bows, once per meeting (it must have been BOW_REARM away to bow again), even
+// when it was walking: agents.js holds a bowing character where it is and it goes on afterwards. Not with reduced motion. The bow itself is drawn by drawScene's
+// drawAgent (o.bow, 0..2, characters.js) from `bowLevel` (interact-logic.js).
+function updateBows(m, now) {
+  for (const a of agents.values()) {
+    if (a.id === MAIN_ID || !isFinite(a.x) || !isFinite(a.y)) continue;
+    const dist = Math.hypot(a.x - m.x, a.y - m.y);
+    if (bowRearm(dist)) a.bowArmed = true;
+    else if (bowDue(dist, a.bowArmed) && !bowActive(a.bowAt, now)) {
+      a.bowArmed = false;
+      a.bowAt = now;
+      setTimeout(requestRender, BOW_MS + 80); // clears the pose when nothing else is redrawing
+    }
   }
 }
 
@@ -108,6 +130,6 @@ function drawEmotes(cssW) {
   fill(document.getElementById('agent-card-topics'), INTERACT_TOPICS);
   root.addEventListener('click', (e) => {
     const b = e.target.closest ? e.target.closest('button[data-action]') : null;
-    if (b && cardId) interactWith(cardId, b.dataset.action);
+    if (b && cardId && interactWith(cardId, b.dataset.action)) closeAgentCard(); // like the Sims menu: the reply bubble above the character stays uncovered
   });
 })();

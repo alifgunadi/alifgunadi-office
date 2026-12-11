@@ -198,8 +198,8 @@ function commandHome() {
 }
 
 // One entry for the keyboard list of agents: the same as clicking that desk.
-function commandForDesk(id) {
-  if (typeof openAgentCard === 'function') openAgentCard(id);
+function commandForDesk(id, fromKeyboard) {
+  if (typeof openAgentCard === 'function') openAgentCard(id, fromKeyboard);
   const ok = id === MAIN_ID ? commandHome() : commandTalk(id);
   if (!ok) showToast(NO_ROUTE_TEXT);
   return ok;
@@ -303,19 +303,10 @@ function drawNavMarks(now) {
   } else if (hover && hover.kind === 'floor') {
     strokeRing(hover.x, hover.y, 9, 'rgba(37,99,235,0.55)', 1.5);
   }
-  // his way and where it ends
+  // where his walk ends (the dashed path line was removed on purpose)
   const a = mainAgent();
   if (a && a.man) {
     const m = a.man;
-    if (m.mode === 'walking') {
-      const rest = [[a.x, a.y]];
-      for (let i = 0; i < m.path.pts.length; i++) if (m.path.cum[i] > m.d) rest.push(m.path.pts[i]);
-      ctx.beginPath();
-      rest.forEach((q, i) => { const s = pj(q[0], q[1], 0.5); if (i) ctx.lineTo(s[0], s[1]); else ctx.moveTo(s[0], s[1]); });
-      ctx.setLineDash([7 / sc, 6 / sc]);
-      ctx.strokeStyle = 'rgba(37,99,235,0.9)'; ctx.lineWidth = 2.4 / sc; ctx.stroke();
-      ctx.setLineDash([]);
-    }
     if (m.target && m.target.kind !== 'own') strokeRing(m.mode === 'walking' ? m.target.x : a.x, m.mode === 'walking' ? m.target.y : a.y, 13, 'rgba(37,99,235,0.95)', 2.4, 'rgba(37,99,235,0.14)');
   }
   // a refused click
@@ -361,6 +352,7 @@ canvas.addEventListener('click', (e) => {
   const r = canvas.getBoundingClientRect();
   const hit = hitTest(e.clientX - r.left, e.clientY - r.top);
   if (!hit) return;
+  if (hit.kind !== 'pet' && hit.kind !== 'reception' && hit.kind !== 'desk' && hit.kind !== 'agent' && typeof closeCharPop === 'function') closeCharPop(); // a click on the floor (or his own desk) closes the pop-up above a character
   if (hit.kind === 'blocked') return refuse([hit.x, hit.y], BLOCKED_TEXT);
   if (hit.kind === 'pet') return typeof openPetCard === 'function' ? openPetCard() : undefined;
   if (hit.kind === 'reception') { // her card, and he walks up to her desk (the visitors' side)

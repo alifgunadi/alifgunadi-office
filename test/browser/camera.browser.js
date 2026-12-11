@@ -147,7 +147,7 @@ module.exports = [
         document.getElementById('minimap').dispatchEvent(new PointerEvent('pointerdown', { clientX: r.right - 4, clientY: r.top + r.height / 2, pointerId: 1, bubbles: true }));
         return stage.scrollLeft; })()`);
       assert.ok(moved > before, `minimap click scrolled ${before} -> ${moved}`);
-      // the agent cards are in the side panel now, so nothing covers the minimap or the floor when one opens
+      // the agent pop-up floats above its character and only one card is open at a time
       await val(page, `openAgentCard('lead-qa'); true`);
       assert.equal(await val(page, `document.getElementById('pet-card').hidden`), true);
       await val(page, `closeAgentCard(); true`);

@@ -2,6 +2,7 @@
 project/
 .claude/
 .agents/
+.opencode/
 node_modules/
 
 # Secrets and local configuration - the office token, API keys and settings stay on the machine
@@ -44,3 +45,6 @@ desktop.ini
 
 reports/
 research_notes/
+
+AGENTS.md
+CLAUDE.md

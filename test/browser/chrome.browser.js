@@ -39,7 +39,7 @@ module.exports = [
         items: [...document.querySelectorAll('#gear-pop [role=menuitem]')].map((b) => b.textContent), focus: document.activeElement.id,
         stopColor: getComputedStyle(document.getElementById('btn-stop')).color, stopBg: getComputedStyle(document.getElementById('btn-stop')).backgroundColor })`));
       assert.deepEqual([m.exp, m.role], ['true', 'menu']);
-      assert.deepEqual(m.items, ['Restart', 'Exit']);
+      assert.deepEqual(m.items, ['Reset progres hubungan', 'Restart', 'Exit']);
       assert.equal(m.focus, 'btn-alert'); // the menu has the switches (alert, replay) above Restart and Stop
       assert.equal(m.stopBg, 'rgb(253, 236, 236)', 'Exit has the danger background');
       // keys: arrows move (and wrap), Escape closes and gives the focus back to the gear

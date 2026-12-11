@@ -2,7 +2,7 @@
 
 // ---------- the "Butuh perhatian" strip: every agent that waits for you, one click away ----------
 // The blinking "!" over a desk is easy to miss on a big floor, so the waiting desks are also listed here, longest wait first. A chip does the
-// same as clicking that desk (opens its card and walks there). Rules: attention-logic.js. Needs net.js (updateAttention is called with every state
+// same as clicking that desk (opens its pop-up above the character and walks there). Rules: attention-logic.js. Needs net.js (updateAttention is called with every state
 // message), agent-card.js, control.js.
 
 const attentionEl = document.getElementById('attention');
@@ -41,8 +41,7 @@ if (attentionEl) {
   attentionChips.addEventListener('click', (e) => {
     const b = e.target.closest ? e.target.closest('button[data-id]') : null;
     if (!b) return;
-    if (typeof openAgentCard === 'function') openAgentCard(b.dataset.id);
-    commandForDesk(b.dataset.id);
+    commandForDesk(b.dataset.id, e.detail === 0); // detail 0: pressed with the keyboard, so focus goes into the pop-up
   });
   setInterval(() => { if (!document.hidden && typeof desks !== 'undefined') updateAttention(desks); }, 5000);
 }

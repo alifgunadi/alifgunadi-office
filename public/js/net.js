@@ -68,6 +68,7 @@ async function stopServer() {
   source.close();
   setStatus('stopped', false);
   showNotice('Server stopped. It starts again when you open a new Claude Code session or run start-office.ps1. Then reload this page.');
+  try { window.close(); } catch { /* a browser tab may refuse; the notice above stays */ } // the desktop window closes itself (CoreWebView2.WindowCloseRequested, MainForm.cs)
 }
 
 canvas.addEventListener('pointermove', (e) => {

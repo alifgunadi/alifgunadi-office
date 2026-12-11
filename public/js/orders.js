@@ -42,6 +42,9 @@ function orderTo(id, orderId) {
   if (ok === 'refused') return false; // it showed its own reason
   if (!ok) { showToast(NO_ROUTE_TEXT); return false; }
   const text = orderReply(orderId, ++orderCount);
+  logChat(MAIN_ID, id, 'order', ord.icon + ' ' + ord.label); // Obrolan tab (chatlog.js)
+  logChat(id, MAIN_ID, 'reply', text);
+  noteRelation(id, 'order', orderId); // the order was accepted: relationship points (relation.js)
   emotes.set(MAIN_ID, { icon: ord.icon, text: '', t0: now, ttl: 1800 });
   emotes.set(id, { icon: ord.icon, text, t0: now + (reduced ? 0 : 400), ttl: EMOTE_MS });
   announce('AlifGunadi menyuruh ' + roleOf(id).label + ': ' + ord.label);
@@ -224,6 +227,8 @@ function updateOrderChips(id) {
   }
   root.addEventListener('click', (e) => {
     const b = e.target.closest ? e.target.closest('button[data-order]') : null;
-    if (b && !b.disabled && cardId) { orderTo(cardId, b.dataset.order); updateOrderChips(cardId); }
+    if (!b || b.disabled || !cardId) return;
+    if (orderTo(cardId, b.dataset.order)) closeAgentCard(); // the pop-up closes once the order is given
+    else updateOrderChips(cardId);
   });
 })();

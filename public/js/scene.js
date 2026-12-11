@@ -34,6 +34,19 @@ function drawAgent(a, p, ride) {
     if (!a.man.moving) { const f = facingOf(a.man.facing[0], a.man.facing[1]); face = f.face; side = f.side; flip = f.flip; } else flip = a.flip;
   }
   if (ride) { pose = 'sit'; z = ride.z; anim = null; const f = facingOf(ride.face[0], ride.face[1]); face = f.face; side = f.side; flip = f.flip; }
+  // a bow to AlifGunadi (interact.js): whoever sits at a desk stands up, whoever walks stops; they stand facing him and bow (o.bow 0..2, characters.js)
+  let bow = 0;
+  const bowNow = performance.now();
+  if (a.bowAt && !reduced && !ride && bowActive(a.bowAt, bowNow)) {
+    bow = bowLevel(bowNow - a.bowAt);
+    if ((pose === 'sit' && atDesk) || pose === 'walk') { pose = 'stand'; z = 0; } // stands up from the desk, or stops on its way
+    const m = mainAgent();
+    if (pose === 'stand' && m && isFinite(m.x) && isFinite(m.y)) {
+      anim = null;
+      const f = facingOf(m.x - a.x, m.y - a.y);
+      face = f.face; side = f.side; flip = f.flip;
+    }
+  }
   // walking toward or away from the viewer shows the front or the back (four directions, like the sprites it imitates); sideways keeps the profile
   let walk4 = false;
   if (pose === 'walk' && !ride && CHIBI_LOOK) {
@@ -45,10 +58,11 @@ function drawAgent(a, p, ride) {
     if (a.f4 === 'v') { walk4 = true; side = false; flip = false; face = (a.f4s || 1) > 0 ? 'front' : 'back'; }
   }
   const v = pj(a.x, a.y, z);
+  const emo = emotionOf(a, { status: st, atDesk: atDesk && a.id !== MAIN_ID && !awakeActive(a.wakeUntil, performance.now()), inLounge, slotAnim: inLounge ? slot.anim : null, chatLaugh: !!(ch && ch.laugh), reacting: !!(a.react && performance.now() < a.react.until), reduced, recentFail: false }); // atDesk is false for AlifGunadi (he never dozes at his own desk) and for somebody he woke up in the last two minutes (no sleepy face). recentFail: no source on the page yet (SAD is not wired)
   shading = SMOOTH_SHADING && !CHIBI_LOOK; inking = CHIBI_LOOK; shadeFlip = !!flip;
   try { drawChar(role, v[0], v[1], {
-    pose, face, anim, side, flip, walk4, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k: p.k * P.cs,
-    status: st, sleepy: atDesk && st === 'idle',
+    pose, face, anim, side, flip, walk4, bow, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k: p.k * P.cs,
+    status: st, emo,
     speak: !!(ch && ch.speak), look: ch ? ch.look : (a.react && performance.now() < a.react.until ? a.react.look : 0), // a glance up at him (interact.js)
     laugh: !!(ch && ch.laugh), nod: !!(ch && ch.nod),
   }, a); } finally { shading = false; inking = false; } // the flat helpers are for everything else on the page
@@ -121,7 +135,7 @@ function drawOverlays(cssW) {
     if (d.status === 'working') bubbles.push(() => queueBadge(bx, y, bubble(d.activity || 'working', bx, y, '#2f6fe0'), a.id));
     else if (d.status === 'waiting') bubbles.push(() => queueBadge(bx, y, bubble(d.activity || 'waiting', bx, y, '#d99a0b', '!', (reduced || Math.floor(animT / 500) % 2 === 0) ? 1 : 0.25, '#a86a00'), a.id));
     else if (d.status === 'done') bubbles.push(() => queueBadge(bx, y, bubble(d.activity || 'done', bx, y, '#1f9d55', '✓', 1, '#157a40'), a.id));
-    else if (d.status === 'idle') {
+    else if (d.status === 'idle' && a.id !== MAIN_ID && !awakeActive(a.wakeUntil, performance.now())) { // the floating z is for the others: AlifGunadi does not sleep at his desk
       draws.push(() => {
         const zf = reduced ? 0.3 : (animT / 900 + a.seed) % 1;
         ctx.globalAlpha = 1 - zf;
@@ -247,13 +261,14 @@ function render(t) {
   safe(() => drawFlights(performance.now()));
   drawOverlays(cssW);
   safe(drawHoverTip);
+  if (charPopOpen) placeCharPopover(); // the pop-up above a character follows it (popover.js); nothing while none is open
 }
 
 // Render loop: runs only while the page is visible. With reduced motion nothing animates, so it draws on demand
 // (a state change, resize, pointer move) plus a slow tick for the idle-to-lounge timer. When no agent is working
-// or walking the animation is light, so it is drawn at about 30 fps; otherwise at most about 60 fps.
+// or walking the animation is light (the people are bitmaps that change four times a second), so it is drawn at about 10 fps; while something moves at about 30 fps.
 let rafId = 0, lastDraw = 0, dirty = true, lastBusy = true;
-const FRAME_MS_NOW = 15, FRAME_MS_BUSY = 30, FRAME_MS_IDLE = 45; // least time between two frames (a frame is drawn on the first display refresh after it)
+const FRAME_MS_NOW = 15, FRAME_MS_BUSY = 30, FRAME_MS_IDLE = 90; // least time between two frames (a frame is drawn on the first display refresh after it)
 function requestRender() {
   dirty = true;
   if (!booted) return;
@@ -266,7 +281,7 @@ function renderNow() {
   frame(performance.now());
 }
 function isBusy() {
-  for (const a of agents.values()) if (a.dir !== 0 || a.st) return true; // walking; a character that only types at its desk is drawn at the slow rate
+  for (const a of agents.values()) if (a.dir !== 0 || a.st || bowActive(a.bowAt, performance.now())) return true; // walking; a character that only types at its desk is drawn at the slow rate
   return pet.moving || !!pet.ride || flights.length > 0 || emotes.size > 0 || pet.joy > performance.now() || petCareActive(performance.now());
 }
 function frame(t) {
@@ -274,7 +289,7 @@ function frame(t) {
   if (!booted || document.hidden) return;
   applyPending();
   if (reduced && !dirty) return;
-  // ~30 fps while something moves (a click, a resize or a state change draws at once), ~20 fps when nothing does
+  // ~30 fps while something moves (a click, a resize or a state change draws at once), ~10 fps when nothing does
   if (!reduced && t - lastDraw < (dirty ? FRAME_MS_NOW : lastBusy ? FRAME_MS_BUSY : FRAME_MS_IDLE)) { rafId = requestAnimationFrame(frame); return; }
   dirty = false;
   lastDraw = t;

@@ -433,32 +433,22 @@ async function main() {
       return `server pid ${pidBefore} -> ${listenerPid(TEST_PORT)}`;
     });
 
-    await test('T09 Stop button: server stops, window stays open with notice', async () => {
+    await test('T09 F5 while server is down shows no error page; app returns by itself when server starts', async () => {
       expectNetErrors = true;
-      await cdp.eval(`document.getElementById('btn-stop').click(); true`);
-      await waitFor(() => cdp.eval(`document.getElementById('conn').textContent === 'stopped'`), 5000, 'status stopped');
+      killServer();
       await waitFor(async () => !(await serverUp()), 5000, 'server down');
-      assert(fs.existsSync(MARKER), 'stop marker missing');
-      const notice = await cdp.eval(`document.getElementById('notice').textContent`);
-      assert(/Server stopped/.test(notice), `notice: ${notice}`);
-      assert(appPids().length === 1, 'app closed');
-      return 'status "stopped", marker written, app still open';
-    });
-
-    await test('T10 F5 while server is down shows no error page; app returns by itself when server starts', async () => {
       await cdp.send('Page.reload', { ignoreCache: true });
       // Chromium's error page (chrome-error://) must never show; the host swaps in a blank page with the office background.
       await waitFor(() => cdp.eval(`!location.href.startsWith('${ORIGIN}') && !location.href.startsWith('chrome-error') && document.readyState === 'complete'`), 8000, 'offline background page');
       const errorPage = await cdp.eval(`document.body.innerText.trim()`);
       assert(errorPage === '', `visible text while offline: ${errorPage.slice(0, 80)}`);
       ensureServer();
-      assert(!fs.existsSync(MARKER), 'marker not cleared by ensure-server');
       await waitFor(() => cdp.eval(`location.origin === '${ORIGIN}' && document.readyState === 'complete' && document.getElementById('conn').textContent === 'live'`), 15000, 'back to live');
       expectNetErrors = false;
       return 'blank background while down, live again without user action';
     });
 
-    await test('T11 server auto-stop/crash: page reconnects on its own (no reload)', async () => {
+    await test('T10 server auto-stop/crash: page reconnects on its own (no reload)', async () => {
       await cdp.eval(`window.__noReload = 1; true`);
       expectNetErrors = true;
       killServer();
@@ -470,7 +460,7 @@ async function main() {
       return 'reconnecting... -> live, same page';
     });
 
-    await test('T12 close window: app exits, server keeps running, bounds saved', async () => {
+    await test('T11 close window: app exits, server keeps running, bounds saved', async () => {
       cdp.close();
       ps(`(Get-Process -Name AlifGunadiOffice | Select-Object -First 1).CloseMainWindow() | Out-Null`);
       await waitFor(() => appPids().length === 0, 8000, 'app exited');
@@ -479,7 +469,7 @@ async function main() {
       return `server still up; ${fs.readFileSync(WINDOW_JSON, 'utf8')}`;
     });
 
-    await test('T13 relaunch: window opens at saved size and position', async () => {
+    await test('T12 relaunch: window opens at saved size and position', async () => {
       const saved = JSON.parse(fs.readFileSync(WINDOW_JSON, 'utf8'));
       launchApp();
       cdp = await Cdp.connect(CDP_APP, ORIGIN);
@@ -489,6 +479,18 @@ async function main() {
       assert(rect[0] === saved.X && rect[1] === saved.Y && rect[2] === saved.Width && rect[3] === saved.Height,
         `window ${rect} vs saved ${saved.X},${saved.Y},${saved.Width},${saved.Height}`);
       return `restored at ${rect.join(',')}`;
+    });
+
+    await test('T13 Exit button: server stops and the window closes by itself', async () => {
+      expectNetErrors = true;
+      await cdp.eval(`document.getElementById('btn-stop').click(); true`);
+      await waitFor(async () => !(await serverUp()), 5000, 'server down');
+      assert(fs.existsSync(MARKER), 'stop marker missing');
+      await waitFor(() => appPids().length === 0, 8000, 'app closed itself (WindowCloseRequested)');
+      ensureServer();
+      assert(!fs.existsSync(MARKER), 'marker not cleared by ensure-server');
+      expectNetErrors = false;
+      return 'server down, marker written, window gone; ensure-server clears the marker';
     });
 
     await test('T14 no page exceptions, no unexpected console errors, no host errors', async () => {

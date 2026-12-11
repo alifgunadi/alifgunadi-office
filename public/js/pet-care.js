@@ -3,7 +3,7 @@
 // ---------- the dragon as a target: click it (or choose it from the list) to open its card, then pet it or feed it ----------
 // It is beside him all the time, so nothing needs to walk: the dragon answers in a bubble, hops and wags its tail for a moment. Not while
 // he rides it. Rules and texts: pet-care-logic.js. Nothing changes a desk or a status and nothing is sent to the server.
-// Needs pet.js, control.js (hitTest), overlays.js, agent-card.js.
+// Its card is a pop-up above the dragon (popover.js) and closes by itself after an action. Needs pet.js, control.js (hitTest), overlays.js, agent-card.js.
 
 const petCardEl = document.getElementById('pet-card');
 let petCare = null;          // { icon, text, t0, ttl } above the dragon
@@ -12,29 +12,29 @@ let petFed = [];             // the times it was fed
 let petCareCount = 0;        // makes the answers rotate
 
 // The dragon on the screen (css px) for clicks: a box around the body, nose to tail, a bit above the floor for the wings.
-function petHitBox() {
-  if (!pet.ready || pet.ride) return null;
+function petBox() {
+  if (!pet.ready) return null;
   const p = pj(pet.x, pet.y, 22 * PET_SCALE), w = 46 * PET_SCALE * P.K;
   return { x: p[0] * sc - w, y: p[1] * sc - w * 0.95, w: w * 2, h: w * 1.5 };
 }
+function petHitBox() { return pet.ride ? null : petBox(); } // no clicks while he rides it; its card still follows it (petBox)
 
 function petCardOpen() { return !!petCardEl && !petCardEl.hidden; }
 
-function openPetCard() {
+function openPetCard(fromKeyboard) {
   if (!petCardEl) return;
   if (typeof closeAgentCard === 'function') closeAgentCard();
   if (typeof closeReceptionCard === 'function') closeReceptionCard();
   const wasOpen = petCardOpen();
-  petCardEl.hidden = false;
+  petCardEl.hidden = false; // updatePetCard needs it shown; openCharPop measures and places it
   updatePetCard();
+  openCharPop(petCardEl, petBox, !!fromKeyboard);
   if (!wasOpen && typeof announce === 'function') announce('Detail dragon dibuka');
 }
 
 function closePetCard() {
   if (!petCardEl) return;
-  const hadFocus = petCardEl.contains(document.activeElement);
-  petCardEl.hidden = true;
-  if (hadFocus) { const stage = document.querySelector('.stage'); if (stage) stage.focus(); }
+  closeCharPop(petCardEl);
 }
 
 // The rest chip: "Istirahat" while it follows him, "Ikut Alif" while it lies down.
@@ -63,6 +63,10 @@ function careForPet(actionId) {
   const text = petCareReply(actionId, full, ++petCareCount), icon = petCareIcon(actionId, full);
   petCare = { icon, text, t0: now, ttl: PET_CARE_MS };
   petCareLast = now;
+  if (!full) noteRelation('pet', 'pet', actionId); // relationship points under the key 'pet' (relation.js; no UI for it yet)
+  const act = petCareActionById(actionId);
+  logChat(MAIN_ID, CHATLOG_PET, 'action', act.icon + ' ' + act.label); // Obrolan tab (chatlog.js)
+  logChat(CHATLOG_PET, MAIN_ID, 'reply', text);
   if (!full && !pet.rest) pet.joy = now + (reduced ? 0 : PET_JOY_MS); // a sleeping dragon does not hop
   announce('Dragon: ' + text);
   updatePetCard();
@@ -79,6 +83,9 @@ function toggleRest(now) {
   const text = petCareReply(id, false, ++petCareCount);
   petCare = { icon: petCareIcon(id, false), text, t0: now, ttl: PET_CARE_MS };
   petCareLast = now;
+  const rest = petCareActionById('rest');
+  logChat(MAIN_ID, CHATLOG_PET, 'action', waking ? PET_WAKE_ICON + ' ' + PET_WAKE_LABEL : rest.icon + ' ' + rest.label); // Obrolan tab (chatlog.js)
+  logChat(CHATLOG_PET, MAIN_ID, 'reply', text);
   announce('Dragon: ' + text);
   updatePetCard();
   requestRender();
@@ -113,7 +120,7 @@ if (petCardEl) {
   document.getElementById('pet-card-close').addEventListener('click', closePetCard);
   petCardEl.addEventListener('click', (e) => {
     const b = e.target.closest ? e.target.closest('button[data-care]') : null;
-    if (b && !b.disabled) careForPet(b.dataset.care);
+    if (b && !b.disabled && careForPet(b.dataset.care)) closePetCard(); // like the Sims menu: the answer bubble above the dragon stays uncovered
   });
   const chips = document.getElementById('pet-card-chips');
   for (const x of PET_CARE_ACTIONS) {
@@ -129,7 +136,7 @@ if (petCardEl) {
   // a keyboard way in: the dragon is the last item of the list for screen readers
   const li = document.createElement('li');
   li.tabIndex = 0; li.textContent = 'Dragon: peliharaan AlifGunadi';
-  li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPetCard(); } });
+  li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPetCard(true); } });
   const list = document.getElementById('agent-list');
   if (list) list.append(li);
 }

@@ -356,18 +356,19 @@ canvas {
   gap: var(--space-3);
 }
 
-/* Folding the camera card (desktop only: below 1100px it is one bar that does not fold): the body shrinks and fades, the card narrows to a chip, the
-   title and the camera icon trade places and the arrow turns over. Reduced motion switches the transitions off (see the end of this file). */
+/* Folding the camera card (desktop only: below 1100px it is one bar that does not fold): the body hides and the card turns into a chip, the title and the
+   camera icon trade places and the arrow turns over. The size changes at once and only opacity and the arrow's transform are animated: animating
+   width/padding/max-height re-lays out and re-paints the shadowed card every frame (measured about 3x the GPU and renderer time of this).
+   Reduced motion switches the transitions off (see the end of this file). */
 @media (min-width: 1101px) {
-  .camera-card { transition: width .22s ease, padding .22s ease, border-radius .22s ease, gap .22s ease; }
   .camera-card.is-min { width: 150px; gap: 0; }
-  #camera-body { max-height: 240px; overflow: hidden; opacity: 1; transition: max-height .22s ease, opacity .18s ease, visibility 0s; }
-  .camera-card.is-min #camera-body { max-height: 0; opacity: 0; visibility: hidden; transition: max-height .22s ease, opacity .12s ease, visibility 0s .22s; }
-  .camera-card .camera-title { display: block; max-width: 80px; overflow: hidden; white-space: nowrap; transition: max-width .22s ease, opacity .15s ease; }
-  .camera-card.is-min .camera-title { display: block; max-width: 0; opacity: 0; }
-  .camera-card .camera-icon { display: block; width: 0; opacity: 0; transition: width .22s ease, opacity .15s ease; }
+  #camera-body { opacity: 1; transition: opacity .15s ease; }
+  .camera-card.is-min #camera-body { max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; }
+  .camera-card .camera-title { display: block; max-width: 80px; overflow: hidden; white-space: nowrap; }
+  .camera-card.is-min .camera-title { max-width: 0; opacity: 0; }
+  .camera-card .camera-icon { display: block; width: 0; opacity: 0; }
   .camera-card.is-min .camera-icon { width: 16px; opacity: 1; }
-  #camera-min svg { transition: transform .22s ease; }
+  #camera-min svg { transition: transform .15s ease; }
   .camera-card.is-min #camera-min svg { transform: rotate(180deg); }
 }
 
@@ -518,6 +519,86 @@ aside {
   background: var(--color-wash);
   color: var(--color-ink);
   font-weight: 700;
+}
+
+/* "Obrolan" tab: the transcript between him and the characters (chatlog.js). His lines on the right, the others' on the left. */
+.chat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.chat-title {
+  margin: 0;
+  font-size: var(--fs-12);
+  line-height: var(--lh-16);
+  font-weight: 700;
+  color: var(--color-muted);
+}
+
+#chat-log {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-1);
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+}
+
+.chat-turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.chat-line {
+  max-width: 88%;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-12);
+  font-size: var(--fs-13);
+  line-height: var(--lh-20);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;
+}
+
+.chat-line--me {
+  align-self: flex-end;
+  background: var(--color-running-bg);
+  border-bottom-right-radius: var(--radius-4);
+}
+
+.chat-line--them {
+  align-self: flex-start;
+  background: var(--color-wash);
+  border-bottom-left-radius: var(--radius-4);
+}
+
+.chat-line[data-kind="action"] .chat-text,
+.chat-line[data-kind="order"] .chat-text {
+  font-weight: 700;
+}
+
+.chat-meta {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--fs-12);
+  line-height: var(--lh-16);
+}
+
+.chat-who {
+  padding: 0 var(--space-2);
+  border-left: 4px solid var(--color-ink);
+  font-weight: 800;
+}
+
+.chat-time {
+  color: var(--color-muted);
 }
 
 .sr-only {
@@ -1128,25 +1209,36 @@ html.reduce-motion *::after {
   color: var(--color-muted);
 }
 
-/* ---- the agent card (click a desk): bottom left of the stage, clear of the legend, the camera and the minimap */
-.agent-card {
+/* ---- the pop-up above a character (popover.js): the agent actions, the dragon's card, the receptionist's card.
+   .char-pop is only the place (popover.js writes its transform); the panel inside animates in, and the tail points at the head.
+   The page-wide reduced-motion rules above switch the animation off. */
+.char-pop {
   position: absolute;
-  left: var(--stage-inset);
-  bottom: calc(var(--stage-inset) + var(--stage-sb));
-  max-height: calc(100% - 2 * var(--stage-inset));
-  min-height: 0;
+  left: 0;
+  top: 0;
+  z-index: 6; /* over the strips and cards of the stage (z-index 5) and under the bottom sheet (30) */
   width: 272px;
   max-width: calc(100% - 2 * var(--stage-inset));
+}
+.char-pop.is-unplaced { visibility: hidden; }
+.char-pop-panel {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  padding: var(--space-3);
   background: var(--color-paper);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-16);
   box-shadow: var(--shadow-float);
-  overflow: hidden;
+  animation: char-pop-in .12s ease-out;
 }
-.agent-card[hidden] { display: none; }
+.char-pop[data-side="above"] .char-pop-panel { transform-origin: 50% 100%; }
+.char-pop[data-side="below"] .char-pop-panel { transform-origin: 50% 0; }
+@keyframes char-pop-in { from { opacity: 0; transform: translateY(4px) scale(.96); } }
+.char-pop-tail { position: absolute; left: 50%; width: 12px; height: 12px; margin-left: -6px; background: var(--color-paper); border: 1px solid var(--color-line); transform: rotate(45deg); }
+.char-pop[data-side="above"] .char-pop-tail { bottom: -7px; border-top: 0; border-left: 0; }
+.char-pop[data-side="below"] .char-pop-tail { top: -7px; border-bottom: 0; border-right: 0; }
 .pet-card-dot { background-color: #5d2434; }
 .reception-card-dot { background-color: #9f1239; }
 .agent-card-head { display: flex; align-items: center; gap: var(--space-2); }
@@ -1163,6 +1255,11 @@ html.reduce-motion *::after {
 
 /* ---- the Status tab: the AlifGunadi card, then one card per agent; the open one unfolds with its log and actions */
 #panel-status { overflow-y: auto; gap: var(--space-3); scrollbar-width: thin; }
+.rel-chip { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); font-size: var(--fs-12); font-weight: 700; color: var(--color-muted); white-space: nowrap; }
+.rel-chip[hidden] { display: none; }
+.rel-chip[data-tier="0"] .rel-heart { color: var(--color-muted); }
+.rel-chip:not([data-tier="0"]) .rel-heart { color: var(--color-danger-fg); }
+.relation-top { margin: var(--space-1) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--fs-12); color: var(--color-ink); }
 .status-heading { margin: var(--space-2) 0 0; font-size: var(--fs-12); font-weight: 800; color: var(--color-muted); }
 .agent-cards { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
 .agent-row { background: var(--color-paper); border: 1px solid var(--color-line); border-radius: var(--radius-12, 12px); overflow: hidden; }
@@ -1185,43 +1282,51 @@ html.reduce-motion *::after {
 .agent-card-chips[hidden] { display: none; }
 .agent-card-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .agent-card-chips .chip:disabled { color: var(--color-disabled-fg); cursor: default; }
+/* ---- the right-click menu of the stage (stage-menu.js): placed with a transform like .char-pop, rows are the gear menu's .menu-item (44px high) */
+.stage-menu {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 7; /* over the char-pop (6), under the bottom sheet (30) */
+  width: 300px;
+  max-width: calc(100% - 2 * var(--stage-inset));
+  margin: 0;
+  padding: var(--space-2);
+  list-style: none;
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-16);
+  box-shadow: var(--shadow-float);
+  /* The place is the element's own transform (stage-menu.js), so the animation must not touch `transform`: it uses the separate opacity, scale and
+     translate properties, growing out of the corner at the pointer. Opening is a little slower than closing. */
+  transform-origin: 0 0;
+  animation: stage-menu-in .14s cubic-bezier(.2, .8, .2, 1);
+}
+.stage-menu.is-closing { pointer-events: none; animation: stage-menu-out .08s ease-in forwards; }
+@keyframes stage-menu-in { from { opacity: 0; scale: .94; translate: 0 -4px; } }
+@keyframes stage-menu-out { to { opacity: 0; scale: .98; } }
+.stage-menu:focus { outline: none; }
+.stage-menu .menu-item { justify-content: flex-start; gap: var(--space-2); padding-top: var(--space-2); padding-bottom: var(--space-2); }
+.stage-menu .menu-item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.stage-menu-icon { flex: none; }
+.stage-menu-text { display: flex; flex-direction: column; min-width: 0; }
+.stage-menu-why { font-size: var(--fs-12); font-weight: 600; color: var(--color-muted); }
+.stage-menu-why[hidden] { display: none; }
+.stage-menu .menu-item[aria-disabled="true"] { color: var(--color-disabled-fg); cursor: default; }
+.stage-menu .menu-item[aria-disabled="true"]:hover { background: transparent; }
+.stage-menu-sep { height: 1px; margin: var(--space-1) 0; background: var(--color-line); }
+.stage-menu-sep[hidden] { display: none; }
 @media (max-width: 1100px) {
   .dock { right: var(--space-4); bottom: var(--space-4); } /* the camera bar has no gutter offset at these widths */
-  .agent-card { left: var(--space-4); max-width: calc(100% - 2 * var(--space-4)); } /* the AlifGunadi card is hidden here: the corner is the card's */
 }
 @media (max-width: 900px) {
   .dock { display: contents; } /* the minimap is hidden here; the card is placed on its own below */
-  /* on a phone the card is a row of the stage, between the floor and the desk chips, so it hides no desk (the floor is far shorter than the stage) */
-  .agent-card {
-    position: static;
-    flex: none;
-    width: auto;
-    max-width: none;
-    max-height: none;
-    margin: 0 var(--space-3) var(--space-2);
-    padding: var(--space-3);
-    box-shadow: var(--shadow-card);
-  }
   .agent-card-log { max-height: calc(4 * var(--lh-16) + 3 * var(--space-1)); }
-  .agent-card .icon-btn--sm { --size: var(--ctl-44); }
-  .agent-card .chip { height: var(--ctl-44); }
+  .char-pop .icon-btn--sm { --size: var(--ctl-44); }
   .agent-card-tab { height: var(--ctl-44); }
 }
-@media (max-width: 900px) and (orientation: landscape) and (max-height: 500px) {
-  /* a phone on its side: the stage is too short for a row, so a small card in the corner */
-  .agent-card {
-    position: absolute;
-    top: var(--space-3);
-    right: var(--space-4);
-    left: auto;
-    bottom: auto;
-    width: min(280px, 45%);
-    margin: 0;
-    max-height: calc(100% - 2 * var(--space-3));
-    box-shadow: var(--shadow-float);
-    overflow-y: auto;
-  }
-  .agent-card-log { max-height: none; }
+@media (pointer: coarse), (any-pointer: coarse) {
+  .agent-card-tab { height: var(--ctl-44); }
 }
 
 /* ---- the replay bar (while the recent activity is played again): top middle of the stage */
