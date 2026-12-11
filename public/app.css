@@ -583,6 +583,7 @@ aside {
 }
 
 #chat-log {
+  position: relative; /* the containing block of the hidden times (.chat-time): without it they sit outside this scroller and make the page scroll */
   flex: 1;
   min-height: 0;
   display: flex;
