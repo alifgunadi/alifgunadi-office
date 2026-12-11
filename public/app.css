@@ -1416,12 +1416,22 @@ html.reduce-motion *::after {
 }
 
 .today {
-  margin: 0 0 var(--space-3);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-8);
-  background: var(--color-wash);
+  margin: 0;
+  padding: 10px var(--space-3);
   color: var(--color-muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-12);
+  line-height: var(--lh-16);
+  font-weight: 700;
+}
+
+/* the log panel of the design (desktop): a framed box the full width of the side panel, down to its bottom edge */
+@media (min-width: 1101px) {
+  #panel-activity {
+    margin: 0 calc(-1 * var(--space-3)) calc(-1 * var(--space-3));
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-12) var(--radius-12) 0 0;
+    overflow: hidden;
+  }
 }
 .today[hidden] { display: none; }
 

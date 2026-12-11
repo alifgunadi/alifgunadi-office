@@ -312,7 +312,7 @@ async function main() {
       launchApp();
       cdp = await Cdp.connect(CDP_APP, ORIGIN);
       await watchPage(cdp, 'app');
-      await waitFor(() => cdp.eval(`document.getElementById('conn').textContent === 'live'`), 15000, 'status live');
+      await waitFor(() => cdp.eval(`document.getElementById('conn').textContent === 'connected'`), 15000, 'status live');
       appPid = appPids()[0];
       assert(await serverUp(), 'server not answering');
       const title = await cdp.eval('document.title');
@@ -380,7 +380,7 @@ async function main() {
       edgeProc.unref();
       const edge = await Cdp.connect(CDP_EDGE, ORIGIN);
       await watchPage(edge, 'edge');
-      await waitFor(() => edge.eval(`document.getElementById('conn').textContent === 'live'`), 15000, 'edge live');
+      await waitFor(() => edge.eval(`document.getElementById('conn').textContent === 'connected'`), 15000, 'edge live');
       const [a, b] = await Promise.all([parityShot(cdp, dpr), parityShot(edge, dpr)]);
       edge.close();
       const pa = decodePng(a);
@@ -413,7 +413,7 @@ async function main() {
       const minRam = measureRam(appPid, 5);
       showWindow(9); // SW_RESTORE
       await waitFor(() => cdp.eval(`document.visibilityState === 'visible'`), 5000, 'page visible after restore');
-      await waitFor(() => cdp.eval(`document.getElementById('conn').textContent === 'live'`), 5000, 'still live after restore');
+      await waitFor(() => cdp.eval(`document.getElementById('conn').textContent === 'connected'`), 5000, 'still live after restore');
       fs.writeFileSync(path.join(ROOT, 'desktop', 'tools', 'out', 'ram.json'), JSON.stringify({ app: appRam, appMinimized: minRam, edgeApp: edgeRam }, null, 2));
       // Gate: never heavier than the same page in a dedicated Edge app window (PRD B2).
       // The 150 MB figure in the PRD was an estimate; the only flags that reach it change pixels (see research 04).
@@ -428,7 +428,7 @@ async function main() {
       await cdp.eval(`document.getElementById('btn-restart').click(); true`);
       await waitFor(() => listenerPid(TEST_PORT) && listenerPid(TEST_PORT) !== pidBefore, 15000, 'new server pid');
       await sleep(1000);
-      await waitFor(() => cdp.eval(`document.readyState === 'complete' && document.getElementById('conn').textContent === 'live'`), 15000, 'live after restart');
+      await waitFor(() => cdp.eval(`document.readyState === 'complete' && document.getElementById('conn').textContent === 'connected'`), 15000, 'live after restart');
       expectNetErrors = false;
       return `server pid ${pidBefore} -> ${listenerPid(TEST_PORT)}`;
     });
@@ -443,7 +443,7 @@ async function main() {
       const errorPage = await cdp.eval(`document.body.innerText.trim()`);
       assert(errorPage === '', `visible text while offline: ${errorPage.slice(0, 80)}`);
       ensureServer();
-      await waitFor(() => cdp.eval(`location.origin === '${ORIGIN}' && document.readyState === 'complete' && document.getElementById('conn').textContent === 'live'`), 15000, 'back to live');
+      await waitFor(() => cdp.eval(`location.origin === '${ORIGIN}' && document.readyState === 'complete' && document.getElementById('conn').textContent === 'connected'`), 15000, 'back to live');
       expectNetErrors = false;
       return 'blank background while down, live again without user action';
     });
@@ -454,7 +454,7 @@ async function main() {
       killServer();
       await waitFor(() => cdp.eval(`document.getElementById('conn').textContent === 'reconnecting...'`), 8000, 'reconnecting');
       ensureServer();
-      await waitFor(() => cdp.eval(`document.getElementById('conn').textContent === 'live'`), 15000, 'live again');
+      await waitFor(() => cdp.eval(`document.getElementById('conn').textContent === 'connected'`), 15000, 'live again');
       expectNetErrors = false;
       assert((await cdp.eval('window.__noReload')) === 1, 'page reloaded instead of reconnecting');
       return 'reconnecting... -> live, same page';
@@ -474,7 +474,7 @@ async function main() {
       launchApp();
       cdp = await Cdp.connect(CDP_APP, ORIGIN);
       await watchPage(cdp, 'app2');
-      await waitFor(() => cdp.eval(`document.getElementById('conn').textContent === 'live'`), 15000, 'live');
+      await waitFor(() => cdp.eval(`document.getElementById('conn').textContent === 'connected'`), 15000, 'live');
       const rect = ps(`Add-Type -Namespace W2 -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern System.IntPtr SetThreadDpiAwarenessContext(System.IntPtr c); [DllImport("user32.dll")] public static extern bool GetWindowRect(System.IntPtr h, out RECT r); public struct RECT { public int L, T, R, B; }'; $p = Get-Process -Name AlifGunadiOffice | Select-Object -First 1; [W2.U]::SetThreadDpiAwarenessContext([System.IntPtr]-4) | Out-Null; $r = New-Object W2.U+RECT; [W2.U]::GetWindowRect($p.MainWindowHandle, [ref]$r) | Out-Null; "$($r.L),$($r.T),$($r.R - $r.L),$($r.B - $r.T)"`).split(',').map(Number);
       assert(rect[0] === saved.X && rect[1] === saved.Y && rect[2] === saved.Width && rect[3] === saved.Height,
         `window ${rect} vs saved ${saved.X},${saved.Y},${saved.Width},${saved.Height}`);

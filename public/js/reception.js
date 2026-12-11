@@ -38,7 +38,7 @@ function drawReceptionist(s) {
   shading = SMOOTH_SHADING && !CHIBI_LOOK; inking = CHIBI_LOOK; shadeFlip = false;
   try {
     drawChar(RECEPTIONIST, v[0], v[1], {
-      pose: 'sit', face: 'front', anim: typing ? 'type' : null, side: false, flip: false, walk4: false, ph: 0, t: animT, seed: a.seed, k: s.k * P.cs,
+      pose: 'sit', face: 'front', anim: typing ? 'type' : null, side: false, flip: false, walk4: false, ph: 0, t: animT, seed: a.seed, k: s.k * P.cs * AWAY_SCALE,
       status: typing ? 'working' : 'idle', emo: talking ? Emotion.HAPPY : typing ? Emotion.FOCUSED : Emotion.NEUTRAL, speak: talking, look, laugh: false, nod: false,
     }, a);
   } finally { shading = false; inking = false; }

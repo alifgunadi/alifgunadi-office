@@ -60,7 +60,7 @@ module.exports = [
       await click(page, 'camera-min');
       await page.evaluate('location.reload(); true');
       await page.sleep(1500);
-      await page.waitFor(`document.getElementById('conn') && document.getElementById('conn').textContent === 'live'`, 15000);
+      await page.waitFor(`document.getElementById('conn') && document.getElementById('conn').textContent === 'connected'`, 15000);
       assert.equal(await readout(page), '130%');
       assert.equal(await val(page, `document.getElementById('camera').classList.contains('is-min')`), true);
     },
@@ -71,7 +71,7 @@ module.exports = [
       await val(page, `localStorage.setItem('alifgunadi-office.camera', '{"rot":9,"zoom":2,"walls":"x"}'); true`);
       await page.evaluate('location.reload(); true');
       await page.sleep(1500);
-      await page.waitFor(`document.getElementById('conn') && document.getElementById('conn').textContent === 'live'`, 15000);
+      await page.waitFor(`document.getElementById('conn') && document.getElementById('conn').textContent === 'connected'`, 15000);
       assert.equal(await readout(page), '100%');
       await val(page, `localStorage.removeItem('alifgunadi-office.camera'); true`);
     },

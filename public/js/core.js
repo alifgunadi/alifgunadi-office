@@ -10,6 +10,7 @@ const WH = 22, WL = 8, WF = 6, WG = 24; // wall heights: tall, lowered back wall
 const WX = 52;                           // wide floor plan: the two outer back walls (with windows)
 const PLAN_W = 1275, PLAN_H = 1000;      // wide floor plan (without the Guests room): the rooms are as wide as in the design
 const SEAT = 12;                         // seat height of chairs and sofa cushions
+const AWAY_SCALE = 0.8;                  // a person away from the desk (walking, in the lounge) and the receptionist: 32 x 48 against 40 x 60 at a desk (the design)
 const GX_OFF = 24;                       // stacked layouts: walking gutter offset inside each zone
 const WALK_SPEED = 140, MAX_TRIP_S = 3.5, STRIDE = 0.09;
 const IDLE_TO_LOUNGE_MIN = 10;           // minutes an agent must stay idle before it leaves its desk for the lounge
