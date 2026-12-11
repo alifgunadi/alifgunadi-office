@@ -57,7 +57,7 @@ function openAgentCard(id, fromKeyboard) {
   if (!cardList || !agentPopEl || !id) return;
   if (typeof closePetCard === 'function') closePetCard(); // one card at a time
   if (typeof closeReceptionCard === 'function') closeReceptionCard();
-  if (id === MAIN_ID) { closeAgentCard(); return; } // nobody waves at himself
+  if (id === MAIN_ID || (deskMap.get(id) || {}).placeholder) { closeAgentCard(); return; } // nobody waves at himself, nobody sits at the empty "Tamu" desk
   const wasOpen = cardId === id;
   cardId = id;
   updateAgentPop();
@@ -111,7 +111,7 @@ function updateAgentCard() {
   const now = Date.now(), log = serverState ? serverState.log : [];
   const ids = [];
   for (const [id, desk] of deskMap) {
-    if (id === MAIN_ID) continue; // AlifGunadi has the card above the list
+    if (id === MAIN_ID || desk.placeholder) continue; // AlifGunadi has the card above the list; nobody sits at the empty "Tamu" desk
     ids.push(id);
     let r = cardRows.get(id);
     if (!r) { r = makeCardRow(id); cardRows.set(id, r); }

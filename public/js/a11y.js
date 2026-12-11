@@ -23,6 +23,7 @@ function syncAgentList(list) {
   const keep = new Set();
   let prev = null;
   for (const d of list) {
+    if (d.placeholder) continue; // nobody to visit at the empty "Tamu" desk
     keep.add(d.id);
     let li = listItems.get(d.id);
     if (!li) {
