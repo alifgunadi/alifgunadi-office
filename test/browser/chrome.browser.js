@@ -29,7 +29,7 @@ module.exports = [
         title: document.querySelector('.topbar h1').textContent, conn: document.getElementById('conn').textContent,
         buttons: [...document.querySelectorAll('.topbar button')].filter((b) => b.getClientRects().length).map((b) => b.id),
         hidden: document.getElementById('gear-pop').hidden, exp: document.getElementById('btn-settings').getAttribute('aria-expanded') })`));
-      assert.equal(r.title, "ALIF'S OFFICE");
+      assert.equal(r.title, 'ALIFGUNADI OFFICE');
       assert.equal(r.conn, 'live');
       assert.deepEqual(r.buttons, ['btn-settings'], 'the bar shows only the gear at 1440');
       assert.deepEqual([r.hidden, r.exp], [true, 'false']);
