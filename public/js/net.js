@@ -111,6 +111,7 @@ function rebuildDesks() {
     const prevDeskMap = deskMap;
     deskMap = new Map(desks.map((d) => [d.id, d]));
     noteFlights(prevDeskMap, deskMap); // a paper plane for a desk that starts or finishes work (flights.js)
+    noteFailMoods(desks); // a sad face for a while where the work ended on a failure (scene.js)
     // Rebuild the layout only when the set of desks changes; status updates just feed the animation.
     const sig = desks.map((d) => d.id).join('|');
     if (sig !== idSig) { idSig = sig; layoutDirty = true; }

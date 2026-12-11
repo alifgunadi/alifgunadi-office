@@ -62,6 +62,30 @@ describe('emotionOf', () => {
   });
 });
 
+describe('failEndOf', () => {
+  const end = (log, id) => { ctx.log = log; ctx.id = id; return run('failEndOf(log, id)'); };
+  const e = (t, desk, status, text) => ({ t, desk, status, text });
+  it('a failed turn is the end of the work', () => {
+    assert.equal(end([e(1, 'main', 'working', 'Read app.js'), e(2, 'main', 'done', 'turn failed')], 'main'), 2);
+  });
+  it('a failed tool right before the desk is done or idle ends the work on a failure', () => {
+    assert.equal(end([e(1, 'lead-qa', 'working', 'Bash failed'), e(5, 'lead-qa', 'done', 'task finished')], 'lead-qa'), 5);
+    assert.equal(end([e(1, 'lead-qa', 'working', 'Bash failed'), e(6, 'lead-qa', 'idle', 'idle')], 'lead-qa'), 6);
+    assert.equal(end([e(3, 'lead-qa', 'working', 'Bash failed')], 'lead-qa'), 3, 'nothing logged after the failure');
+  });
+  it('a failure the agent went on from is not the end, and other desks do not count', () => {
+    assert.equal(end([e(1, 'lead-qa', 'working', 'Bash failed'), e(2, 'lead-qa', 'working', 'Edit app.js'), e(3, 'lead-qa', 'done', 'task finished')], 'lead-qa'), 0);
+    assert.equal(end([e(1, 'lead-qa', 'working', 'Bash failed'), e(2, 'main', 'done', 'turn finished'), e(3, 'lead-qa', 'done', 'task finished')], 'lead-qa'), 3);
+    assert.equal(end([e(1, 'main', 'done', 'turn failed')], 'lead-qa'), 0);
+    assert.equal(end([e(1, 'lead-qa', 'done', 'task finished')], 'lead-qa'), 0);
+  });
+  it('gives 0 on garbage without throwing', () => {
+    for (const bad of [undefined, null, 'x', {}, [null, 4, 'x'], [{ desk: 'main', text: 'turn failed' }], [{ t: NaN, desk: 'main', text: 'turn failed' }]]) assert.equal(end(bad, 'main'), 0);
+    assert.equal(run('failEndOf([{ t: 1, desk: "main", get text() { throw new Error("x"); } }], "main")'), 0);
+  });
+  it('a sad face lasts two minutes', () => assert.equal(run('FAIL_SAD_MS'), 120000));
+});
+
 describe('petEmotion', () => {
   it('sleeps when it rests, is happy when it hops, else plain, and rest beats joy', () => {
     assert.equal(run('petEmotion({ rest: true })'), E().SLEEPY);
