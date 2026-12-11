@@ -983,6 +983,8 @@ aside {
     /* extra room kept clear at the bottom for a browser toolbar that floats over the page (iPhone Safari); set by responsive.js */
     --bar-clear: 0px;
     --peek: calc(var(--peek-base) + var(--bar-clear));
+    /* how high the open sheet is: the room under the "Fokus ke meja" chips when there is enough (set by responsive.js), else half the screen */
+    --sheet-room: 50dvh;
   }
   .topbar {
     padding: var(--space-2) var(--space-4);
@@ -1121,7 +1123,7 @@ aside {
     right: 0;
     bottom: 0;
     z-index: 30;
-    height: min(var(--sheet-room, 50dvh), 440px); /* from just under the chips (responsive.js), else half the screen at most: the floor stays in sight */
+    height: min(var(--sheet-room), 440px); /* from just under the chips (responsive.js), else half the screen at most: the floor stays in sight */
     padding-top: 0;
     padding-bottom: var(--bar-clear);
     border-top: 1px solid var(--color-line);
