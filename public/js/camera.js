@@ -226,5 +226,6 @@ minimapEl.addEventListener('pointerdown', (e) => {
 // ---- start-up: restore the saved choices (the layout is built on the first frame)
 
 loadCamera();
-try { if (localStorage.getItem(CAMERA_MIN_KEY) === '1') setMinimized(true); } catch { /* storage blocked */ }
+// folded into the chip unless the user opened it (the design shows the chip)
+try { if (localStorage.getItem(CAMERA_MIN_KEY) !== '0') setMinimized(true); } catch { setMinimized(true); }
 syncCameraUi();
