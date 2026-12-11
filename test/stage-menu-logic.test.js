@@ -52,7 +52,7 @@ describe('stageMenuDisabled', () => {
   });
   it('gives every item of the menu a known order', () => {
     const items = JSON.parse(vm.runInContext('JSON.stringify(STAGE_MENU_ITEMS)', ctx));
-    assert.deepEqual(items.map((i) => i.id), ['all-lounge', 'all-ceo', 'main-ceo', 'all-back']);
+    assert.deepEqual(items.map((i) => i.id), ['all-lounge', 'all-ceo', 'all-back', 'main-ceo']);
     for (const i of items) assert.ok(!i.order || vm.runInContext(`orderById(${JSON.stringify(i.order)})`, ctx), i.id);
     assert.equal(call('stageMenuDisabled', 'zzz', [], true), 'Tidak dikenal');
   });

@@ -836,6 +836,18 @@ aside {
 .menu-item[aria-checked]::after { content: ""; width: 18px; height: 18px; border: 2px solid var(--color-control-border); border-radius: 4px; }
 .menu-item[aria-checked="true"]::after { background: var(--color-focus); border-color: var(--color-focus); }
 
+/* the gear menu of the design: 250px, rows of 40px with the text 16px in; a switch says its state in words, not with a box. The words are
+   left out of the accessible name (aria-checked says it). On a phone the motion choice and "Tentang" live in the menu of the bar. */
+#gear-pop { width: 250px; min-width: 0; max-height: none; padding: var(--space-2) 0; border-color: var(--color-line-strong); }
+#gear-pop .menu-item { min-height: 40px; padding: 0 var(--space-4); border-radius: 0; }
+#gear-pop .menu-item[aria-checked] { justify-content: flex-start; }
+#gear-pop .menu-item[aria-checked]::after { content: none; }
+#gear-pop .menu-item--state[aria-checked]::after { width: auto; height: auto; border: 0; border-radius: 0; background: none; }
+#gear-pop .menu-item--state[aria-checked="true"]::after { content: ": nyala" / ""; }
+#gear-pop .menu-item--state[aria-checked="false"]::after { content: ": mati" / ""; }
+@media (pointer: coarse), (any-pointer: coarse) { #gear-pop .menu-item { min-height: var(--ctl-44); } }
+@media (max-width: 900px) { #gear-pop .gear-wide { display: none; } }
+
 .menu-pop .confirm-row {
   display: flex;
   flex-direction: column;
@@ -1402,11 +1414,11 @@ html.reduce-motion *::after {
   width: 300px;
   max-width: calc(100% - 2 * var(--stage-inset));
   margin: 0;
-  padding: var(--space-2);
+  padding: var(--space-2) 0;
   list-style: none;
   background: var(--color-paper);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-16);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-12);
   box-shadow: var(--shadow-float);
   /* The place is the element's own transform (stage-menu.js), so the animation must not touch `transform`: it uses the separate opacity, scale and
      translate properties, growing out of the corner at the pointer. Opening is a little slower than closing. */
@@ -1417,16 +1429,17 @@ html.reduce-motion *::after {
 @keyframes stage-menu-in { from { opacity: 0; scale: .94; translate: 0 -4px; } }
 @keyframes stage-menu-out { to { opacity: 0; scale: .98; } }
 .stage-menu:focus { outline: none; }
-.stage-menu .menu-item { justify-content: flex-start; gap: var(--space-2); padding-top: var(--space-2); padding-bottom: var(--space-2); }
+/* the design: rows of 40px, the text 16px in, no icons, why an item is off on the same row at the right */
+.stage-menu .menu-item { justify-content: flex-start; gap: var(--space-2); min-height: 40px; padding: 0 var(--space-4); border-radius: 0; }
+@media (pointer: coarse), (any-pointer: coarse) { .stage-menu .menu-item { min-height: var(--ctl-44); } }
 .stage-menu .menu-item:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
-.stage-menu-icon { flex: none; }
-.stage-menu-text { display: flex; flex-direction: column; min-width: 0; }
+.stage-menu-icon { display: none; }
+.stage-menu-text { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-2); min-width: 0; }
 .stage-menu-why { font-size: var(--fs-12); font-weight: 600; color: var(--color-muted); }
 .stage-menu-why[hidden] { display: none; }
 .stage-menu .menu-item[aria-disabled="true"] { color: var(--color-disabled-fg); cursor: default; }
 .stage-menu .menu-item[aria-disabled="true"]:hover { background: transparent; }
-.stage-menu-sep { height: 1px; margin: var(--space-1) 0; background: var(--color-line); }
-.stage-menu-sep[hidden] { display: none; }
+.stage-menu-sep { display: none; } /* the design has one list without a line */
 @media (max-width: 1100px) {
   .dock { right: var(--space-4); bottom: var(--space-4); } /* the camera bar has no gutter offset at these widths */
 }
@@ -1449,10 +1462,13 @@ html.reduce-motion *::after {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  background: var(--color-paper);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-float);
+  width: 340px; /* the design: "Replay 12 / 40" on the left, the speed and Berhenti on the right, 44px high */
+  max-width: calc(100% - 2 * var(--stage-inset));
+  padding: 7px var(--space-3);
+  background: var(--color-card);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-12);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
   font-size: var(--fs-12);
   font-weight: 700;
   color: var(--color-ink);
@@ -1460,6 +1476,8 @@ html.reduce-motion *::after {
   z-index: 5;
 }
 .replay-bar[hidden] { display: none; }
+#replay-text { margin-right: auto; }
+#replay-speed { background: var(--color-wash); border-color: var(--color-chip-line); }
 @media (max-width: 900px) {
   .replay-bar { top: 64px; }
 }

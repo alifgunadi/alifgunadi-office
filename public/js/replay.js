@@ -17,7 +17,7 @@ function replayApply() {
   serverState = { ...replayLive, desks: replayDesks(replayLive.desks, replayEntries, replayIdx, now), log: replayEntries.slice(0, replayIdx + 1) };
   renderLog(serverState.log);
   rebuildDesks();
-  replayShow('Replay ' + replaySpeed + 'x · ' + (replayIdx + 1) + ' / ' + replayEntries.length);
+  replayShow('Replay ' + (replayIdx + 1) + ' / ' + replayEntries.length); // the speed is on its own button
 }
 
 function replayNext() {

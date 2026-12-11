@@ -8,7 +8,7 @@
 const RELATION_KEY = 'alifgunadi-office.relations';
 const RELATION_TOP_N = 3;
 const RELATION_RESET_ARM_MS = 4000;
-const RELATION_RESET_TEXT = 'Reset progres hubungan';
+const RELATION_RESET_TEXT = 'Reset hubungan';
 
 let relationState = relationNew();
 try { relationState = relationParse(localStorage.getItem(RELATION_KEY)); } catch { /* storage blocked */ }

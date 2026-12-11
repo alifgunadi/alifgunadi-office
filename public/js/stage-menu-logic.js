@@ -8,8 +8,8 @@
 const STAGE_MENU_ITEMS = [
   { id: 'all-lounge', order: 'lounge', icon: '\u{1F6CB}', label: 'Panggil semua istirahat ke pantry' },
   { id: 'all-ceo', order: 'ceo', icon: '\u{1F3E2}', label: 'Panggil semua ke ruang CEO' },
-  { id: 'main-ceo', order: '', icon: '\u{1F6B6}', label: 'Alif masuk ke ruang CEO' },
   { id: 'all-back', order: 'back', icon: '\u{1FA91}', label: 'Semua balik ke meja' },
+  { id: 'main-ceo', order: '', icon: '\u{1F6B6}', label: 'Alif masuk ke ruang CEO' },
 ];
 
 const STAGE_MENU_STAGGER_MS = 140;  // the answers above the characters start this much apart, so they do not all pop up in the same frame

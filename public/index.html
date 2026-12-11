@@ -19,11 +19,13 @@
     <div class="controls gear-wrap">
       <button id="btn-settings" class="icon-btn" type="button" aria-label="Pengaturan" title="Pengaturan" aria-haspopup="menu" aria-expanded="false" aria-controls="gear-pop"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM19.4 13.5a7.7 7.7 0 0 0 0-3l1.9-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-2.6-1.5L14 2.5h-4l-.4 2.5a7.6 7.6 0 0 0-2.6 1.5l-2.3-.9-2 3.4 1.9 1.5a7.7 7.7 0 0 0 0 3l-1.9 1.5 2 3.4 2.3-.9a7.6 7.6 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 2.6-1.5l2.3.9 2-3.4z"/></svg></button>
       <ul class="popover popover--menu menu-pop" id="gear-pop" role="menu" aria-label="Pengaturan" hidden>
-        <li role="none"><button class="menu-item" id="btn-alert" type="button" role="menuitemcheckbox" aria-checked="true" title="Tab title, sound and notification when an agent needs your approval or input">Alert saat butuh kamu</button></li>
-        <li role="none"><button class="menu-item" id="btn-replay" type="button" role="menuitemcheckbox" aria-checked="false" title="Play the recent activity again, faster">Putar ulang aktivitas</button></li>
-        <li role="none"><button class="menu-item" id="btn-reset-relations" type="button" role="menuitem" title="Delete the relationship progress with every character (asks for a second click)">Reset progres hubungan</button></li>
+        <li role="none"><button class="menu-item" id="btn-replay" type="button" role="menuitemcheckbox" aria-checked="false" title="Play the recent activity again, faster">Replay aktivitas</button></li>
+        <li role="none"><button class="menu-item menu-item--state" id="btn-alert" type="button" role="menuitemcheckbox" aria-checked="true" title="Tab title, sound and notification when an agent needs your approval or input">Alert &quot;butuh kamu&quot;</button></li>
+        <li role="none" class="gear-wide"><button class="menu-item menu-item--state" id="btn-motion" type="button" role="menuitemcheckbox" aria-checked="false" title="Less movement on the page (the system setting also counts)">Kurangi gerakan</button></li>
+        <li role="none"><button class="menu-item" id="btn-reset-relations" type="button" role="menuitem" title="Delete the relationship progress with every character (asks for a second click)">Reset hubungan</button></li>
+        <li role="none" class="gear-wide"><button class="menu-item" id="btn-about" type="button" role="menuitem">Tentang</button></li>
         <li role="none"><button class="menu-item" id="btn-restart" type="button" role="menuitem" title="Restart the server and reload this page">Restart</button></li>
-        <li role="none"><button class="menu-item is-danger" id="btn-stop" type="button" role="menuitem" title="Exit: stops the server until a new Claude Code session or start-office.ps1">Exit</button></li>
+        <li role="none"><button class="menu-item" id="btn-stop" type="button" role="menuitem" title="Exit: stops the server until a new Claude Code session or start-office.ps1">Exit</button></li>
       </ul>
     </div>
     <div class="menu-wrap">
@@ -44,7 +46,7 @@
         <div class="replay-bar" id="replay-bar" role="status" hidden>
           <span id="replay-text">Replay</span>
           <button class="btn btn--sm btn--secondary" id="replay-speed" type="button" aria-label="Kecepatan replay">10x</button>
-          <button class="btn btn--sm" id="replay-stop" type="button">Berhenti</button>
+          <button class="btn btn--sm btn--primary" id="replay-stop" type="button">Berhenti</button>
         </div>
         <section class="char-pop" id="pet-card" role="region" aria-labelledby="pet-card-title" hidden>
           <div class="char-pop-panel">
