@@ -97,7 +97,7 @@ body {
   font-weight: 700;
   border-radius: var(--radius-pill);
   color: var(--color-danger-fg);
-  background: var(--color-danger-bg);
+  background: #450a0a; /* the "disconnected" pill of the design */
 }
 
 #conn::before {
@@ -308,11 +308,11 @@ canvas {
   bottom: var(--space-6);
   transform: translateX(-50%);
   max-width: calc(100% - 2 * var(--space-6));
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--fs-13);
-  line-height: var(--lh-20);
+  padding: 10px var(--space-3); /* 36px high, as the toast of the design */
+  font-size: var(--fs-12);
+  line-height: var(--lh-16);
   font-weight: 700;
-  color: var(--color-paper);
+  color: var(--color-stage);
   background: var(--color-ink);
   border-radius: var(--radius-12);
   box-shadow: var(--shadow-float);
@@ -514,6 +514,10 @@ aside {
   color: var(--color-muted);
   text-align: center;
 }
+
+/* the empty Activity panel of the design: a framed box with the text in the middle */
+#activity-empty { display: flex; align-items: center; justify-content: center; min-height: 200px; margin: var(--space-5); padding: 0 var(--space-6); font-size: var(--fs-12); line-height: var(--lh-16); border: 1px solid var(--color-line); border-radius: var(--radius-12); }
+#activity-empty[hidden] { display: none; }
 
 #log {
   list-style: none;
@@ -1294,6 +1298,15 @@ html.reduce-motion *::after {
   color: var(--color-muted);
 }
 
+/* "Tentang" of the design: 420px, the pixel kicker in amber, the name, two paragraphs and "Tutup" at the bottom right */
+.dialog--about { width: min(420px, calc(100vw - 2 * var(--space-4))); border-color: var(--color-line-strong); }
+.dialog--about .dialog-form { gap: 0; padding: var(--space-6); }
+.dialog-kicker { margin: 0; font-family: var(--font-display); font-size: var(--fs-12); line-height: 15px; text-transform: uppercase; color: var(--color-focus); }
+.dialog--about h2 { margin: 13px 0 0; font-size: 20px; line-height: var(--lh-24); font-weight: 800; }
+.dialog--about .dialog-body { gap: var(--space-4); margin-top: var(--space-4); }
+.dialog--about .dialog-lead { font-size: var(--fs-13); font-weight: 600; color: var(--color-queued-fg); }
+.dialog-foot { display: flex; justify-content: flex-end; margin-top: var(--space-6); }
+
 /* ---- the pop-up above a character (popover.js): the agent actions, the dragon's card, the receptionist's card.
    .char-pop is only the place (popover.js writes its transform); the panel inside animates in, and the tail points at the head.
    The page-wide reduced-motion rules above switch the animation off. */
@@ -1324,7 +1337,7 @@ html.reduce-motion *::after {
 .char-pop-tail { position: absolute; left: 50%; width: 12px; height: 12px; margin-left: -6px; background: var(--color-paper); border: 1px solid var(--color-line); transform: rotate(45deg); }
 .char-pop[data-side="above"] .char-pop-tail { bottom: -7px; border-top: 0; border-left: 0; }
 .char-pop[data-side="below"] .char-pop-tail { top: -7px; border-bottom: 0; border-right: 0; }
-.pet-card-dot { background-color: #e0728d; }
+.pet-card-dot { background-color: #22c55e; } /* the design: green, it is always fine */
 .reception-card-dot { background-color: #9f1239; } /* her colour (RECEPTIONIST in roles.js), as the design */
 .agent-card-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
 .agent-card-head .rel-chip { order: 5; flex-basis: 100%; padding-left: 20px; }
@@ -1401,9 +1414,13 @@ html.reduce-motion *::after {
 .char-pop .agent-card-chips { gap: 6px; }
 .char-pop .agent-card-chips .chip { padding: 0 var(--space-4); border-color: var(--color-chip-line); }
 .char-pop-sub { margin: -7px 0 0; font-size: var(--fs-12); line-height: var(--lh-16); font-weight: 600; color: var(--color-muted); }
-#reception-card-says { padding: var(--space-2) var(--space-3); font-weight: 600; line-height: var(--lh-16); color: var(--color-ink); background: var(--color-wash); border-radius: var(--radius-12); }
-#reception-card-says:empty { display: none; }
-#reception-card-says + .agent-card-actions { margin-top: 5px; }
+#reception-card-says, .char-pop-says { margin: 0; padding: var(--space-2) var(--space-3); font-size: var(--fs-12); font-weight: 600; line-height: var(--lh-16); color: var(--color-ink); background: var(--color-wash); border-radius: var(--radius-12); }
+#reception-card-says:empty, .char-pop-says:empty { display: none; }
+#reception-card-says + .agent-card-actions, .char-pop-says + .agent-card-actions { margin-top: 5px; }
+.char-pop-says { padding: 14px var(--space-3); }
+.char-pop-says + .agent-card-actions { margin-top: 9px; }
+#pet-card .agent-card-chips .chip { padding: 0 10px; } /* the dragon's three chips share one row in the design */
+.char-pop-note { margin: -5px -6px 0 0; font-size: var(--fs-12); line-height: var(--lh-16); font-weight: 600; color: var(--color-disabled-fg); }
 .agent-card-chips .chip:disabled { color: var(--color-disabled-fg); cursor: default; }
 /* ---- the right-click menu of the stage (stage-menu.js): placed with a transform like .char-pop, rows are the gear menu's .menu-item (44px high) */
 .stage-menu {

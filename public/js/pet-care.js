@@ -37,8 +37,9 @@ function closePetCard() {
   closeCharPop(petCardEl);
 }
 
-// The rest chip: "Istirahat" while it follows him, "Ikut Alif" while it lies down.
-function petRestChipText() { return pet.rest ? PET_WAKE_ICON + ' ' + PET_WAKE_LABEL : '💤 Istirahat'; }
+// The rest chip: "Istirahat" while it follows him, "Ikut Alif" while it lies down (words only, as the chips of the design).
+function petRestChipText() { return pet.rest ? PET_WAKE_LABEL : 'Istirahat'; }
+let petLastReply = ''; // its last answer, shown in the card (the design)
 
 // Chips are off while he rides it (the dragon is in the air) and for a moment after each action.
 function updatePetCard() {
@@ -48,7 +49,9 @@ function updatePetCard() {
   const rest = petCardEl.querySelector('button[data-care="rest"]');
   if (rest) { rest.textContent = petRestChipText(); rest.setAttribute('aria-label', pet.rest ? PET_WAKE_LABEL : 'Istirahat'); rest.setAttribute('aria-pressed', String(!!pet.rest)); }
   const meta = document.getElementById('pet-card-meta');
-  if (meta) meta.textContent = off ? 'Lagi terbang bareng AlifGunadi' : pet.rest ? 'Lagi istirahat, tidak ikut AlifGunadi' : petCareFull(petFed, Date.now()) ? 'Kenyang' : 'Santai di dekat AlifGunadi';
+  if (meta) meta.textContent = off ? 'Terbang bareng Alif' : pet.rest ? 'Istirahat · tidak ikut Alif' : petCareFull(petFed, Date.now()) ? 'Kenyang · selalu di samping Alif' : 'Ikut Alif · selalu di samping Alif';
+  const says = document.getElementById('pet-card-says');
+  if (says && says.textContent !== petLastReply) says.textContent = petLastReply;
 }
 
 // An action from the card. Returns false when it was refused.
@@ -67,8 +70,9 @@ function careForPet(actionId) {
   const act = petCareActionById(actionId);
   logChat(MAIN_ID, CHATLOG_PET, 'action', act.icon + ' ' + act.label); // Obrolan tab (chatlog.js)
   logChat(CHATLOG_PET, MAIN_ID, 'reply', text);
+  petLastReply = text;
   if (!full && !pet.rest) pet.joy = now + (reduced ? 0 : PET_JOY_MS); // a sleeping dragon does not hop
-  announce('Dragon: ' + text);
+  announce('Naga: ' + text);
   updatePetCard();
   requestRender();
   setTimeout(() => { requestRender(); updatePetCard(); }, PET_CARE_MS + 80); // clears it when nothing else is redrawing (reduced motion)
@@ -86,7 +90,8 @@ function toggleRest(now) {
   const rest = petCareActionById('rest');
   logChat(MAIN_ID, CHATLOG_PET, 'action', waking ? PET_WAKE_ICON + ' ' + PET_WAKE_LABEL : rest.icon + ' ' + rest.label); // Obrolan tab (chatlog.js)
   logChat(CHATLOG_PET, MAIN_ID, 'reply', text);
-  announce('Dragon: ' + text);
+  petLastReply = text;
+  announce('Naga: ' + text);
   updatePetCard();
   requestRender();
   setTimeout(() => { requestRender(); updatePetCard(); }, PET_CARE_MS + 80);
@@ -122,6 +127,8 @@ if (petCardEl) {
     const b = e.target.closest ? e.target.closest('button[data-care]') : null;
     if (b && !b.disabled && careForPet(b.dataset.care)) closePetCard(); // like the Sims menu: the answer bubble above the dragon stays uncovered
   });
+  const note = document.getElementById('pet-card-note');
+  if (note) note.textContent = 'Kenyang setelah ' + PET_FULL_COUNT + ' kali makan dalam ' + Math.round(PET_FULL_MS / 60000) + ' menit';
   const chips = document.getElementById('pet-card-chips');
   for (const x of PET_CARE_ACTIONS) {
     const b = document.createElement('button');
@@ -135,7 +142,7 @@ if (petCardEl) {
   setInterval(() => { if (petCardOpen() && !document.hidden) updatePetCard(); }, 2000); // follows the ride on and off
   // a keyboard way in: the dragon is the last item of the list for screen readers
   const li = document.createElement('li');
-  li.tabIndex = 0; li.textContent = 'Dragon: peliharaan AlifGunadi';
+  li.tabIndex = 0; li.textContent = 'Naga: peliharaan AlifGunadi';
   li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPetCard(true); } });
   const list = document.getElementById('agent-list');
   if (list) list.append(li);

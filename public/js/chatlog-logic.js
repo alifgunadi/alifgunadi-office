@@ -11,7 +11,7 @@ const CHATLOG_TEXT_MAX = 240;      // characters kept of one line
 const CHATLOG_COALESCE_MS = 1000;  // the same line twice in a row within this time is kept once
 const CHATLOG_KINDS = ['action', 'order', 'question', 'reply'];
 const CHATLOG_MAIN = 'main', CHATLOG_PET = 'pet', CHATLOG_RECEPTION = 'reception';
-const CHATLOG_PET_LABEL = 'Dragon', CHATLOG_RECEPTION_LABEL = 'Resepsionis';
+const CHATLOG_PET_LABEL = 'Naga', CHATLOG_RECEPTION_LABEL = 'Resepsionis';
 
 // One line of text: whitespace collapsed, trimmed and cut to CHATLOG_TEXT_MAX characters ('' for anything that is not text).
 function chatCleanText(text) {

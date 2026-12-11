@@ -452,12 +452,12 @@ async function main() {
       await cdp.eval(`window.__noReload = 1; true`);
       expectNetErrors = true;
       killServer();
-      await waitFor(() => cdp.eval(`document.getElementById('conn').textContent === 'reconnecting...'`), 8000, 'reconnecting');
+      await waitFor(() => cdp.eval(`document.getElementById('conn').textContent === 'disconnected'`), 8000, 'disconnected');
       ensureServer();
       await waitFor(() => cdp.eval(`document.getElementById('conn').textContent === 'connected'`), 15000, 'live again');
       expectNetErrors = false;
       assert((await cdp.eval('window.__noReload')) === 1, 'page reloaded instead of reconnecting');
-      return 'reconnecting... -> live, same page';
+      return 'disconnected -> live, same page';
     });
 
     await test('T11 close window: app exits, server keeps running, bounds saved', async () => {

@@ -52,13 +52,15 @@
           <div class="char-pop-panel">
           <div class="agent-card-head">
             <span class="agent-card-dot pet-card-dot" aria-hidden="true"></span>
-            <h2 class="agent-card-title" id="pet-card-title">Dragon</h2>
-            <button class="icon-btn icon-btn--sm" id="pet-card-close" type="button" aria-label="Tutup detail dragon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+            <h2 class="agent-card-title" id="pet-card-title">Naga</h2>
+            <button class="icon-btn icon-btn--sm" id="pet-card-close" type="button" aria-label="Tutup detail naga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
           </div>
-          <p class="agent-card-meta" id="pet-card-meta"></p>
-          <div class="agent-card-actions" role="group" aria-label="Interaksi dengan dragon">
+          <p class="char-pop-sub" id="pet-card-meta"></p>
+          <p class="char-pop-says" id="pet-card-says"></p>
+          <div class="agent-card-actions" role="group" aria-label="Interaksi dengan naga">
             <div class="agent-card-chips" id="pet-card-chips"></div>
           </div>
+          <p class="char-pop-note" id="pet-card-note"></p>
           <span class="char-pop-tail" aria-hidden="true"></span>
           </div>
         </section>
@@ -197,15 +199,15 @@
       </div>
     </aside>
   </div>
-  <dialog id="about-dialog" class="dialog" aria-labelledby="about-title">
+  <dialog id="about-dialog" class="dialog dialog--about" aria-labelledby="about-title">
     <form method="dialog" class="dialog-form" id="about-form">
-      <header class="dialog-head">
-        <h2 id="about-title">Tentang</h2>
-        <button class="icon-btn icon-btn--sm" id="about-close" type="button" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-      </header>
+      <p class="dialog-kicker" aria-hidden="true">Tentang</p>
+      <h2 id="about-title">AlifGunadi Office</h2>
       <div class="dialog-body">
-        <p class="dialog-lead">AlifGunadi Office menampilkan agent Claude Code, Antigravity dan OpenCode sebagai kantor pixel-art yang hidup. Server berjalan hanya di komputer ini (127.0.0.1) dan hook hanya mengirim nama peristiwa, id, nama alat dan nama berkas, tanpa isi.</p>
+        <p class="dialog-lead">Kantor pixel yang hidup: memantau agent Claude Code, Antigravity dan OpenCode lewat hook. Setiap role punya meja tetap; karakter mengetik, menunggu, atau tidur sesuai event.</p>
+        <p class="dialog-lead">Halaman ini hanya viewer. Interaksi dengan karakter hanya lokal dan tidak dikirim ke server. Server berjalan hanya di komputer ini (127.0.0.1) dan hook hanya mengirim nama peristiwa, id, nama alat dan nama berkas, tanpa isi.</p>
       </div>
+      <div class="dialog-foot"><button class="btn btn--primary" id="about-close" type="button">Tutup</button></div>
     </form>
   </dialog>
   <script src="/js/roles-shared.js"></script>
