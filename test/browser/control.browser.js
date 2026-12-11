@@ -54,20 +54,26 @@ module.exports = [
   {
     name: 'control: the walk really takes time (about 140 units a second), and clicking elsewhere changes course from where he is',
     async run(page) {
-      const [fx, fy] = await val(page, FLOOR);
-      await page.click(...(await client(page, fx, fy)));
-      await page.waitFor(`mainAgent().man && mainAgent().man.mode === 'walking'`);
-      const total = await val(page, `mainAgent().man.path.total`);
-      await page.sleep(500);
-      const d = await val(page, `mainAgent().man.d`);
-      assert.ok(d > 20 && d < 140 * 0.9, `walked ${d.toFixed(0)} of ${total.toFixed(0)} units in half a second`);
-      const mid = await man(page);
-      // change course: back to the first desk front
-      const g = await val(page, `deskFront(layout.byId.get('lead-ux'))`);
-      await page.click(...(await client(page, g[0], g[1])));
-      await page.waitFor(`mainAgent().man.target.kind === 'desk'`);
-      const start = await val(page, `mainAgent().man.path.pts[0]`);
-      assert.ok(Math.hypot(start[0] - mid.x, start[1] - mid.y) < 80, 'new path starts near where he was, not at his desk');
+      // on foot: a resting dragon does not take him on its back (he would fly PET_FLY_BOOST times as fast, pet.js)
+      await val(page, `pet.rest = { x: pet.x, y: pet.y }; true`);
+      try {
+        const [fx, fy] = await val(page, FLOOR);
+        await page.click(...(await client(page, fx, fy)));
+        await page.waitFor(`mainAgent().man && mainAgent().man.mode === 'walking'`);
+        const total = await val(page, `mainAgent().man.path.total`);
+        await page.sleep(500);
+        const d = await val(page, `mainAgent().man.d`);
+        assert.ok(d > 20 && d < 140 * 0.9, `walked ${d.toFixed(0)} of ${total.toFixed(0)} units in half a second`);
+        const mid = await man(page);
+        // change course: back to the first desk front
+        const g = await val(page, `deskFront(layout.byId.get('lead-ux'))`);
+        await page.click(...(await client(page, g[0], g[1])));
+        await page.waitFor(`mainAgent().man.target.kind === 'desk'`);
+        const start = await val(page, `mainAgent().man.path.pts[0]`);
+        assert.ok(Math.hypot(start[0] - mid.x, start[1] - mid.y) < 80, 'new path starts near where he was, not at his desk');
+      } finally {
+        await val(page, `pet.rest = null; true`);
+      }
     },
   },
   {
@@ -175,7 +181,7 @@ module.exports = [
     },
   },
   {
-    name: 'control: narrowing the window keeps the walk (same floor plan), but a layout change (a guest desk adds the Guests strip) sends him back to his desk',
+    name: 'control: narrowing the window keeps the walk (same floor plan), but a layout change (more guests widen the Guests room) sends him back to his desk',
     async run(page) {
       await reduced(page);
       const f = await val(page, FLOOR);
@@ -184,12 +190,20 @@ module.exports = [
       await page.viewport(600, 700, { reducedMotion: true });
       await page.waitFor(`layout.cols === 0 && availW < 700`);
       assert.ok(await val(page, `!!mainAgent().man`), 'still standing where he was');
-      await val(page, `serverState.desks['guest-a'] = { id: 'guest-a', status: 'idle', updatedAt: Date.now() }; rebuildDesks(); true`);
+      const guests = ['guest-a', 'guest-b', 'guest-c'];
+      const add = (ids) => val(page, `for (const id of ${JSON.stringify(ids)}) serverState.desks[id] = { id, status: 'idle', updatedAt: Date.now() }; rebuildDesks(); true`);
       try {
+        // the first guest takes the visitor desk that is always there (guest:tamu): the floor stays the same, so does he
+        await add(guests.slice(0, 1));
+        await page.waitFor(`layout.byId.has('guest-a')`);
+        await page.sleep(300);
+        assert.ok(await val(page, `!!mainAgent().man`), 'one guest does not rebuild the floor');
+        // three guests need a second column of desks: the Guests room (and the floor) gets wider
+        await add(guests.slice(1));
         await page.waitFor(`!mainAgent().man`);
         assert.equal(await val(page, `mainAgent().s`), 0);
       } finally {
-        await val(page, `delete serverState.desks['guest-a']; rebuildDesks(); true`);
+        await val(page, `for (const id of ${JSON.stringify(guests)}) delete serverState.desks[id]; rebuildDesks(); true`);
       }
     },
   },
