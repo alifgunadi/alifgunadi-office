@@ -41,7 +41,7 @@ module.exports = [
       assert.deepEqual([m.exp, m.role], ['true', 'menu']);
       assert.deepEqual(m.items, ['Reset progres hubungan', 'Restart', 'Exit']);
       assert.equal(m.focus, 'btn-alert'); // the menu has the switches (alert, replay) above Restart and Stop
-      assert.equal(m.stopBg, 'rgb(253, 236, 236)', 'Exit has the danger background');
+      assert.equal(m.stopBg, 'rgb(59, 20, 20)', 'Exit has the danger background');
       // keys: arrows move (and wrap), Escape closes and gives the focus back to the gear
       await page.key('ArrowDown');
       assert.equal(await val(page, `document.activeElement.id`), 'btn-replay');
@@ -63,25 +63,25 @@ module.exports = [
     },
   },
   {
-    name: 'zone legend has the five zones and lets pointer events through to the canvas',
+    name: 'zone legend has the seven zones and lets pointer events through to the canvas',
     async run(page) {
       const labels = JSON.parse(await val(page, `JSON.stringify([...document.querySelectorAll('#legend li')].map(li => li.textContent))`));
-      assert.deepEqual(labels, ['CEO Office', 'Product', 'Engineering', 'QA', 'Lounge & Pantry']);
+      assert.deepEqual(labels, ['CEO Office', 'Product', 'Engineering', 'Quality & Security', 'Lounge & Pantry', 'Lobby', 'Guests']);
       const hit = await val(page, `(() => { const r = document.querySelector('#legend li').getBoundingClientRect(); const el = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return el.closest('#legend') === null; })()`);
       assert.equal(hit, true, 'legend must not capture the pointer');
     },
   },
   {
-    name: 'tabs: Activity is the only visible tab and stays selected; the hidden Tasks tab is skipped by the arrow keys',
+    name: 'tabs: Status is the selected tab (Activity is next to it); the hidden Tasks tab is skipped by the arrow keys',
     async run(page) {
-      const state = () => val(page, `JSON.stringify({ sel: ['tab-tasks', 'tab-activity'].map(i => document.getElementById(i).getAttribute('aria-selected')), idx: ['tab-tasks', 'tab-activity'].map(i => document.getElementById(i).tabIndex), tasksTab: document.getElementById('tab-tasks').getClientRects().length, tasksHidden: document.getElementById('panel-tasks').hidden, actHidden: document.getElementById('panel-activity').hidden, focus: document.activeElement.id })`).then(JSON.parse);
+      const state = () => val(page, `JSON.stringify({ sel: ['tab-tasks', 'tab-status'].map(i => document.getElementById(i).getAttribute('aria-selected')), idx: ['tab-tasks', 'tab-status'].map(i => document.getElementById(i).tabIndex), tasksTab: document.getElementById('tab-tasks').getClientRects().length, tasksHidden: document.getElementById('panel-tasks').hidden, actHidden: document.getElementById('panel-status').hidden, focus: document.activeElement.id })`).then(JSON.parse);
       let s = await state();
       assert.deepEqual([s.sel, s.idx, s.tasksTab, s.tasksHidden, s.actHidden], [['false', 'true'], [-1, 0], 0, true, false]);
-      await val(page, `document.getElementById('tab-activity').focus()`);
-      for (const k of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
+      await val(page, `document.getElementById('tab-status').focus()`);
+      for (const [k, id] of [['ArrowLeft', 'tab-chat'], ['ArrowRight', 'tab-status'], ['End', 'tab-chat'], ['Home', 'tab-status']]) {
         await page.key(k);
         s = await state();
-        assert.deepEqual([s.sel, s.focus], [['false', 'true'], 'tab-activity'], k);
+        assert.equal(s.focus, id, k);
       }
     },
   },
@@ -110,7 +110,7 @@ module.exports = [
     name: 'keyboard focus shows the 2px ring in the focus colour',
     async run(page) {
       const r = JSON.parse(await val(page, `(() => { const b = document.getElementById('btn-settings'); b.focus(); const c = getComputedStyle(b); return JSON.stringify({ w: c.outlineWidth, s: c.outlineStyle, c: c.outlineColor, f: document.activeElement === b, vis: b.matches(':focus-visible') }); })()`));
-      assert.deepEqual([r.f, r.vis, r.s, r.c], [true, true, 'solid', 'rgb(37, 99, 235)']);
+      assert.deepEqual([r.f, r.vis, r.s, r.c], [true, true, 'solid', 'rgb(252, 211, 77)']);
       // the browser rounds outline widths down to whole device pixels (2 CSS px is 1.6 at 125% scaling)
       assert.ok(parseFloat(r.w) >= 1.5, 'ring width ' + r.w);
     },

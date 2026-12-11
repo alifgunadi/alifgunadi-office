@@ -272,7 +272,7 @@ module.exports = [
         await val(page, `document.getElementById('legend-toggle').click(); true`);
         assert.equal(await val(page, `getComputedStyle(document.getElementById('legend')).display`), 'flex');
         assert.equal(await val(page, `document.getElementById('legend-toggle').getAttribute('aria-expanded')`), 'true');
-        assert.equal(await val(page, `document.querySelectorAll('#legend .zone-chip').length`), 5);
+        assert.equal(await val(page, `document.querySelectorAll('#legend .zone-chip').length`), 7);
         await val(page, `document.getElementById('legend-toggle').click(); true`);
         assert.equal(await val(page, `getComputedStyle(document.getElementById('legend')).display`), 'none');
         // "Fokus ke meja": a chip for every desk, each at least 44px
