@@ -1,4 +1,4 @@
-/* Design tokens from the Penpot file "AlifGunadi Office" (Spec · Ukuran komponen, Komponen · UI kit).
+/* Design tokens from the Penpot file "Agent Office v2" (00 · Design System): umber surfaces, amber primary.
    Spacing and control heights are multiples of 4. test/tokens.test.js checks the contrast of the colour pairs. */
 :root {
   /* spacing */
@@ -38,37 +38,39 @@
   --lh-24: 24px;
 
   /* colours */
-  --color-ink: #1f2937;
-  --color-muted: #4b5563;
-  --color-paper: #ffffff;
-  --color-stage: #dce2eb;
-  --color-line: #dde3ec;
-  --color-wash: #eef1f6;
-  --color-primary: #1f2937;
-  --color-primary-fg: #ffffff;
-  --color-control-border: #7b8798;
-  --color-focus: #2563eb;
-  --color-disabled-bg: #cbd5e1;
-  --color-disabled-fg: #475569;
+  --color-ink: #f5efe6;
+  --color-muted: #b5a89a;
+  --color-paper: #271f18;
+  --color-stage: #1f1913;
+  --color-line: #43372c;
+  --color-wash: #382d24;
+  --color-primary: #ea8a0c;
+  --color-primary-fg: #1f1913;
+  --color-control-border: #9a8d7d;
+  --color-focus: #fcd34d;
+  --color-disabled-bg: #2a221b;
+  --color-disabled-fg: #9a8d7d;
+  --color-primary-hover: #f59e0b;
+  --color-danger-hover: #4d1b1b;
 
   /* status: text on a tinted background, and a solid colour for dots and bubbles */
-  --color-running-fg: #1d4ed8;
-  --color-running-bg: #dbeafe;
-  --color-running-solid: #2563eb;
-  --color-queued-fg: #475569;
-  --color-queued-bg: #e5e7eb;
-  --color-waiting-fg: #784b00;
-  --color-waiting-bg: #fff1bf;
+  --color-running-fg: #93c5fd;
+  --color-running-bg: #1e3a5f;
+  --color-running-solid: #4f8ff7;
+  --color-queued-fg: #d8ccbd;
+  --color-queued-bg: #2a221b;
+  --color-waiting-fg: #fcd34d;
+  --color-waiting-bg: #3d2e0a;
   --color-waiting-solid: #f5b301;
   --color-waiting-solid-fg: #4a3000;
-  --color-done-fg: #146c43;
-  --color-done-bg: #dcf5e8;
-  --color-done-solid: #15803d;
-  --color-danger-fg: #b42318;
-  --color-danger-bg: #fdecec;
-  --color-danger-border: #e5484d;
+  --color-done-fg: #86efac;
+  --color-done-bg: #12301f;
+  --color-done-solid: #22c55e;
+  --color-danger-fg: #fca5a5;
+  --color-danger-bg: #3b1414;
+  --color-danger-border: #ef4444;
 
   /* elevation */
-  --shadow-card: 0 1px 2px rgba(31, 41, 55, .08), 0 4px 12px rgba(31, 41, 55, .10);
-  --shadow-float: 0 2px 4px rgba(31, 41, 55, .10), 0 8px 24px rgba(31, 41, 55, .16);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, .30), 0 4px 12px rgba(0, 0, 0, .28);
+  --shadow-float: 0 2px 4px rgba(0, 0, 0, .35), 0 8px 24px rgba(0, 0, 0, .45);
 }

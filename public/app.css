@@ -132,7 +132,7 @@ main {
   margin: var(--space-3) var(--space-4) 0;
   padding: var(--space-3) var(--space-4);
   background: var(--color-danger-bg);
-  color: #7a1d1d;
+  color: var(--color-danger-fg);
   border-left: 4px solid var(--color-danger-border);
   border-radius: var(--radius-8);
 }
@@ -501,7 +501,7 @@ aside {
 }
 
 #log li:first-child {
-  background: #f5f9ff;
+  background: var(--color-wash);
 }
 
 #log .time {
