@@ -239,7 +239,7 @@ menuBtn.addEventListener('click', () => (menuList.hidden ? openMenu() : closeMen
 // Arrow keys, Home/End, Escape and Tab for a menu (the hamburger menu and the gear menu share it).
 function menuKeys(list, close) {
   list.addEventListener('keydown', (e) => {
-    const items = [...list.querySelectorAll('button:not(:disabled)')];
+    const items = [...list.querySelectorAll('button:not(:disabled)')].filter((b) => b.getClientRects().length); // not the items hidden at this width
     const i = items.indexOf(document.activeElement);
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
@@ -254,7 +254,7 @@ document.addEventListener('mousedown', (e) => { if (!menuList.hidden && !menuLis
 onMq(mqPhone, () => closeMenu(false));
 
 document.getElementById('about-close').addEventListener('click', () => aboutDlg.close());
-aboutDlg.addEventListener('close', () => { if (document.contains(menuBtn) && mqPhone.matches) menuBtn.focus(); });
+aboutDlg.addEventListener('close', () => { if (document.contains(menuBtn)) (mqPhone.matches ? menuBtn : gearBtn).focus(); }); // back to the menu it came from
 aboutDlg.addEventListener('mousedown', (e) => { if (e.target === aboutDlg) aboutDlg.close(); });
 
 // ---- gear menu (every width): Restart and Stop. The actions themselves are in net.js.
@@ -269,7 +269,14 @@ function closeGear(focus) {
   if (focus) gearBtn.focus();
 }
 
+// The gear has the motion choice and "Tentang" too above the phone width (the design); on a phone they are in the menu above.
+const gearMotion = document.getElementById('btn-motion');
+const syncGearMotion = () => gearMotion.setAttribute('aria-checked', String(userReducesMotion()));
+gearMotion.addEventListener('click', () => { setUserReduce(!userReducesMotion()); syncGearMotion(); });
+document.getElementById('btn-about').addEventListener('click', () => { closeGear(false); aboutDlg.showModal(); });
+
 function openGear() {
+  syncGearMotion();
   gearList.hidden = false;
   gearBtn.setAttribute('aria-expanded', 'true');
   gearList.querySelector('button').focus();

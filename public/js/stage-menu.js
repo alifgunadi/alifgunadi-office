@@ -46,13 +46,13 @@ function stageMenuSet(it, label, why, icon) {
   stageMenu.ctxItem = stageMenuMakeItem('ctx', '');
   stageMenu.ctxSep = document.createElement('li');
   stageMenu.ctxSep.setAttribute('role', 'separator'); stageMenu.ctxSep.className = 'stage-menu-sep';
-  stageMenuEl.append(stageMenu.ctxItem.li, stageMenu.ctxSep);
   for (const d of STAGE_MENU_ITEMS) {
     const it = stageMenuMakeItem(d.id, d.icon);
     stageMenu.items.set(d.id, it);
     stageMenuSet(it, d.label, '', d.icon);
     stageMenuEl.append(it.li);
   }
+  stageMenuEl.append(stageMenu.ctxSep, stageMenu.ctxItem.li); // the design: the item for what is under the pointer comes last
 })();
 
 // ---- what can be done right now

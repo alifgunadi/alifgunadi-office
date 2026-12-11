@@ -23,7 +23,7 @@ module.exports = [
     },
   },
   {
-    name: 'top bar: title, live pill and the gear; the gear menu lists Restart and Exit (Exit in the danger colours; the id stays btn-stop, it stops the server)',
+    name: 'top bar: title, live pill and the gear; the gear menu lists Restart and Exit (a plain row as the design; the id stays btn-stop, it stops the server)',
     async run(page) {
       const r = JSON.parse(await val(page, `JSON.stringify({
         title: document.querySelector('.topbar h1').textContent, conn: document.getElementById('conn').textContent,
@@ -39,16 +39,17 @@ module.exports = [
         items: [...document.querySelectorAll('#gear-pop [role=menuitem]')].map((b) => b.textContent), focus: document.activeElement.id,
         stopColor: getComputedStyle(document.getElementById('btn-stop')).color, stopBg: getComputedStyle(document.getElementById('btn-stop')).backgroundColor })`));
       assert.deepEqual([m.exp, m.role], ['true', 'menu']);
-      assert.deepEqual(m.items, ['Reset progres hubungan', 'Restart', 'Exit']);
-      assert.equal(m.focus, 'btn-alert'); // the menu has the switches (alert, replay) above Restart and Stop
-      assert.equal(m.stopBg, 'rgb(59, 20, 20)', 'Exit has the danger background');
+      assert.deepEqual(m.items, ['Reset hubungan', 'Tentang', 'Restart', 'Exit']);
+      assert.equal(m.focus, 'btn-replay'); // the menu of the design: replay, the switches, then Restart and Stop
+      assert.equal(m.stopBg, 'rgba(0, 0, 0, 0)', 'Exit is a plain row, as the design');
+      assert.equal(await val(page, `getComputedStyle(document.getElementById('btn-alert'), '::after').content.startsWith('": nyala"')`), true, 'a switch says its state in words');
       // keys: arrows move (and wrap), Escape closes and gives the focus back to the gear
       await page.key('ArrowDown');
-      assert.equal(await val(page, `document.activeElement.id`), 'btn-replay');
+      assert.equal(await val(page, `document.activeElement.id`), 'btn-alert');
       await page.key('End');
       assert.equal(await val(page, `document.activeElement.id`), 'btn-stop');
       await page.key('ArrowDown');
-      assert.equal(await val(page, `document.activeElement.id`), 'btn-alert');
+      assert.equal(await val(page, `document.activeElement.id`), 'btn-replay');
       await page.key('Escape');
       assert.deepEqual(await val(page, `[document.getElementById('gear-pop').hidden, document.activeElement.id, document.getElementById('btn-settings').getAttribute('aria-expanded')]`), [true, 'btn-settings', 'false']);
       // a click outside closes it
