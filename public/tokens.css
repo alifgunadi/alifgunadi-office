@@ -28,6 +28,9 @@
 
   /* type scale (size / line height) */
   --font: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Press Start 2P', 'Nunito', system-ui, sans-serif;
+  --font-mono: 'VT323', ui-monospace, 'Cascadia Mono', monospace;
+  --fs-display: 16px;
   --fs-11: 11px;
   --lh-14: 14px;
   --fs-12: 12px;
