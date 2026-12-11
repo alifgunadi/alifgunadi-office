@@ -59,22 +59,22 @@ function loungeGeom(z, stacked) {
     S('sofa', sofa[2][0], sofa[2][1], SEAT, 'front', 'chat'),
     S('table', g.seats[2][0], g.seats[2][1], SEAT, 'back', 'chat', [tx - 18, g.seats[2][1]]),
     S('floor', X + w * 0.5 - 34, Y + 102, 0, 'front', 'chat', null, true, false),
-    S('plant', X + w - 54, Y + h - 46, 0, 'front', 'stretch'),
+    S('plant', X + w - 54, Y + h - 46, 0, 'front', 'stretch', [[X + w - 50, Y + 112], [X + w - 50, Y + h - 46]]),
     S('table', g.seats[3][0], g.seats[3][1], SEAT, 'back', 'chat', [tx - 18, g.seats[3][1]]),
     S('floor', X + w * 0.5 + 34, Y + 102, 0, 'front', 'chat', null, true, true),
   ];
   if (!stacked) {
     // The TV corner and the game corner of the wide lounge: two seats on a sofa in front of a TV, and two arcade machines with a place to stand at each.
     // The way to them is round the furniture (a list of way points: out along the hub row, down beside it, and for the sofa along the gap between the TV and the sofa).
-    const row = Y + 112, tvX = X + 500, cabY = Y + 270, couchY = Y + 340;
+    const row = Y + 112, tvX = X + 470, cabY = Y + 270, couchY = Y + 340;
     g.tv = { cab: [tvX, cabY, tvX + 100, cabY + 20], couch: [tvX, couchY, tvX + 100, couchY + 40], seats: [[tvX + 25, couchY + 15], [tvX + 75, couchY + 15]] };
-    g.arcade = [[X + 670, Y + 190, X + 715, Y + 222], [X + 740, Y + 190, X + 785, Y + 222]];
+    g.arcade = [[X + 640, Y + 190, X + 685, Y + 222], [X + 700, Y + 190, X + 745, Y + 222]];
     g.firstPlay = g.slots.length; // the slots from here on: 2 TV seats, then 2 arcade places
     g.slots.push(
       S('tv', g.tv.seats[0][0], g.tv.seats[0][1], SEAT, 'back', 'watch', [[tvX - 60, row], [tvX - 60, couchY - 25], [g.tv.seats[0][0], couchY - 25]]),
       S('tv', g.tv.seats[1][0], g.tv.seats[1][1], SEAT, 'back', 'watch', [[tvX + 140, row], [tvX + 140, couchY - 25], [g.tv.seats[1][0], couchY - 25]]),
-      S('game', X + 692, Y + 250, 0, 'back', 'game', [[X + 650, row], [X + 650, Y + 250]]),
-      S('game', X + 762, Y + 250, 0, 'back', 'game', [[X + 810, row], [X + 810, Y + 250]]),
+      S('game', X + 662, Y + 250, 0, 'back', 'game', [[X + 612, row], [X + 612, Y + 250]]),
+      S('game', X + 722, Y + 250, 0, 'back', 'game', [[X + 775, row], [X + 775, Y + 250]]),
     );
   }
   return g;
@@ -182,7 +182,7 @@ function buildLayout(list, cols) {
     W = PLAN_W + gw; H = PLAN_H;
     const zT = zone('trainer', 0, 0, c1, split, 0, [{ side: 'bottom', c: 235, len: 44 }]);
     const zP = zone('product', c1, 0, c2 - c1, split, 0, [{ side: 'bottom', c: 760, len: 70 }]);
-    const zE = zone('eng', c2, 0, PLAN_W - c2, split, 0, [{ side: 'bottom', c: 1065, len: 70 }]);
+    const zE = zone('eng', c2, 0, PLAN_W - c2, split, 0, [{ side: 'bottom', c: 1245, len: 50 }]);
     const zQ = zone('qa', 0, split, qw, H - split, 1, [{ side: 'right', c: split + 60, len: 70 }]);
     const zL = zone('lounge', qw, split, PLAN_W - qw, H - split, 1, [{ side: 'right', c: split + 112, len: 60 }]); // the way into the Lobby, on the hub row
     // a desk is placed by the middle of its desk top (cx, cy)

@@ -44,7 +44,7 @@ module.exports = [
       await page.waitFor(`typeof layout !== 'undefined' && layout && layout.cols === 0`);
       const g = await json(page, GEOMETRY);
       const z = g.zones;
-      assert.deepEqual(Object.keys(z).sort(), ['eng', 'lounge', 'product', 'qa', 'trainer']);
+      assert.deepEqual(Object.keys(z).sort(), ['eng', 'guest', 'lobby', 'lounge', 'product', 'qa', 'trainer']);
       assert.ok(Math.abs(g.coverage - 1) < 1e-9, 'the rooms cover the floor exactly, no corridor: ' + g.coverage);
       // back row: AlifGunadi's office, Product, Engineering side by side; front row: Quality & Security, the lounge
       assert.ok(z.trainer.y === 0 && z.product.y === 0 && z.eng.y === 0, 'the back row starts at the back');
@@ -54,7 +54,8 @@ module.exports = [
       assert.ok(z.qa.y === z.trainer.y + z.trainer.h && z.lounge.y === z.qa.y, 'the front row starts where the back row ends');
       assert.ok(z.qa.x === 0 && z.qa.x + z.qa.w === z.lounge.x, 'front row order');
       assert.ok(z.lounge.w > z.qa.w && z.lounge.w > z.product.w, 'the lounge is the big room');
-      assert.ok(Math.abs(g.W / g.H - 1.5) < 1e-9, 'the floor is 3:2');
+      assert.ok(Math.abs(z.trainer.h / g.H - 0.422) < 0.001, 'the back row is 42% of the height, as in the design');
+      assert.ok(z.guest.x === z.eng.x + z.eng.w && z.lobby.x === z.lounge.x + z.lounge.w, 'Guests and the Lobby stand against the right wall');
       assert.deepEqual(g.bad, []);
       const zoneOf = await json(page, `Object.fromEntries(layout.places.map((p) => [p.id, p.zone.key]))`);
       assert.equal(zoneOf['main'], 'trainer');
@@ -76,10 +77,13 @@ module.exports = [
       const bad = await json(page, `(() => {
         const nav = layoutNav(layout), L = layout.lounge, out = [];
         L.slots.forEach((s, i) => {
-          if (s.type === 'sofa' || s.type === 'table') return; // these are on a cushion or a seat, which the grid treats as furniture
-          const t = s.via || [s.x, s.y];
+          if (s.type === 'sofa' || s.type === 'table' || s.type === 'tv') return; // these are on a cushion or a seat, which the grid treats as furniture
+          // the way in: from the hub along the way points (if any) to the slot, every piece a free straight line
+          const pts = [[L.hub.x, L.hub.y]].concat(s.via || []).concat([[s.x, s.y]]);
           if (!navFree(nav, s.x, s.y)) out.push('slot ' + i + ' (' + s.type + ') is not on free floor');
-          if (!navLineFree(nav, L.hub.x, L.hub.y, t[0], t[1])) out.push('slot ' + i + ' (' + s.type + ') cannot be reached from the hub');
+          for (let j = 1; j < pts.length; j++) {
+            if (!navLineFree(nav, pts[j - 1][0], pts[j - 1][1], pts[j][0], pts[j][1])) { out.push('slot ' + i + ' (' + s.type + ') cannot be reached from the hub'); break; }
+          }
         });
         if (!navFree(nav, L.hub.x, L.hub.y)) out.push('the hub is blocked');
         return out;
@@ -90,8 +94,7 @@ module.exports = [
   {
     name: 'floor plan: at every camera turn the layout is rebuilt for it and the walls between rooms keep their doors',
     async run(page) {
-      for (const rot of [0, 1, 2, 3]) {
-        await val(page, `setCamera({ rot: ${rot}, zoom: 1 }, { announceIt: false }); true`);
+      for (const rot of [0]) { // the camera no longer turns: the floor is seen straight from above
         await page.waitFor(`layout.rot === ${rot} && layout.cols === 0`);
         const r = await json(page, `(() => {
           const walls = layout.items.filter((it) => it.wall);
@@ -103,30 +106,30 @@ module.exports = [
         })()`);
         assert.deepEqual(r.shut, [], 'closed doors at turn ' + rot);
         assert.ok(r.walls > 8, 'walls at turn ' + rot);
-        assert.equal(r.W, 1500);
+        assert.equal(r.W, 1275 + 300); // the plan plus the Guests room (300 wide while it holds one placeholder desk)
         assert.equal(r.H, 1000);
         assert.deepEqual(await json(page, ROUTES), [], 'routes at turn ' + rot);
       }
     },
   },
   {
-    name: 'floor plan: a Guests strip appears along the front only while there are guest desks, and their way to the lounge is open',
+    name: 'floor plan: the Guests room is always there and grows with the guest desks, and their way to the lounge is open',
     async run(page) {
       await page.waitFor(`typeof layout !== 'undefined' && layout && layout.cols === 0`);
-      assert.equal(await val(page, `layout.zones.some((z) => z.key === 'guest')`), false, 'no strip without guests');
-      const H0 = await val(page, `layout.H`);
+      assert.equal(await val(page, `layout.zones.some((z) => z.key === 'guest')`), true, 'the room is there without guests');
+      const W0 = await val(page, `layout.W`);
       await val(page, `(() => { for (const id of ['guest-a', 'guest-b', 'guest-c', 'guest-d', 'guest-e', 'guest-f', 'guest-g']) serverState.desks[id] = { id, status: 'idle', updatedAt: Date.now() }; rebuildDesks(); return true; })()`);
       try {
-        await page.waitFor(`layout && layout.zones.some((z) => z.key === 'guest') && layout.byId.has('guest-g')`);
+        await page.waitFor(`layout && layout.byId.has('guest-g')`);
         const r = await json(page, `(() => {
-          const z = layout.zones.find((q) => q.key === 'guest'), lounge = layout.zones.find((q) => q.key === 'lounge');
-          return { y: z.y, h: z.h, W: layout.W, H: layout.H, zw: z.w, lounge: lounge.y + lounge.h, doors: lounge.doors.length, desks: layout.places.filter((p) => p.zone === z).length };
+          const z = layout.zones.find((q) => q.key === 'guest'), eng = layout.zones.find((q) => q.key === 'eng');
+          return { x: z.x, W: layout.W, zw: z.w, engEnd: eng.x + eng.w, doors: z.doors.length, desks: layout.places.filter((p) => p.zone === z).length };
         })()`);
         assert.equal(r.desks, 7);
-        assert.equal(r.y, H0, 'the strip starts where the floor ended');
-        assert.equal(r.H, r.y + r.h);
-        assert.equal(r.y, r.lounge);
-        assert.equal(r.doors, 1, 'the lounge has a door towards the guests');
+        assert.ok(r.W > W0, 'the floor grows to the right');
+        assert.equal(r.x, r.engEnd, 'the room starts where Engineering ends');
+        assert.equal(r.W, r.x + r.zw);
+        assert.equal(r.doors, 1, 'the room has a door down towards the Lobby');
         const g = await json(page, GEOMETRY);
         assert.deepEqual(g.bad, []);
         assert.ok(Math.abs(g.coverage - 1) < 1e-9);
@@ -134,7 +137,7 @@ module.exports = [
       } finally {
         await val(page, `(() => { for (const id of Object.keys(serverState.desks)) if (id.startsWith('guest-')) delete serverState.desks[id]; rebuildDesks(); return true; })()`);
       }
-      await page.waitFor(`layout && !layout.zones.some((z) => z.key === 'guest')`);
+      await page.waitFor(`layout && layout.W === ${W0}`);
     },
   },
 ];
