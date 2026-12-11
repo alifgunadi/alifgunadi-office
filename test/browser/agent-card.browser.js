@@ -15,15 +15,19 @@ module.exports = [
       await page.post({ hook_event_name: 'PreToolUse', session_id: 's-card', agent_id: 'lead-qa', agent_type: 'lead-qa', tool_name: 'Read', tool_input: { file_path: 'a.js' } });
       await page.waitFor(`deskMap.get('lead-qa') && deskMap.get('lead-qa').status === 'working' && layout.byId.get('lead-qa')`);
       assert.equal(await val(page, `document.getElementById('agent-pop').hidden`), true);
+      await val(page, `selectTab(document.getElementById('tab-activity'), false); true`);
+      const tabBefore = await val(page, `document.querySelector('.tab[aria-selected="true"]').id`);
       await clickDesk(page, 'lead-qa');
       await page.waitFor(`!document.getElementById('agent-pop').hidden`);
       assert.match(await val(page, `document.getElementById('agent-pop-title').textContent`), /QA/);
-      assert.equal(await val(page, `document.getElementById('panel-status').hidden`), true, 'no tab comes forward');
+      assert.equal(await val(page, `document.querySelector('.tab[aria-selected="true"]').id`), tabBefore, 'no tab comes forward');
       assert.equal(await val(page, `document.getElementById('agent-pop').classList.contains('is-unplaced')`), false, 'it has a place above the character');
       await val(page, `selectTab(document.getElementById('tab-status'), false); true`); // the row of the open card unfolds in the Status list
       assert.match(await val(page, `document.querySelector('.agent-row.is-open .agent-row-name').textContent`), /QA/);
       assert.ok(Number(await val(page, `document.querySelectorAll('.agent-row.is-open .agent-card-log li').length`)) >= 1);
       assert.equal(await val(page, `!!document.querySelector('.agent-row #agent-card-actions')`), false, 'the actions are not in the list');
+      await val(page, `document.querySelector('.agent-row.is-open .agent-row-go').click(); true`);
+      assert.equal(await val(page, `document.getElementById('agent-pop').contains(document.activeElement)`), true, '"Buka interaksi" takes the focus into the pop-up');
       await val(page, `document.getElementById('agent-pop-close').click(); true`);
       assert.equal(await val(page, `document.getElementById('agent-pop').hidden`), true);
       assert.equal(await val(page, `!!document.querySelector('.agent-row.is-open')`), false);
@@ -36,7 +40,7 @@ module.exports = [
     async run(page) {
       await val(page, `openAgentCard('lead-qa'); true`);
       assert.equal(await val(page, `!!document.querySelector('#agent-pop:not([hidden]) #agent-card-actions')`), true);
-      assert.equal(Number(await val(page, `document.querySelectorAll('#agent-card-actions button[data-action]').length`)), 7);
+      assert.equal(Number(await val(page, `document.querySelectorAll('#agent-card-actions button[data-action]').length`)), Number(await val(page, `INTERACT_EMOTES.length + INTERACT_TOPICS.length`)), 'one chip per emote and per question');
       await val(page, `playAction('lead-qa', 'wave'); true`);
       assert.equal(await val(page, `emotes.has('lead-qa') && emotes.has(MAIN_ID)`), true);
       assert.ok(String(await val(page, `emotes.get('lead-qa').text`)).length > 0);

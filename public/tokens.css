@@ -50,6 +50,7 @@
   --color-wash: #382d24;
   --color-card: #2e251d;
   --color-highlight: #33260f; /* the newest row of the log */
+  --color-chip-line: #4a5878; /* the border of the chips and small secondary buttons of the design */
   --color-primary: #ea8a0c;
   --color-primary-fg: #1f1913;
   --color-control-border: #9a8d7d;
@@ -66,7 +67,7 @@
   --color-queued-fg: #d8ccbd;
   --color-queued-bg: #2a221b;
   --color-waiting-fg: #fcd34d;
-  --color-waiting-bg: #3d2e0a;
+  --color-waiting-bg: #3a2a05;
   --color-waiting-solid: #f5b301;
   --color-waiting-solid-fg: #4a3000;
   --color-done-fg: #86efac;

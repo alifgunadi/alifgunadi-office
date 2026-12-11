@@ -14,15 +14,13 @@ function updateAttention(desks) {
   const list = attentionList(desks, Date.now()), key = attentionKey(list);
   attentionEl.hidden = list.length === 0;
   const labelOf = (x) => (x.id === MAIN_ID ? 'AlifGunadi' : roleOf(x.id).label || x.id);
+  const plateOf = (x) => plaqueText(x.id, labelOf(x)); // the text of the desk's plaque, as the chips of the design
   if (key !== attentionShown) { // rebuild only when the set changes, so a focused chip keeps its focus
     attentionShown = key;
     attentionChips.textContent = '';
     for (const x of list) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip attention-chip'; b.dataset.id = x.id;
-      const name = document.createElement('span'); name.textContent = labelOf(x);
-      const ago = document.createElement('span'); ago.className = 'attention-ago';
-      b.append(name, ago);
       attentionChips.append(b);
     }
     document.getElementById('attention-count').textContent = String(list.length);
@@ -31,9 +29,10 @@ function updateAttention(desks) {
   for (const x of list) { // the clock moves without a new message
     const b = attentionChips.querySelector('button[data-id="' + CSS.escape(x.id) + '"]');
     if (!b) continue;
-    const t = x.since ? ' · ' + x.since : '';
-    if (b.lastChild.textContent !== t) b.lastChild.textContent = t;
-    b.setAttribute('aria-label', labelOf(x) + ' butuh perhatian' + (x.since ? ', menunggu ' + x.since : ''));
+    const plate = plateOf(x), t = plate + (x.since ? ' · ' + x.since : '');
+    if (b.textContent !== t) b.textContent = t;
+    const full = plate === labelOf(x) ? plate : plate + ', ' + labelOf(x);
+    b.setAttribute('aria-label', full + ' butuh perhatian' + (x.since ? ', menunggu ' + x.since : ''));
   }
 }
 
