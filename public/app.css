@@ -170,7 +170,7 @@ main {
   display: flex;
   align-items: flex-start;
   padding: var(--space-4);
-  background-color: #7cc36a; /* grass around the office */
+  background-color: #6db35e; /* grass around the office */
   background-image: radial-gradient(rgba(255, 255, 255, .16) 1.5px, transparent 2px), radial-gradient(rgba(40, 110, 60, .18) 1.5px, transparent 2px);
   background-size: 34px 34px, 34px 34px;
   background-position: 0 0, 17px 17px;
@@ -1403,3 +1403,8 @@ html.reduce-motion *::after {
   font-size: 0.85rem;
 }
 .today[hidden] { display: none; }
+
+/* the pixel font is wide: smaller title on phones so the connection pill and the menu button keep their room */
+@media (max-width: 600px) {
+  .topbar h1 { font-size: 12px; line-height: var(--lh-24); }
+}
