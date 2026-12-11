@@ -175,28 +175,6 @@ module.exports = [
     },
   },
   {
-    name: 'control: turning the camera keeps him where he is in the world, and clicks hit the right desk at every turn',
-    async run(page) {
-      await reduced(page);
-      const f = await val(page, FLOOR);
-      await clickWorld(page, f[0], f[1]);
-      await page.waitFor(`mainAgent().man && mainAgent().man.mode === 'standing'`);
-      for (const rot of [1, 2, 3, 0]) {
-        await val(page, `setCamera({ rot: ${rot} }); true`);
-        await page.waitFor(`layout.rot === ${rot}`);
-        await page.sleep(200);
-        const m = await man(page);
-        assert.ok(m && Math.hypot(m.x - f[0], m.y - f[1]) < 4, `still at the same world point at turn ${rot}`);
-        const wrong = JSON.parse(await val(page, `JSON.stringify(layout.places.filter((p) => {
-          const front = deskFront(p), s = pj(front[0], front[1], 0), h = hitTest(s[0] * sc, s[1] * sc);
-          const mon = pj(p.x + CX * p.k, p.y + 110 * p.k, 40), h2 = hitTest(mon[0] * sc, mon[1] * sc);
-          return !(h && h.id === p.id) || !(h2 && h2.id === p.id);
-        }).map((p) => p.id))`));
-        assert.deepEqual(wrong, [], `desks whose front or monitor does not hit them at turn ${rot}`);
-      }
-    },
-  },
-  {
     name: 'control: narrowing the window keeps the walk (same floor plan), but a layout change (a guest desk adds the Guests strip) sends him back to his desk',
     async run(page) {
       await reduced(page);

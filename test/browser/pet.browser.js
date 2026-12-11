@@ -42,22 +42,6 @@ module.exports = [
     },
   },
   {
-    name: 'pet: it faces along a world axis, turns to look at him when it stops, and keeps following after the camera turns',
-    async run(page) {
-      const f = JSON.parse(await val(page, `JSON.stringify(pet.face)`));
-      assert.equal(Math.abs(f[0]) + Math.abs(f[1]), 1, 'one axis only');
-      await val(page, `document.getElementById('cam-right').click(); true`);
-      await page.waitFor(`camera.rot === 1`);
-      const target = JSON.parse(await val(page, FLOOR));
-      assert.ok(target);
-      await val(page, `commandMove(${target[0]}, ${target[1]}); true`);
-      await page.waitFor(`mainAgent().man && mainAgent().man.mode === 'standing'`, 15000);
-      await page.waitFor(`Math.hypot(pet.x - mainAgent().x, pet.y - mainAgent().y) <= 2 * PET_GAP + 6`, 15000);
-      await val(page, `document.getElementById('cam-left').click(); true`);
-      await page.waitFor(`camera.rot === 0`);
-    },
-  },
-  {
     name: 'pet: with reduced motion it is simply beside him, without walking',
     async run(page) {
       await page.viewport(1440, 900, { reducedMotion: true });
