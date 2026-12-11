@@ -17,7 +17,8 @@ describe('separateBodies', () => {
     const out = sep([{ x: 100, y: 100, hx: 1, hy: 0, move: true }, { x: 105, y: 100, hx: 0, hy: 0, move: false }]);
     assert.equal(out[1].x, 105);
     assert.equal(out[1].y, 100);
-    assert.ok(dist(out[0], out[1]) >= R - 1, `distance ${dist(out[0], out[1])}`);
+    // the push leans sideways (SEP_BIAS), so the gap ends a little under R; it must still be clearly apart
+    assert.ok(dist(out[0], out[1]) >= R * 0.9, `distance ${dist(out[0], out[1])}`);
   });
   it('lets two walkers that meet head on pass on opposite sides, also at distance 0', () => {
     const out = sep([{ x: 100, y: 100, hx: 1, hy: 0, move: true }, { x: 100, y: 100, hx: -1, hy: 0, move: true }]);

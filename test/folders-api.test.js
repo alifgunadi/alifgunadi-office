@@ -26,7 +26,7 @@ before(async () => {
   // a made-up user folder (the real one holds the temp folder, which would then be off limits): <base>/Users/me with its AppData
   home = path.join(tmp(), 'Users', 'me');
   fs.mkdirSync(path.join(home, 'AppData'), { recursive: true });
-  srv = await startServer({ ALIFGUNADI_OFFICE_HOME: home, ALIFGUNADI_OFFICE_ROOTS: root, ALIFGUNADI_OFFICE_RUNNER: 'custom', ALIFGUNADI_OFFICE_RUNNER_CMD: process.execPath, ALIFGUNADI_OFFICE_RUNNER_ARGS: JSON.stringify([FAKE]) });
+  srv = await startServer({ ALIFGUNADI_OFFICE_ALLOW_CHECKOUT: '', ALIFGUNADI_OFFICE_HOME: home, ALIFGUNADI_OFFICE_ROOTS: root, ALIFGUNADI_OFFICE_RUNNER: 'custom', ALIFGUNADI_OFFICE_RUNNER_CMD: process.execPath, ALIFGUNADI_OFFICE_RUNNER_ARGS: JSON.stringify([FAKE]) });
   fixedSrv = await startServer({ ALIFGUNADI_OFFICE_WORKSPACES: 'fx=' + other });
   cookie = await login(srv);
   fixedCookie = await login(fixedSrv);

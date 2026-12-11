@@ -67,7 +67,8 @@ describe('orderSpots', () => {
     }
   });
   it('gives nothing when the room has no free place', () => {
-    assert.deepEqual(spots(grid([{ x0: 0, y0: 0, x1: 600, y1: 400 }]), [250, 200], rect, [], { x: 0, y: 0 }), []);
+    // the array comes out of a vm context, so compare the length (deepEqual checks the prototype too)
+    assert.equal(spots(grid([{ x0: 0, y0: 0, x1: 600, y1: 400 }]), [250, 200], rect, [], { x: 0, y: 0 }).length, 0);
   });
 });
 
