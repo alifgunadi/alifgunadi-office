@@ -1239,8 +1239,8 @@ html.reduce-motion *::after {
 .char-pop-tail { position: absolute; left: 50%; width: 12px; height: 12px; margin-left: -6px; background: var(--color-paper); border: 1px solid var(--color-line); transform: rotate(45deg); }
 .char-pop[data-side="above"] .char-pop-tail { bottom: -7px; border-top: 0; border-left: 0; }
 .char-pop[data-side="below"] .char-pop-tail { top: -7px; border-bottom: 0; border-right: 0; }
-.pet-card-dot { background-color: #5d2434; }
-.reception-card-dot { background-color: #9f1239; }
+.pet-card-dot { background-color: #e0728d; }
+.reception-card-dot { background-color: #f43f5e; }
 .agent-card-head { display: flex; align-items: center; gap: var(--space-2); }
 .agent-card-dot { flex: none; width: 12px; height: 12px; border-radius: var(--radius-pill); }
 .agent-card-title { flex: 1; margin: 0; font-size: var(--fs-13); font-weight: 800; color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
