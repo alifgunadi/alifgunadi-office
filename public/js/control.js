@@ -90,6 +90,7 @@ function hitTest(cx, cy) {
   if (who) return { kind: 'agent', id: who.id, x: w[0], y: w[1] };
   let onFloor = null, onVolume = null;
   for (const p of layout.places) {
+    if ((deskMap.get(p.id) || {}).placeholder) continue; // the empty "Tamu" desk is no target: the click walks there
     const r = deskFloorRegion(p);
     if (w[0] >= r[0] && w[0] <= r[2] && w[1] >= r[1] && w[1] <= r[3]) { if (!onFloor || deskDepth(p) > deskDepth(onFloor)) onFloor = p; }
     const b = deskScreenBox(p);

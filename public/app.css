@@ -1024,6 +1024,10 @@ aside {
 
   #btn-menu { background: var(--color-wash); }
   .topbar .title-rest { display: none; } /* "ALIFGUNADI" on a phone, as the design */
+  /* the bar of the design on a phone: the title and the menu only. Restart and Exit are in the menu; the pill is still read out (a toast shows a lost connection) */
+  .topbar .gear-wrap { display: none; }
+  #conn { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .menu-wrap { margin-left: auto; }
 
   .topbar h1 {
     min-width: 0;

@@ -605,6 +605,7 @@ function addDesk(L, p) {
   const frame = (draw) => () => {
     const o = pj(seat[0], seat[1], seat[2]);
     ctx.save();
+    if ((deskMap.get(id) || {}).placeholder) ctx.globalAlpha *= 0.5; // the empty "Tamu" desk of the design: faded, nobody there
     ctx.translate(o[0], o[1]); ctx.scale(s, s); ctx.translate(-STATION_SEAT[0], -STATION_SEAT[1]);
     draw();
     ctx.restore();
@@ -625,5 +626,5 @@ function addDesk(L, p) {
   }));
   L.items[L.items.length - 1].sb = area(36, 114);
   // its look depends on whether the owner is at the desk and on the status: one cached sprite per state (render-cache.js)
-  L.items[L.items.length - 1].state = () => ((agents.get(id) || {}).s > 0.5 ? 'away' : 'home') + ((deskMap.get(id) || {}).status || 'idle');
+  L.items[L.items.length - 1].state = () => ((agents.get(id) || {}).s > 0.5 ? 'away' : 'home') + ((deskMap.get(id) || {}).status || 'idle') + ((deskMap.get(id) || {}).placeholder ? ':empty' : '');
 }

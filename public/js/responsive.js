@@ -177,6 +177,7 @@ function syncFocusChips() {
   focusSig = sig;
   focusChips.textContent = '';
   for (const d of desks) {
+    if (d.placeholder) continue; // the empty "Tamu" desk has nobody to focus on
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.type = 'button';
@@ -221,11 +222,14 @@ function menuItem(label, onClick, { checked, danger } = {}) {
   return b;
 }
 
-// Restart and Stop live in the gear menu only (below), so this menu has what the gear does not.
+// A phone shows no gear (the design: only the title and this menu), so this menu has Restart and Exit too; Exit asks first.
 function buildMenu() {
   menuList.textContent = '';
   menuItem(MOTION_OVERRIDE_NOTE, () => { setUserReduce(!userReducesMotion()); buildMenu(); menuList.querySelector('[aria-checked]').focus(); }, { checked: userReducesMotion() });
   menuItem('Tentang', () => { closeMenu(false); aboutDlg.showModal(); });
+  const restart = menuItem('Restart', () => { closeMenu(false); document.getElementById('btn-restart').click(); });
+  const exit = menuItem('Exit', () => askStopIn(menuList, () => { buildMenu(); [...menuList.querySelectorAll('.menu-item')].pop().focus(); }, () => closeMenu(false)));
+  restart.disabled = exit.disabled = document.getElementById('btn-restart').disabled; // not while the server is away (net.js)
 }
 
 function openMenu() {
@@ -282,9 +286,9 @@ function openGear() {
   gearList.querySelector('button').focus();
 }
 
-// Phone: Stop asks first, because it ends the office for every session until the next start (called by the Stop item, see net.js).
-function askStop() {
-  if (gearList.hidden) { gearList.hidden = false; gearBtn.setAttribute('aria-expanded', 'true'); }
+// Phone: Exit asks first, because it ends the office for every session until the next start. The question takes the place of the items of
+// `list` (the gear menu, or the bar's menu on a phone); Batal puts them back (`restore`), the Exit of the question stops the server.
+function askStopIn(list, restore, close) {
   const li = document.createElement('li');
   li.setAttribute('role', 'none');
   const box = document.createElement('div');
@@ -298,17 +302,23 @@ function askStop() {
   cancel.type = 'button';
   cancel.className = 'btn btn--secondary';
   cancel.textContent = 'Batal';
-  cancel.addEventListener('click', () => { gearList.replaceChildren(...gearItems); document.getElementById('btn-stop').focus(); });
+  cancel.addEventListener('click', restore);
   const ok = document.createElement('button');
   ok.type = 'button';
   ok.className = 'btn btn--danger';
   ok.textContent = 'Exit';
-  ok.addEventListener('click', () => { closeGear(false); stopServer(); });
+  ok.addEventListener('click', () => { close(); stopServer(); });
   row.append(cancel, ok);
   box.append(text, row);
   li.append(box);
-  gearList.replaceChildren(li);
+  list.replaceChildren(li);
   cancel.focus();
+}
+
+// The Stop item of the gear (net.js) on a phone-sized window.
+function askStop() {
+  if (gearList.hidden) { gearList.hidden = false; gearBtn.setAttribute('aria-expanded', 'true'); }
+  askStopIn(gearList, () => { gearList.replaceChildren(...gearItems); document.getElementById('btn-stop').focus(); }, () => closeGear(false));
 }
 
 gearBtn.addEventListener('click', () => (gearList.hidden ? openGear() : closeGear(true)));

@@ -220,32 +220,31 @@ module.exports = [
     },
   },
   {
-    name: 'responsive: phone keeps the gear (Restart and Stop live in its menu, Stop asks first) and a menu with the rest; the motion choice is remembered',
+    name: 'responsive: phone shows only the title and the menu (the design); the menu has the rest, Restart and Exit (Exit asks first); the motion choice is remembered',
     async run(page) {
       try {
         await phone(page);
-        assert.equal(await val(page, `getComputedStyle(document.querySelector('.topbar .controls')).display`), 'flex', 'the gear stays in the bar');
-        const gear = await rect(page, '#btn-settings');
-        assert.ok(gear.w >= 44 && gear.h >= 44, 'gear size ' + JSON.stringify(gear));
+        assert.equal(await val(page, `getComputedStyle(document.querySelector('.topbar .controls')).display`), 'none', 'no gear in the bar');
+        assert.equal(await val(page, `document.getElementById('conn').getBoundingClientRect().width <= 1 && document.getElementById('conn').textContent`), 'connected', 'the pill is still read out');
         const btn = await rect(page, '#btn-menu');
         assert.ok(btn.w >= 44 && btn.h >= 44, 'menu button size ' + JSON.stringify(btn));
         await val(page, `document.getElementById('btn-menu').click(); true`);
         assert.equal(await val(page, `document.getElementById('btn-menu').getAttribute('aria-expanded')`), 'true');
-        assert.deepEqual(await val(page, `[...document.querySelectorAll('#menu-pop .menu-item')].map((b) => b.textContent)`), ['Gerak berkurang', 'Tentang'], 'Restart and Stop are in the gear menu, not here');
+        assert.deepEqual(await val(page, `[...document.querySelectorAll('#menu-pop .menu-item')].map((b) => b.textContent)`), ['Gerak berkurang', 'Tentang', 'Restart', 'Exit']);
         assert.equal(await val(page, `document.activeElement.textContent`), 'Gerak berkurang');
         await page.key('ArrowDown');
         assert.equal(await val(page, `document.activeElement.textContent`), 'Tentang');
-        // the gear menu: Stop asks first, and Batal comes back to the menu without stopping anything
-        await val(page, `document.getElementById('btn-menu').click(); window.__stopped = 0; window.__stop = stopServer; stopServer = async () => { window.__stopped++; }; document.getElementById('btn-settings').click(); document.getElementById('btn-stop').click(); true`);
-        assert.match(await val(page, `document.querySelector('#gear-pop .confirm-row').textContent`), /Keluar dan hentikan server/);
-        assert.equal(await val(page, `document.getElementById('gear-pop').hidden`), false);
-        await val(page, `document.querySelector('#gear-pop .confirm-row .btn--secondary').click(); true`);
+        // Exit asks first, and Batal comes back to the menu without stopping anything
+        await val(page, `window.__stopped = 0; window.__stop = stopServer; stopServer = async () => { window.__stopped++; }; [...document.querySelectorAll('#menu-pop .menu-item')].find((b) => b.textContent === 'Exit').click(); true`);
+        assert.match(await val(page, `document.querySelector('#menu-pop .confirm-row').textContent`), /Keluar dan hentikan server/);
+        assert.equal(await val(page, `document.getElementById('menu-pop').hidden`), false);
+        await val(page, `document.querySelector('#menu-pop .confirm-row .btn--secondary').click(); true`);
         assert.equal(await val(page, `window.__stopped`), 0);
-        assert.deepEqual(await val(page, `['btn-restart', 'btn-stop'].map((id) => document.getElementById(id).getClientRects().length > 0)`), [true, true], 'Batal brings back Restart and Exit');
-        await val(page, `document.getElementById('btn-stop').click(); document.querySelector('#gear-pop .confirm-row .btn--danger').click(); true`);
+        assert.equal(await val(page, `document.activeElement.textContent`), 'Exit', 'Batal brings back the menu, on Exit');
+        await val(page, `document.activeElement.click(); document.querySelector('#menu-pop .confirm-row .btn--danger').click(); true`);
         assert.equal(await val(page, `window.__stopped`), 1, 'Stop after the confirmation');
         await val(page, `stopServer = window.__stop; true`);
-        assert.equal(await val(page, `document.getElementById('gear-pop').hidden`), true);
+        assert.equal(await val(page, `document.getElementById('menu-pop').hidden`), true);
         await val(page, `document.getElementById('btn-menu').click(); true`);
         // reduced motion on the page
         await val(page, `[...document.querySelectorAll('#menu-pop .menu-item')].find((b) => b.textContent === 'Gerak berkurang').click(); true`);

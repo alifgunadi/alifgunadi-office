@@ -7,6 +7,7 @@ function syncAgents(list) {
   const seen = new Set();
   const roleIds = Object.keys(ROLES);
   for (const d of list) {
+    if (d.placeholder) continue; // the "Tamu" stand-in is an empty desk, nobody sits there (the design)
     seen.add(d.id);
     const status = d.status || 'idle';
     // how long the server says this desk has been in its current state (same machine, so clocks agree)
