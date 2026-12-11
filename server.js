@@ -219,7 +219,12 @@ const STATIC_PATH = /^\/(?:[a-z0-9-]+\.(?:css|js)|js\/[a-z0-9-]+\.js)$/;
 const STATIC_TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 const indexPath = path.join(publicDir, 'index.html');
 // Only these files are ever served from fonts/ (no path from the request is used).
-const FONTS = { '/fonts/nunito-latin.woff2': 'nunito-latin.woff2', '/fonts/nunito-latin-ext.woff2': 'nunito-latin-ext.woff2' };
+const FONTS = {
+  '/fonts/nunito-latin.woff2': 'nunito-latin.woff2',
+  '/fonts/nunito-latin-ext.woff2': 'nunito-latin-ext.woff2',
+  '/fonts/press-start-2p-latin.woff2': 'press-start-2p-latin.woff2',
+  '/fonts/vt323-latin.woff2': 'vt323-latin.woff2',
+};
 const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 function route(req, res) {

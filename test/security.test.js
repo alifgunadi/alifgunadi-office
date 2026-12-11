@@ -96,8 +96,8 @@ describe('served responses', () => {
     assert.equal((await srv.request('GET', '/', { headers: { Host: 'evil.example' } })).status, 403);
   });
 
-  it('serves the two bundled fonts with long cache and nothing else from /fonts', async () => {
-    for (const name of ['nunito-latin.woff2', 'nunito-latin-ext.woff2']) {
+  it('serves the four bundled fonts with long cache and nothing else from /fonts', async () => {
+    for (const name of ['nunito-latin.woff2', 'nunito-latin-ext.woff2', 'press-start-2p-latin.woff2', 'vt323-latin.woff2']) {
       const res = await srv.request('GET', '/fonts/' + name);
       assert.equal(res.status, 200, name);
       assert.equal(res.headers['content-type'], 'font/woff2');

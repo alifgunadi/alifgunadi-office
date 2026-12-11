@@ -1,0 +1,5 @@
+Bundled fonts (all SIL Open Font License 1.1, see OFL.txt for the licence text):
+- Nunito (The Nunito Project Authors)
+- Press Start 2P (The Press Start 2P Project Authors)
+- VT323 (The VT323 Project Authors)
+Files are the latin subsets served by Google Fonts.
