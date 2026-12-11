@@ -386,7 +386,7 @@ canvas {
    camera icon trade places and the arrow turns over. The size changes at once and only opacity and the arrow's transform are animated: animating
    width/padding/max-height re-lays out and re-paints the shadowed card every frame (measured about 3x the GPU and renderer time of this).
    Reduced motion switches the transitions off (see the end of this file). */
-@media (min-width: 1101px) {
+@media (min-width: 1101px), (max-width: 900px) {
   .camera-card.is-min { width: 190px; gap: 0; padding: 5px 5px 5px 13px; } /* 190 x 40 with the 1px border, as the design */
   #camera-body { opacity: 1; transition: opacity .15s ease; }
   .camera-card.is-min #camera-body { max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; }
@@ -898,6 +898,14 @@ aside {
     margin-bottom: var(--space-2);
   }
 
+  .legend {
+    max-width: calc(100% - 300px);
+  }
+}
+
+/* tablets (901-1100px): the camera is one bar of 52px with the zoom; the minimap, the slider and the wall modes stay out of the way.
+   Phones use the chip of the design (see the fold rules and the 900px block). */
+@media (min-width: 901px) and (max-width: 1100px) {
   /* the camera: one bar of 52px with the zoom; the minimap, the slider and the wall modes stay out of the way */
   .camera-card {
     top: var(--space-3);
@@ -966,9 +974,6 @@ aside {
     --size: var(--ctl-44);
   }
 
-  .legend {
-    max-width: calc(100% - 300px);
-  }
 }
 
 @media (max-width: 900px) {
@@ -988,6 +993,9 @@ aside {
     display: block;
   }
 
+  #btn-menu { background: var(--color-wash); }
+  .topbar .title-rest { display: none; } /* "ALIFGUNADI" on a phone, as the design */
+
   .topbar h1 {
     min-width: 0;
     overflow: hidden;
@@ -1000,7 +1008,9 @@ aside {
   }
 
   .stage {
-    padding: var(--space-2);
+    flex: none;
+    aspect-ratio: 390 / 299;
+    padding: 0;
     scrollbar-gutter: auto;
     min-height: 160px;
   }
@@ -1023,7 +1033,8 @@ aside {
   .focus-label {
     font-size: var(--fs-12);
     line-height: var(--lh-16);
-    font-weight: 800;
+    font-weight: 700;
+    color: var(--color-muted);
   }
 
   .focus-chips {
@@ -1040,34 +1051,50 @@ aside {
 
   .focus-chip {
     flex: none;
+    min-width: 91px;
     min-height: var(--ctl-44);
     padding: 0 var(--space-4);
     white-space: nowrap;
+    background: var(--color-card);
+    border: 1px solid var(--color-line-strong);
   }
 
+  /* the camera chip of the design over the top right of the stage (it opens into the card); no minimap and no keyboard hint on a phone */
   .camera-card {
-    position: static;
-    flex: none;
-    width: auto;
-    margin: 0 var(--space-3) var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    justify-content: space-between;
-    box-shadow: var(--shadow-card);
+    top: var(--space-2);
+    right: 10px;
+    z-index: 5;
   }
 
-  .camera-card .camera-row { margin-left: auto; }
-  .camera-card .camera-head { flex: 1; }
+  .camera-card.is-min { padding: 0 0 0 13px; }
+
+  /* the opened card zooms with the 44px buttons; the 24px slider is no finger target */
+  .minimap-card,
+  .camera-hint,
+  .camera-row input[type="range"] {
+    display: none !important;
+  }
+
+  /* the stage is as high as the fitted floor (the design: 390 x 299), the grass to the edges */
+  .stage-wrap { flex: none; }
 
   /* the zone legend folds into one chip */
   .legend-toggle {
     display: inline-flex;
     position: absolute;
-    top: var(--space-3);
+    top: 6px;
     left: var(--space-3);
     z-index: 5;
     height: var(--ctl-44);
+    min-width: 120px;
+    padding: 0 var(--space-4);
+    background: var(--color-paper);
+    border: 1px solid var(--color-line);
+    border-radius: 22px;
     box-shadow: var(--shadow-card);
   }
+
+  .legend-toggle::after { content: "\25BE" / ""; margin-left: var(--space-1); } /* the small arrow of the design, not read out */
 
   .legend {
     display: none;
@@ -1094,7 +1121,7 @@ aside {
     right: 0;
     bottom: 0;
     z-index: 30;
-    height: min(50dvh, 440px); /* half the screen at most: the floor and the camera bar stay in sight */
+    height: min(var(--sheet-room, 50dvh), 440px); /* from just under the chips (responsive.js), else half the screen at most: the floor stays in sight */
     padding-top: 0;
     padding-bottom: var(--bar-clear);
     border-top: 1px solid var(--color-line);
