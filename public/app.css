@@ -233,7 +233,8 @@ canvas {
   display: grid;
   grid-template-columns: 40px 1fr;
   column-gap: var(--space-3);
-  row-gap: var(--space-2);
+  row-gap: var(--space-5);
+  padding-bottom: 10px;
   background: var(--color-card);
   border-radius: var(--radius-16);
   border: 1px solid var(--color-line);
@@ -266,9 +267,13 @@ canvas {
 .me-card .state {
   font-size: var(--fs-12);
   line-height: var(--lh-16);
+  font-weight: 600;
   color: var(--color-muted);
   overflow-wrap: anywhere; /* "Menunggu · needs your approval" wraps instead of being cut off */
 }
+.me-card .state[data-status="working"] { color: var(--color-running-fg); }
+.me-card .state[data-status="waiting"] { color: var(--color-waiting-fg); }
+.me-card .state[data-status="done"] { color: var(--color-done-fg); }
 
 .me-card .load {
   grid-column: 1 / -1;
@@ -288,7 +293,8 @@ canvas {
 }
 
 .me-card .load-text {
-  margin-top: var(--space-1);
+  margin-top: 6px;
+  font-weight: 700;
   font-size: var(--fs-12);
   line-height: var(--lh-16);
   color: var(--color-muted);
@@ -1324,21 +1330,39 @@ html.reduce-motion *::after {
 .rel-chip[hidden] { display: none; }
 .rel-chip[data-tier="0"] .rel-heart { color: var(--color-muted); }
 .rel-chip:not([data-tier="0"]) .rel-heart { color: var(--color-danger-fg); }
-.relation-top { margin: var(--space-1) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--fs-12); color: var(--color-ink); }
+/* "Hubungan terdekat" of the design: a card with "1. name" and a pill per tier (Kenal blue, Akrab pink, Sahabat gold) */
+.relation-card { padding: var(--space-2) var(--space-3) 10px; background: var(--color-card); border: 1px solid var(--color-line); border-radius: var(--radius-16); }
+.relation-card[hidden] { display: none; }
+.relation-card .status-heading { margin: 0; }
+.relation-top { counter-reset: rel; margin: var(--space-1) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-12); line-height: var(--lh-16); font-weight: 700; color: var(--color-ink); }
+.relation-top li { counter-increment: rel; position: relative; display: flex; align-items: center; gap: var(--space-2); min-height: 20px; }
+.rel-top-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rel-top-name::before { content: counter(rel) ". "; }
+.rel-pill { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); height: 20px; padding: 0 var(--space-2) 0 7px; border-radius: var(--radius-pill); color: var(--color-muted); background: var(--color-queued-bg); white-space: nowrap; }
+.rel-pill[data-tier="1"] { color: #93c5fd; background: #172554; }
+.rel-pill[data-tier="2"] { color: #f9a8d4; background: #4a1230; }
+.rel-pill[data-tier="3"] { color: var(--color-waiting-fg); background: var(--color-waiting-bg); }
 .status-heading { margin: var(--space-2) 0 0; font-size: var(--fs-12); font-weight: 800; color: var(--color-muted); }
-.agent-cards { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
+.agent-cards { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-1); }
 .agent-row { background: var(--color-card); border: 1px solid var(--color-line); border-radius: var(--radius-12, 12px); overflow: hidden; }
 .agent-row.is-open { border-color: var(--color-focus); box-shadow: var(--shadow-card); }
-.agent-row-head { width: 100%; min-height: var(--ctl-44); display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); font: inherit; text-align: left; color: var(--color-ink); background: transparent; border: 0; cursor: pointer; }
+.agent-row-head { width: 100%; min-height: 50px; display: flex; align-items: center; gap: var(--space-2); padding: 6px var(--space-3); font: inherit; text-align: left; color: var(--color-ink); background: transparent; border: 0; cursor: pointer; }
 .agent-row-head:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
 .agent-row-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .agent-row-name { font-size: var(--fs-13); font-weight: 800; line-height: var(--lh-16); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.agent-row-preview { font-size: var(--fs-12); line-height: var(--lh-16); color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.agent-row-preview { margin-top: 3px; font-size: var(--fs-12); line-height: var(--lh-16); font-weight: 600; color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agent-row-chevron { flex: none; width: 8px; height: 8px; margin: 0 2px; border-right: 2px solid var(--color-muted); border-bottom: 2px solid var(--color-muted); transform: rotate(45deg); transition: transform .15s; }
 .agent-row.is-open .agent-row-chevron { transform: rotate(-135deg); }
-.agent-row-body { display: flex; flex-direction: column; gap: var(--space-2); padding: 0 var(--space-3) var(--space-3); }
+/* the open row of the design: a line, what it did (time, then the activity), how long in this status in its colour, "Buka interaksi" */
+.agent-row-body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin: 0 var(--space-3); padding: 9px 0 13px; border-top: 1px solid var(--color-line); }
 .agent-row-body[hidden] { display: none; }
-.agent-row-body .agent-card-log { max-height: calc(5 * var(--lh-16) + 4 * var(--space-1)); }
+.agent-row-body .agent-card-log { align-self: stretch; gap: 2px; max-height: calc(5 * var(--lh-16) + 4 * 2px); font-weight: 600; }
+.agent-row-body .agent-card-ago { width: 60px; }
+.agent-row-body .agent-card-meta { margin-top: 2px; font-weight: 700; }
+.agent-row[data-status="working"] .agent-card-meta { color: var(--color-running-fg); }
+.agent-row[data-status="waiting"] .agent-card-meta { color: var(--color-waiting-fg); }
+.agent-row[data-status="done"] .agent-card-meta { color: var(--color-done-fg); }
+.agent-row-go { background: var(--color-wash); border-color: var(--color-chip-line); }
 @media (prefers-reduced-motion: reduce) { .agent-row-chevron { transition: none; } }
 .agent-card-tabs { display: flex; gap: 6px; padding: 0; background: transparent; }
 .agent-card-tab { flex: 1; height: 28px; padding: 0 var(--space-2); font: inherit; font-size: var(--fs-12); font-weight: 800; color: var(--color-muted); background: var(--color-wash); border: 0; border-radius: var(--radius-8); cursor: pointer; }
@@ -1347,6 +1371,18 @@ html.reduce-motion *::after {
 .agent-card-chips[hidden] { display: none; }
 .agent-card-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
 .agent-card-chips .chip { background: var(--color-card); border-color: var(--color-line-strong); }
+/* the agent pop-up of the design: name with the status badge right after it, the close button in the corner, the heart line below,
+   then the tabs and the outlined chips (272px wide, 14px in from the left) */
+#agent-pop .char-pop-panel { gap: 11px; padding: 6px var(--space-3) var(--space-4) 14px; }
+#agent-pop .agent-card-head { column-gap: var(--space-2); row-gap: 6px; }
+#agent-pop .agent-card-title { flex: 0 1 auto; font-size: 14px; line-height: 17px; }
+#agent-pop .agent-card-head .badge { margin-left: var(--space-1); }
+#agent-pop .agent-card-head .icon-btn--sm { margin-left: auto; }
+#agent-pop .agent-card-head .rel-chip { padding-left: 0; }
+#agent-pop .agent-card-head .rel-chip:not([data-tier="0"]) .rel-heart { color: #f9a8d4; }
+#agent-pop .agent-card-actions { gap: 14px; padding-top: 0; border-top: 0; }
+#agent-pop .agent-card-chips { gap: 6px; }
+#agent-pop .agent-card-chips .chip { padding: 0 var(--space-4); border-color: var(--color-chip-line); }
 .agent-card-chips .chip:disabled { color: var(--color-disabled-fg); cursor: default; }
 /* ---- the right-click menu of the stage (stage-menu.js): placed with a transform like .char-pop, rows are the gear menu's .menu-item (44px high) */
 .stage-menu {
@@ -1429,16 +1465,20 @@ html.reduce-motion *::after {
   flex-wrap: wrap;
   gap: var(--space-2);
   max-width: calc(100% - 2 * var(--stage-inset) - 216px - var(--stage-sb) - var(--space-3)); /* clear of the camera card */
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-16);
-  background: var(--color-paper);
-  border: 1px solid var(--color-line);
+  column-gap: 34px; /* the design: the chips start a little after the title */
+  row-gap: var(--space-2);
+  padding: 9px var(--space-3); /* 52px high with the 32px chips and the border */
+  border-radius: var(--radius-12);
+  background: var(--color-waiting-bg);
+  border: 1px solid var(--color-waiting-solid);
   box-shadow: var(--shadow-float);
 }
+@media (min-width: 1101px) { .attention { width: 620px; } }
 .attention[hidden] { display: none; }
-.attention-title { font-size: var(--fs-12); font-weight: 800; color: var(--color-ink); }
-.attention-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-.attention-ago { color: var(--color-muted); }
+.attention-title { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-13); line-height: var(--lh-16); font-weight: 800; color: var(--color-waiting-fg); white-space: nowrap; }
+.attention-icon { flex: none; width: 24px; height: 24px; }
+.attention-chips { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
+.attention .chip { padding: 0 var(--space-4); background: var(--color-card); border-color: var(--color-chip-line); }
 @media (max-width: 900px) {
   .attention { top: calc(64px + 52px); left: 50%; transform: translateX(-50%); justify-content: center; max-width: calc(100% - 2 * var(--space-4)); }
   .attention .chip { height: var(--ctl-44); }

@@ -68,9 +68,16 @@ function renderRelationTop() {
   const top = relationTop(relationState, RELATION_TOP_N, ['pet']);
   relationTopList.textContent = '';
   relationTopWrap.hidden = !top.length;
-  for (const t of top) {
+  for (const t of top) { // the design: "1. Lead UI" and a coloured pill with the heart, tier and level; the points for screen readers
     const li = document.createElement('li');
-    li.textContent = (roleOf(t.id).label || t.id) + ' · ' + RELATION_TIERS[t.tier].label + ' · Lv ' + t.level + ' · ' + t.points + ' poin';
+    const full = roleOf(t.id).label || t.id, plate = plaqueText(t.id, full);
+    const name = document.createElement('span'); name.className = 'rel-top-name'; name.textContent = plate;
+    const pill = document.createElement('span'); pill.className = 'rel-pill'; pill.dataset.tier = String(t.tier);
+    const heart = document.createElement('span'); heart.className = 'rel-heart'; heart.setAttribute('aria-hidden', 'true'); heart.textContent = '\u2665';
+    pill.append(heart, RELATION_TIERS[t.tier].label + ' Lv ' + t.level);
+    const more = document.createElement('span'); more.className = 'sr-only'; more.textContent = (plate === full ? '' : ', ' + full) + ', ' + t.points + ' poin';
+    li.append(name, pill, more);
+    li.title = full + ': ' + t.points + ' poin';
     relationTopList.append(li);
   }
 }

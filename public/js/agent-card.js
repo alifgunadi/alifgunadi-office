@@ -14,7 +14,7 @@ const agentPopDot = document.getElementById('agent-pop-dot');
 const agentPopTitle = document.getElementById('agent-pop-title');
 const agentPopBadge = document.getElementById('agent-pop-badge');
 const CARD_BADGE = { working: 'running', waiting: 'waiting', done: 'done', idle: 'queued' };
-const cardRows = new Map(); // desk id -> { li, head, dot, name, badge, preview, body, meta, log, open }
+const cardRows = new Map(); // desk id -> { li, head, dot, name, fullName, badge, preview, body, meta, log }
 let cardId = null;
 
 function makeCardRow(id) {
@@ -30,7 +30,8 @@ function makeCardRow(id) {
   const text = document.createElement('span'); text.className = 'agent-row-text';
   const name = document.createElement('span'); name.className = 'agent-row-name';
   const preview = document.createElement('span'); preview.className = 'agent-row-preview';
-  text.append(name, preview);
+  const fullName = document.createElement('span'); fullName.className = 'sr-only'; // the whole name when the plaque shortens it
+  text.append(name, fullName, preview);
   const badge = document.createElement('span'); badge.className = 'badge';
   const chevron = document.createElement('span'); chevron.className = 'agent-row-chevron'; chevron.setAttribute('aria-hidden', 'true');
   head.append(dot, text, badge, chevron);
@@ -43,10 +44,12 @@ function makeCardRow(id) {
   head.setAttribute('aria-controls', body.id);
   const meta = document.createElement('p'); meta.className = 'agent-card-meta';
   const log = document.createElement('ol'); log.className = 'agent-card-log'; log.setAttribute('aria-label', 'Aktivitas terakhir');
-  body.append(meta, log);
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'btn btn--sm agent-row-go'; go.textContent = 'Buka interaksi';
+  body.append(log, meta, go); // the design: what it did, then how long in this status, then the way into its pop-up
   li.append(head, body);
   head.addEventListener('click', () => { if (cardId === id) closeAgentCard(); else openAgentCard(id); });
-  return { li, head, dot, name, badge, preview, body, meta, log };
+  go.addEventListener('click', () => openAgentCard(id, true)); // focus goes into the pop-up above the character
+  return { li, head, dot, name, fullName, badge, preview, body, meta, log };
 }
 
 // `fromKeyboard`: focus goes into the pop-up (and comes back when it closes); a mouse click does not take focus.
@@ -88,7 +91,10 @@ function updateAgentPop() {
 }
 
 function fillCardRow(r, id, desk, d, role) {
-  r.name.textContent = role.label || id;
+  const full = role.label || id, plate = plaqueText(id, full); // the text of its plaque, as the rows of the design
+  if (r.name.textContent !== plate) r.name.textContent = plate;
+  const rest = plate === full ? '' : ', ' + full;
+  if (r.fullName.textContent !== rest) r.fullName.textContent = rest;
   r.dot.style.backgroundColor = role.color;
   r.badge.textContent = MAIN_STATE_TEXT[d.status] || d.status;
   r.badge.className = 'badge badge--' + (CARD_BADGE[d.status] || 'queued');
@@ -116,9 +122,10 @@ function updateAgentCard() {
     r.head.setAttribute('aria-expanded', String(open));
     r.body.hidden = !open;
     if (open) {
-      const parts = [];
-      if (d.since) parts.push('Status ' + d.since + ' lalu');
-      if (d.counts.total) parts.push(d.counts.total + ' aktivitas' + (d.counts.failures ? ', ' + d.counts.failures + ' gagal' : ''));
+      const parts = [], state = MAIN_STATE_TEXT[d.status] || d.status;
+      if (d.since) parts.push(state + (d.since === 'baru saja' ? ' baru saja' : ' sejak ' + d.since));
+      if (d.counts.total) parts.push(d.counts.total + ' aktivitas');
+      if (d.counts.failures) parts.push(d.counts.failures + ' gagal');
       r.meta.textContent = parts.join(' · ');
       r.meta.hidden = !parts.length;
       r.log.textContent = '';

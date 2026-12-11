@@ -38,7 +38,7 @@
         <div class="stage" tabindex="0"><canvas id="office" role="img"
             aria-label="Office floorplan with agent desks and their status"></canvas></div>
         <div class="attention" id="attention" role="region" aria-label="Butuh perhatian" hidden>
-          <span class="attention-title">Butuh perhatian <span id="attention-count"></span></span>
+          <span class="attention-title"><svg class="attention-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.6 19.8h18.8L12 3.5zM12 9.5v4.8M12 16.9v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Butuh perhatian <span id="attention-count"></span></span>
           <div class="attention-chips" id="attention-chips"></div>
         </div>
         <div class="replay-bar" id="replay-bar" role="status" hidden>
@@ -176,11 +176,11 @@
             <div class="load-text" id="me-load">Agent aktif 0 / 0</div>
           </div>
         </div>
-        <section id="relation-top-wrap" hidden>
+        <section class="relation-card" id="relation-top-wrap" hidden>
           <h2 class="status-heading" id="relation-top-heading">Hubungan terdekat</h2>
           <ol class="relation-top" id="relation-top" aria-labelledby="relation-top-heading"></ol>
         </section>
-        <h2 class="status-heading" id="agent-cards-heading">Semua agent</h2>
+        <h2 class="status-heading sr-only" id="agent-cards-heading">Semua agent</h2>
         <ul class="agent-cards" id="agent-cards" aria-labelledby="agent-cards-heading"></ul>
       </section>
       <section class="panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>

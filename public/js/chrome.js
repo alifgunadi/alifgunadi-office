@@ -69,6 +69,7 @@ function updateChrome(list) {
   const status = (main && main.status) || 'idle';
   const label = MAIN_STATE_TEXT[status] || status;
   setText(meStateEl, main && main.activity ? label + ' · ' + main.activity : label);
+  if (meStateEl.dataset.status !== status) meStateEl.dataset.status = status; // coloured by the status, as the design
   const { active, total } = agentLoad(list);
   setText(meLoadEl, 'Agent aktif ' + active + ' / ' + total);
   meFillEl.style.width = (total ? Math.round((active / total) * 100) : 0) + '%';
