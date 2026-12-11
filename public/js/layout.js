@@ -582,10 +582,10 @@ function addDesk(L, p) {
     flat(X(30), Y(106), X(62), Y(118), 34.2, '#f8fafc');
     box(X(-62), Y(106), X(-54), Y(114), 34, 41, '#ffffff', { noShadow: true });
     box(X(-6), Y(106), X(6), Y(110), 34, 38, '#6b7280', { noShadow: true });
-    box(X(-30), Y(106), X(30), Y(110), 38, 48, away ? '#374151' : '#9ca3af', { noShadow: true });
+    box(X(-30), Y(106), X(30), Y(110), 38, 48, away ? '#2a2f3a' : '#3b4150', { noShadow: true }); // dark bezel, as in the design
     if (!away) {
       const hp = { working: 0.6, waiting: 0.3, done: 1, idle: 0.1 }[st] ?? 0.1;
-      vface(Y(110), X(-24), X(24), 41, 44.5, '#e5e7eb');
+      vface(Y(110), X(-24), X(24), 41, 44.5, '#232833');
       vface(Y(110), X(-24), X(-24) + Math.max(4, 48 * hp) * k, 41, 44.5, STATUS_COLOR[st] || STATUS_COLOR.idle);
     }
     nameplate(); // fixed to the front panel (see nameplate)

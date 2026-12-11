@@ -59,6 +59,9 @@ function hairBackFront(role, hy) {
 // The brows and the eyes for a mood (emotion-logic.js). Glasses are drawn after this, so they sit over the eyes.
 function drawFace(emo, f, hair, hy, ex, bx, live, ink) {
   const E = Emotion;
+  ctx.globalAlpha = 0.55; // blush, as in the design
+  for (const sx of [-1, 1]) { ctx.beginPath(); ctx.ellipse(sx * 5.6 + ex, hy + 4.6, 2.3, 1.3, 0, 0, TAU); ctx.fillStyle = '#f9a8a8'; ctx.fill(); }
+  ctx.globalAlpha = 1;
   const raised = emo === E.WAITING || emo === E.SURPRISED, by = raised ? -1.8 : emo === E.EXCITED ? -1 : emo === E.HAPPY ? -0.6 : 0;
   ctx.strokeStyle = mix(hair, -0.15); ctx.lineCap = 'round'; ctx.lineWidth = f ? 1 : 1.7;
   ctx.beginPath();
