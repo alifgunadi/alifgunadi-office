@@ -129,23 +129,15 @@ function drawOverlays(cssW) {
       }
       continue;
     }
-    const d = deskMap.get(a.id) || {};
-    const bx = Math.max(BUBBLE_MAX / 2 + 6, Math.min(a.hx * sc, cssW - BUBBLE_MAX / 2 - 6));
-    const y = Math.max(2, a.hy * sc - 6 - 35);
-    if (d.status === 'working') bubbles.push(() => queueBadge(bx, y, bubble(d.activity || 'working', bx, y, '#2f6fe0'), a.id));
-    else if (d.status === 'waiting') bubbles.push(() => queueBadge(bx, y, bubble(d.activity || 'waiting', bx, y, '#d99a0b', '!', (reduced || Math.floor(animT / 500) % 2 === 0) ? 1 : 0.25, '#a86a00'), a.id));
-    else if (d.status === 'done') bubbles.push(() => queueBadge(bx, y, bubble(d.activity || 'done', bx, y, '#1f9d55', '✓', 1, '#157a40'), a.id));
-    else if (d.status === 'idle' && a.id !== MAIN_ID && !awakeActive(a.wakeUntil, performance.now())) { // the floating z is for the others: AlifGunadi does not sleep at his desk
-      draws.push(() => {
-        const zf = reduced ? 0.3 : (animT / 900 + a.seed) % 1;
-        ctx.globalAlpha = 1 - zf;
-        ctx.fillStyle = '#4b5563';
-        ctx.font = '800 14px ' + FONT;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'alphabetic';
-        ctx.fillText('z', a.hx * sc + 16 + zf * 8, a.hy * sc + 10 - zf * 18);
-        ctx.globalAlpha = 1;
-      });
+    // the status bubble of the design beside the head (town-style.js); the activity itself is in the log and the agent's pop-up
+    const d = deskMap.get(a.id) || {}, st = d.status;
+    const bs = STATION_PX * sc * ((layout.byId.get(a.id) || {}).k || 1);
+    const bx = Math.min(a.hx * sc + 16 * bs, cssW - 28 * bs - 4), by = Math.max(2, a.hy * sc);
+    if (st === 'working' || st === 'waiting' || st === 'done') {
+      const bang = st !== 'waiting' || reduced || Math.floor(animT / 500) % 2 === 0 ? 1 : 0.25;
+      bubbles.push(() => { drawStatusBubble(st, bx, by, bs, bang); queueBadge(bx + 14 * bs, by, 28 * bs, a.id); });
+    } else if (st === 'idle' && a.id !== MAIN_ID && !awakeActive(a.wakeUntil, performance.now())) { // AlifGunadi does not sleep at his desk
+      bubbles.push(() => drawStatusBubble('idle', bx, by, bs, 1));
     }
   }
   if (focusId) {

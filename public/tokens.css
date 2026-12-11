@@ -49,6 +49,7 @@
   --color-line-strong: #5a4b3d;
   --color-wash: #382d24;
   --color-card: #2e251d;
+  --color-highlight: #33260f; /* the newest row of the log */
   --color-primary: #ea8a0c;
   --color-primary-fg: #1f1913;
   --color-control-border: #9a8d7d;

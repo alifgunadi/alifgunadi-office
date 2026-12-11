@@ -84,7 +84,7 @@ module.exports = [
       await page.sleep(350); // the fold is animated (app.css)
       let s = await b();
       assert.deepEqual([s.exp, s.label, s.bodyHidden], ['false', 'Buka kamera', true]);
-      assert.ok(s.w < 160, 'chip is narrow: ' + s.w);
+      assert.ok(s.w <= 190, 'chip is the 190px chip of the design: ' + s.w);
       await val(page, `document.body.focus()`);
       await page.key('+', { text: '+' });
       assert.equal(await readout(page), '130%', 'shortcuts still work when minimized');

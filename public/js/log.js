@@ -25,12 +25,14 @@ function renderLog(entries) {
     const li = document.createElement('li');
     const time = document.createElement('span');
     time.className = 'time';
-    time.textContent = new Date(e.t).toLocaleTimeString();
+    const at = new Date(e.t), two = (n) => String(n).padStart(2, '0');
+    time.textContent = two(at.getHours()) + ':' + two(at.getMinutes()) + ':' + two(at.getSeconds()); // 14:32:08, as the design
     const who = document.createElement('span');
     who.className = 'who';
     who.style.borderLeftColor = role.color;
     who.textContent = role.label || 'Unknown';
     const text = document.createElement('span');
+    text.className = 'text';
     text.textContent = String(e.text ?? '');
     li.append(time, who, text);
     logEl.prepend(li);
