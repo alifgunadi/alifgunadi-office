@@ -137,7 +137,7 @@ if (receptionCardEl) {
   for (const x of RECEPTION_ACTIONS) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip'; b.dataset.ask = x.id;
-    b.textContent = x.icon + ' ' + x.label;
+    b.textContent = x.label;
     b.setAttribute('aria-label', x.label);
     chips.append(b);
   }

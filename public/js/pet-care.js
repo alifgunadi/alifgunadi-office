@@ -126,7 +126,7 @@ if (petCardEl) {
   for (const x of PET_CARE_ACTIONS) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip'; b.dataset.care = x.id;
-    b.textContent = x.icon + ' ' + x.label;
+    b.textContent = x.label;
     b.setAttribute('aria-label', x.label);
     if (x.id === 'rest') b.setAttribute('aria-pressed', 'false');
     chips.append(b);

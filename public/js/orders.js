@@ -221,7 +221,7 @@ function updateOrderChips(id) {
   for (const o of ORDERS) {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'chip'; b.dataset.order = o.id;
-    b.textContent = o.icon + ' ' + o.label;
+    b.textContent = o.label;
     b.setAttribute('aria-label', o.label);
     root.append(b);
   }
