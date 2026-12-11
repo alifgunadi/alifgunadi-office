@@ -121,7 +121,7 @@ function drawEmotes(cssW) {
     for (const x of list) {
       const b = document.createElement('button');
       b.type = 'button'; b.className = 'chip'; b.dataset.action = x.id;
-      b.textContent = x.icon + ' ' + x.label;
+      b.textContent = x.label;
       b.setAttribute('aria-label', x.label);
       el.append(b);
     }

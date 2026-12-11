@@ -231,7 +231,7 @@ canvas {
   grid-template-columns: 40px 1fr;
   column-gap: var(--space-3);
   row-gap: var(--space-2);
-  background: var(--color-paper);
+  background: var(--color-card);
   border-radius: var(--radius-16);
   border: 1px solid var(--color-line);
 }
@@ -1244,7 +1244,7 @@ html.reduce-motion *::after {
   gap: var(--space-2);
   padding: var(--space-3);
   background: var(--color-paper);
-  border: 1px solid var(--color-line);
+  border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-16);
   box-shadow: var(--shadow-float);
   animation: char-pop-in .12s ease-out;
@@ -1257,7 +1257,10 @@ html.reduce-motion *::after {
 .char-pop[data-side="below"] .char-pop-tail { top: -7px; border-bottom: 0; border-right: 0; }
 .pet-card-dot { background-color: #e0728d; }
 .reception-card-dot { background-color: #f43f5e; }
-.agent-card-head { display: flex; align-items: center; gap: var(--space-2); }
+.agent-card-head { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.agent-card-head .rel-chip { order: 5; flex-basis: 100%; padding-left: 20px; }
+.agent-card-head .rel-chip:not([data-tier="0"]) { color: #f9a8d4; }
+.agent-card-head .icon-btn--sm { order: 4; background: var(--color-wash); border-radius: var(--radius-8); }
 .agent-card-dot { flex: none; width: 12px; height: 12px; border-radius: var(--radius-pill); }
 .agent-card-title { flex: 1; margin: 0; font-size: var(--fs-13); font-weight: 800; color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agent-card-meta { margin: 0; font-size: var(--fs-12); color: var(--color-muted); }
@@ -1278,7 +1281,7 @@ html.reduce-motion *::after {
 .relation-top { margin: var(--space-1) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-1); font-size: var(--fs-12); color: var(--color-ink); }
 .status-heading { margin: var(--space-2) 0 0; font-size: var(--fs-12); font-weight: 800; color: var(--color-muted); }
 .agent-cards { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2); }
-.agent-row { background: var(--color-paper); border: 1px solid var(--color-line); border-radius: var(--radius-12, 12px); overflow: hidden; }
+.agent-row { background: var(--color-card); border: 1px solid var(--color-line); border-radius: var(--radius-12, 12px); overflow: hidden; }
 .agent-row.is-open { border-color: var(--color-focus); box-shadow: var(--shadow-card); }
 .agent-row-head { width: 100%; min-height: var(--ctl-44); display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) var(--space-3); font: inherit; text-align: left; color: var(--color-ink); background: transparent; border: 0; cursor: pointer; }
 .agent-row-head:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
@@ -1291,12 +1294,13 @@ html.reduce-motion *::after {
 .agent-row-body[hidden] { display: none; }
 .agent-row-body .agent-card-log { max-height: calc(5 * var(--lh-16) + 4 * var(--space-1)); }
 @media (prefers-reduced-motion: reduce) { .agent-row-chevron { transition: none; } }
-.agent-card-tabs { display: flex; gap: var(--space-1); padding: 2px; background: var(--color-queued-bg); border-radius: var(--radius-pill); }
-.agent-card-tab { flex: 1; height: 28px; padding: 0 var(--space-2); font: inherit; font-size: var(--fs-12); font-weight: 700; color: var(--color-muted); background: transparent; border: 0; border-radius: var(--radius-pill); cursor: pointer; }
-.agent-card-tab[aria-selected="true"] { color: var(--color-ink); background: var(--color-paper); box-shadow: var(--shadow-card); }
+.agent-card-tabs { display: flex; gap: 6px; padding: 0; background: transparent; }
+.agent-card-tab { flex: 1; height: 28px; padding: 0 var(--space-2); font: inherit; font-size: var(--fs-12); font-weight: 800; color: var(--color-muted); background: var(--color-wash); border: 0; border-radius: var(--radius-8); cursor: pointer; }
+.agent-card-tab[aria-selected="true"] { color: var(--color-primary-fg); background: var(--color-primary); }
 .agent-card-tab:focus-visible { outline: 2px solid var(--color-focus, currentColor); outline-offset: 1px; }
 .agent-card-chips[hidden] { display: none; }
 .agent-card-chips { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+.agent-card-chips .chip { background: var(--color-card); border-color: var(--color-line-strong); }
 .agent-card-chips .chip:disabled { color: var(--color-disabled-fg); cursor: default; }
 /* ---- the right-click menu of the stage (stage-menu.js): placed with a transform like .char-pop, rows are the gear menu's .menu-item (44px high) */
 .stage-menu {
@@ -1408,3 +1412,7 @@ html.reduce-motion *::after {
 @media (max-width: 600px) {
   .topbar h1 { font-size: 12px; line-height: var(--lh-24); }
 }
+
+/* the agent row of the design has no status label: the dot carries the status, the text stays for screen readers */
+.agent-row-head > .badge { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.agent-row-head { position: relative; }
