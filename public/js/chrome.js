@@ -3,7 +3,7 @@
 // ---------- page chrome around the canvas: zone legend, side-panel tabs, the AlifGunadi card ----------
 
 // Zone legend: fixed chips in the corner of the stage (they replace the labels that used to float over the floor).
-const LEGEND_ZONES = [['trainer', 'CEO Office'], ['product', 'Product'], ['eng', 'Engineering'], ['qa', 'QA'], ['lounge', 'Lounge & Pantry'], ['lobby', 'Lobby']];
+const LEGEND_ZONES = [['trainer', 'CEO Office'], ['product', 'Product'], ['eng', 'Engineering'], ['qa', 'Quality & Security'], ['lounge', 'Lounge & Pantry'], ['lobby', 'Lobby'], ['guest', 'Guests']];
 (function buildLegend() {
   const list = document.getElementById('legend');
   for (const [key, label] of LEGEND_ZONES) {
@@ -17,7 +17,7 @@ const LEGEND_ZONES = [['trainer', 'CEO Office'], ['product', 'Product'], ['eng',
 
 // Tabs (WAI-ARIA tabs pattern: roving tabindex, arrows, Home/End). Both panels stay in the DOM: a hidden panel is
 // still updated, so the activity log keeps filling while another tab is showing.
-const tabButtons = [document.getElementById('tab-tasks'), document.getElementById('tab-activity'), document.getElementById('tab-status'), document.getElementById('tab-chat')];
+const tabButtons = [document.getElementById('tab-tasks'), document.getElementById('tab-status'), document.getElementById('tab-activity'), document.getElementById('tab-chat')];
 const visibleTabs = () => tabButtons.filter((t) => !t.hidden); // the Tasks tab is hidden: the page has no way to start a task
 
 function selectTab(button, focus) {

@@ -5,7 +5,7 @@
 function setProj(cols) {
   // The floor plan is seen from above and a little from the front, like a town in a handheld role-playing game: the walls run straight across the
   // screen (s = 0), the floor is squashed to `tilt` and heights to `zk`.
-  if (cols === 0) { P.c = 1; P.s = 0; P.K = 1; P.tilt = 0.78; P.zk = 0.92; P.cs = 1.25; }
+  if (cols === 0) { P.c = 1; P.s = 0; P.K = 1; P.tilt = 1; P.zk = 0.92; P.cs = 1.25; }
   else { P.c = 1; P.s = 0; P.K = 1; P.tilt = 0.62; P.zk = 0.9; P.cs = 1.3; }
   // Turning the camera only makes sense in the isometric layout; the stacked rooms are an oblique view.
   setView(cols === 0 ? camera.rot : 0, P.cx || 0, P.cy || 0);
