@@ -11,7 +11,7 @@ const ctx = vm.createContext({ Math, Float32Array, Int32Array, Uint8Array, Infin
 for (const f of ['nav.js', 'pet-follow.js']) vm.runInContext(fs.readFileSync(path.join(__dirname, '..', 'public', 'js', f), 'utf8'), ctx, { filename: f });
 const run = (code) => vm.runInContext(code, ctx);
 const grid = (obstacles, w = 400, h = 300) => { ctx.__obs = obstacles; return run(`buildNavGrid({ w: ${w}, h: ${h} }, __obs)`); };
-const candidates = (g, pet, owner) => { ctx.__g = g; ctx.__pet = pet; ctx.__owner = owner; return run('petCandidates(__g, __pet, __owner)'); };
+const candidates = (g, pet, owner, s) => { ctx.__g = g; ctx.__pet = pet; ctx.__owner = owner; ctx.__s = s; return run('petCandidates(__g, __pet, __owner, __s)'); };
 
 describe('petCandidates', () => {
   it('lists free places on the rings around the owner, none closer than the gap, the one nearest to the pet first', () => {
@@ -50,6 +50,30 @@ describe('petCandidates', () => {
   it('gives nothing when the owner is boxed in on every ring', () => {
     const g = grid([{ x0: 0, y0: 0, x1: 400, y1: 300 }]);
     assert.equal(candidates(g, { x: 10, y: 10 }, { x: 200, y: 150 }).length, 0);
+  });
+
+  it('with the pet scale, a place where its body would reach into a wall comes after the places where it fits', () => {
+    const g = grid([{ x0: 0, y0: 0, x1: 4, y1: 300 }]); // a wall along the left edge of the floor
+    const owner = { x: 60, y: 150 }, pet = { x: 20, y: 150 }; // the pet is between him and the wall
+    const plain = candidates(g, pet, owner), roomy = candidates(g, pet, owner, 0.8);
+    ctx.__g = g;
+    const fits = ([x, y]) => run(`petFits(__g, ${x}, ${y}, petFaceToward(${x}, ${y}, { x: 60, y: 150 }), 0.8)`);
+    assert.equal(fits(plain[0]), false, 'without the scale the nearest place (by the wall) comes first, though the tail would be in the wall');
+    assert.equal(fits(roomy[0]), true, 'with the scale the first place leaves room for the whole body');
+    assert.equal(roomy.length, plain.length, 'no place is dropped: the tight ones are a last resort');
+  });
+});
+
+describe('petFits', () => {
+  it('checks the whole body, nose to tail and side to side, in the way it faces', () => {
+    const g = grid([{ x0: 0, y0: 0, x1: 4, y1: 300 }]); // a wall along the left edge
+    ctx.__g = g;
+    const fits = (x, fx, fy) => run(`petFits(__g, ${x}, 150, [${fx}, ${fy}], 0.8)`);
+    assert.equal(fits(40, 1, 0), false, 'facing right 40 from the wall: the tail (about 42 long) is in it');
+    assert.equal(fits(40, -1, 0), true, 'facing the wall: only the nose (about 26) points at it');
+    assert.equal(fits(60, 1, 0), true, 'far enough from the wall');
+    assert.equal(fits(10, 0, 1), false, 'facing along the wall: its side is in it');
+    assert.equal(fits(30, 0, 1), true);
   });
 });
 
