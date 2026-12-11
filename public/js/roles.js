@@ -1,16 +1,16 @@
 'use strict';
 
-// g: 'f' | 'm'. hs: hairstyle (women: long wavy bob pony bun; men: side quiff undercut wave). outfit: tie polo blazer blouse dress.
+// g: 'f' | 'm'. hs: hairstyle (women: long wavy bob (pony and bun are still drawn but no role uses them); men: side quiff undercut wave). outfit: tie polo blazer blouse dress.
 const ROLES = {
   'main': { label: 'Alif Gunadi', color: '#e5e7eb', hair: '#3f2a1d', skin: '#ffe3cc', g: 'm', hs: 'side', outfit: 'blazer', glasses: true },
   'product-manager': { label: 'Product Manager', color: '#f59e0b', hair: '#111827', skin: '#e0ac69', g: 'f', hs: 'wavy', outfit: 'blouse' },
   'lead-business-analyst': { label: 'Business Analyst', color: '#14b8a6', hair: '#7c2d12', skin: '#ffdbac', g: 'm', hs: 'side', outfit: 'tie', glasses: true },
   'lead-solution-engineer': { label: 'Solution Eng', color: '#6366f1', hair: '#1f2937', skin: '#c68642', g: 'm', hs: 'quiff', outfit: 'polo', stubble: true },
-  'lead-ux': { label: 'Lead UX', color: '#84cc16', hair: '#78350f', skin: '#f1c27d', g: 'f', hs: 'bun', outfit: 'blouse' },
+  'lead-ux': { label: 'Lead UX', color: '#84cc16', hair: '#78350f', skin: '#f1c27d', g: 'f', hs: 'bob', outfit: 'blouse' },
   'lead-system-analyst': { label: 'System Analyst', color: '#f97316', hair: '#374151', skin: '#d9a066', g: 'm', hs: 'undercut', outfit: 'tie' },
   'lead-software-engineer': { label: 'Lead SWE', color: '#3b82f6', hair: '#0f172a', skin: '#f8dcb8', g: 'm', hs: 'undercut', outfit: 'polo', pants: '#1f2937' },
   'lead-ui': { label: 'Lead UI', color: '#ec4899', hair: '#a16207', skin: '#ffdbac', g: 'f', hs: 'bob', outfit: 'dress' },
-  'lead-qa': { label: 'Lead QA', color: '#22c55e', hair: '#451a03', skin: '#f7d6b8', g: 'f', hs: 'pony', outfit: 'blouse' },
+  'lead-qa': { label: 'Lead QA', color: '#22c55e', hair: '#451a03', skin: '#f7d6b8', g: 'f', hs: 'bob', outfit: 'blouse' },
   'lead-security': { label: 'Lead Security', color: '#ef4444', hair: '#1b1226', skin: '#ffe3cc', g: 'f', hs: 'long', outfit: 'blazer' },
   'lead-dba': { label: 'Lead DBA', color: '#a855f7', hair: '#57534e', skin: '#c68642', g: 'm', hs: 'wave', outfit: 'blazer', glasses: true, pants: '#44403c' },
   'lead-devops': { label: 'Lead DevOps', color: '#0ea5e9', hair: '#292524', skin: '#f1c27d', g: 'm', hs: 'side', outfit: 'polo', stubble: true },
@@ -24,7 +24,7 @@ const plaqueText = (id, label) => {
 // The receptionist of the Lobby: a person of the office, not an agent (reception.js). It has no desk status and no events.
 const RECEPTIONIST = { label: 'Resepsionis', color: '#9f1239', hair: '#3b1d0e', skin: '#f6d3b3', g: 'f', hs: 'long', outfit: 'blazer' };
 const GUEST = { color: '#9ca3af', hair: '#4b5563', skin: '#d6b38a' };
-const STATUS_COLOR = { working: '#2f6fe0', waiting: '#f5b82e', done: '#1f9d55', idle: '#8b93a1' };
+const STATUS_COLOR = { working: '#3b82f6', waiting: '#f5b301', done: '#22c55e', idle: '#8b93a1' };
 
 // Zones by role id (shared with the server, see roles-shared.js). Any id not listed here goes to the guest area.
 const ZONE_IDS = OfficeRoles.ZONE_IDS;
