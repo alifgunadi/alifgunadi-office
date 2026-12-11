@@ -226,11 +226,11 @@ function buildLayout(list, cols) {
     const split = Math.round(PLAN_H * 0.422), c1 = 285, c2 = 855, qw = 435; // CEO 285, Product 570, Engineering 420 wide; Quality & Security 435, the lounge the rest
     const n = groups.guest.length, gcols = Math.max(1, Math.ceil(n / 2)), gw = Math.max(300, gcols * CW + 60);
     W = PLAN_W + gw; H = PLAN_H;
-    const zT = zone('trainer', 0, 0, c1, split, 0, [{ side: 'bottom', c: 235, len: 44 }]);
-    const zP = zone('product', c1, 0, c2 - c1, split, 0, [{ side: 'bottom', c: 760, len: 70 }]);
-    const zE = zone('eng', c2, 0, PLAN_W - c2, split, 0, [{ side: 'bottom', c: 1245, len: 50 }]);
+    const zT = zone('trainer', 0, 0, c1, split, 0, [{ side: 'bottom', c: 135, len: 90 }]); // where the design has it; every door is the design's 60 px wide
+    const zP = zone('product', c1, 0, c2 - c1, split, 0, [{ side: 'bottom', c: 760, len: 90 }]); // the design has it further left, but right above the lounge's sofa
+    const zE = zone('eng', c2, 0, PLAN_W - c2, split, 0, [{ side: 'bottom', c: 1225, len: 90 }]); // the design's is above the TV sofa: this one keeps the way down clear
     const zQ = zone('qa', 0, split, qw, H - split, 1, [{ side: 'right', c: split + 281, len: 94 }]);
-    const zL = zone('lounge', qw, split, PLAN_W - qw, H - split, 1, [{ side: 'right', c: split + 281, len: 110 }]); // the way into the Lobby, on the hub row (loungeWide)
+    const zL = zone('lounge', qw, split, PLAN_W - qw, H - split, 1, [{ side: 'right', c: split + 297, len: 125 }]); // the way into the Lobby, across the hub row (loungeWide)
     // a desk is placed by the middle of its desk top (cx, cy)
     const seat = (z, p, cx, cy, k) => put({ id: p.id, index: p.index, zone: z, x: cx - CX * k, y: cy - 112 * k, k });
     const [back, front] = [149, 335]; // the rows of the design: desks 186 apart, close under the top of the room
@@ -239,7 +239,8 @@ function buildLayout(list, cols) {
     [[960, back], [1140, back], [960, front], [1140, front]].forEach(([cx, cy], i) => groups.eng[i] && seat(zE, groups.eng[i], cx, cy, 1));
     [[120, split + 167], [300, split + 167]].forEach(([cx, cy], i) => groups.qa[i] && seat(zQ, groups.qa[i], cx, cy, 1));
     const zG = zone('guest', PLAN_W, 0, gw, split, 0, [{ side: 'bottom', c: PLAN_W + 151, len: 100 }]); // top right; its door leads down into the Lobby
-    grid(zG, groups.guest, gcols);
+    if (groups.guest.length === 1) seat(zG, groups.guest[0], PLAN_W + gw / 2, back + 59, 1); // one desk: lower in the room, as the visitor desk of the design
+    else grid(zG, groups.guest, gcols);
     // the Lobby (main entrance) above the Guests room: the receptionist's desk, a bench either side; its door leads down into Guests
     const zB = zone('lobby', PLAN_W, split, gw, H - split, 1, []); // bottom right, against the lounge: the main entrance
     L.lobby = { z: zB, desk: { id: RECEPTION_ID, zone: zB, x: PLAN_W + 125 - CX, y: split + 96, k: 1 } }; // her counter under the Guests door
@@ -367,6 +368,7 @@ function buildLayout(list, cols) {
   for (const p of L.places) addDesk(L, p);
   if (L.lobby) addLobby(L);
   addLounge(L);
+  if (flatPlan) addPlanDecor(L);
 
   // scene extents (scene px, before the css scale)
   P.ox = 0; P.oy = 0;
@@ -471,6 +473,23 @@ function addLobby(L) {
   addDesk(L, L.lobby.desk); // her counter (addDesk draws the reception counter for RECEPTION_ID)
   L.ground.push(() => townRect(X + 84, Y + 9, X + 189, Y + 34, 4.5, '#b5835a', 1)); // the door mat under the Guests door
   addItem(L, X + 24, Y + 484, X + 153, Y + 528, () => townRect(X + 24, Y + 484, X + 153, Y + 528, 7.5, '#8b7bd8', 1), 20); // a bench
+  addItem(L, X + 232, Y + 500, X + 283, Y + 534, () => townBush(X + 232, Y + 506), 30); // a bush in the corner beside it
+}
+
+// What the design has besides the desks and the lounge: the round rug and a bush in the CEO office, and trees on the grass behind the back
+// wall (drawn in its scale, above the roof, kept inside the canvas). The bush is solid like any other item; the rug and the trees are ground.
+function addPlanDecor(L) {
+  const zT = L.zones.find((z) => z.key === 'trainer');
+  if (zT) {
+    const X = zT.x, Y = zT.y;
+    L.ground.push(() => townEllipse(X + 18, Y + 297, X + 69, Y + 334.5, '#c9ab78', 1));
+    addItem(L, X + 189, Y + 331, X + 240, Y + 366, () => townBush(X + 189, Y + 337.6), 30);
+  }
+  const k = L.W / 1052; // world units per design px across (the design's building is 1052 px wide)
+  L.ground.push(() => {
+    const u = STATION_PX, roof = pj(0, T_WALL, 0)[1] - 48 * u;
+    for (const [dx, dy] of [[16, -44], [276, -54], [616, -48], [906, -54], [1016, -34]]) townTree(pj(dx * k, 0, 0)[0], Math.max(roof + dy * u, 8 * u + 2), u);
+  });
 }
 
 function addProps(L, z) {
@@ -564,9 +583,8 @@ function addLoungeWide(L) {
     const [r0, r1, r2, r3] = g.rug;
     townRect(r0, r1, r2, r3, 24, '#d6b77c', 3, TOWN.trim);
     townRect(...g.sofa.back, 7.5, '#6d5bb8', 1);
-    for (const c of g.sofa.cushions) townRect(...c, 0, '#8b7bd8', 1);
-    townRect(...g.tv.couch, 12, '#8b7bd8', 1);
-    for (const c of g.tv.seats) townRect(...c, 7.5, '#a99bea');
+    for (const c of g.sofa.cushions) townRect(...c, 9, '#8b7bd8', 1);
+    townRect(...g.tv.couch, 12, '#8b7bd8', 1); // one plain cushion, as the design shows it (its seats are only places to sit)
   });
   for (const r of [g.sofa.back, ...g.sofa.cushions, g.tv.couch]) L.obstacles.push({ x0: r[0], y0: r[1], x1: r[2], y1: r[3] });
   const [t0, t1, t2, t3] = g.tv.screen;
@@ -583,6 +601,7 @@ function addLoungeWide(L) {
       townRect(x0, top, x1, y1, 7.5, '#3b2a6b', 1);
       townRect(x0 + 7.5, top + 8, x1 - 6, top + 36, 3, on ? glow(i * 2 + 1) : (i ? '#f472b6' : '#22d3ee'));
       townRect(x0 + 10.5, top + 47, x1 - 9, top + 60, 3, '#1e1b4b');
+      townEllipse(x0 + 13, top + 59.5, x0 + 22, top + 69, '#ef4444'); townEllipse(x0 + 34, top + 59.5, x0 + 43, top + 69, '#facc15'); // the buttons
     }, 60);
     const it = L.items[L.items.length - 1]; it.dyn = true; it.sb = sb([x0, y0, x1, y1], top);
   });
@@ -590,10 +609,12 @@ function addLoungeWide(L) {
   addItem(L, c[0], c[1], c[2], c[3], () => {
     townRect(...c, 9, '#d9c7a0', 1);
     townRect(...P0.machine, 4.5, '#334155', 1);
-    const m = pj(P0.machine[0] + 26, P0.machine[1] + 10, 0); circle(m[0], m[1], 3, '#ef4444');
+    townEllipse(P0.machine[0] + 9, P0.machine[1] + 6, P0.machine[0] + 21, P0.machine[1] + 15.4, '#ef4444'); // its red light
     townRect(...P0.fridge, 6, '#e2e8f0', 1);
   }, 30);
   L.items[L.items.length - 1].sb = sb(c, P0.fridge[1]);
+  const X = g.z.x, Y = g.z.y;
+  addItem(L, X + 774, Y + 510, X + 825, Y + 544, () => townBush(X + 774, Y + 515.8), 30); // a bush in the front right corner
 }
 
 function addDesk(L, p) {

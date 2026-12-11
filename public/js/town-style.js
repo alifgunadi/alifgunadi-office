@@ -206,21 +206,22 @@ function drawStationDesk(propsKey, st, away, text, dot) {
   if (text) drawStationPlaque(text, dot);
 }
 
-// The name plaque under a desk: a cream board with a brown edge, a status dot and the name (Nunito 10, as in the design).
+// The name plaque under a desk: a cream board with a brown edge, a status dot and the name (Nunito 10, as in the design). The design's Plaque
+// keeps 14 design px either side of the name, the dot in the left one; without a dot (the receptionist) the name sits in the middle.
 function drawStationPlaque(text, dot, y = 98) {
   ctx.font = '800 10px ' + FONT;
-  const w = Math.round(ctx.measureText(text).width) + 18, x = 50 - w / 2;
+  const w = Math.round(ctx.measureText(text).width) + 28, x = 50 - w / 2;
   stationShape(['r', x, y, w, 16, TOWN.signFill, 1, 4], TOWN.signEdge);
-  stationShape(['e', x + 6, y + 5, 6, 6, dot, 0.75]);
+  if (dot) stationShape(['e', x + 5, y + 5, 6, 6, dot, 0.75]);
   ctx.fillStyle = TOWN.signText; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.fillText(text, x + 15, y + 8.5);
+  ctx.fillText(text, x + (dot ? 20 : 14), y + 8.5);
 }
 
 // The receptionist's counter in the Lobby (Penpot "reception-desk"), in the frame of a station, with her plaque right under it.
 function drawReceptionCounter(text) {
   stationShape(['r', -5, 46, 110, 34, '#8a5a38', 1.5, 4]);
   stationShape(['r', -1, 50, 102, 12, '#a87248', 0, 3]);
-  if (text) drawStationPlaque(text, '#e0728d', 84);
+  if (text) drawStationPlaque(text, null, 84); // her plaque has no status dot (the design)
 }
 
 // The status bubble beside a head (Penpot "StatusBubble / …", 28 x 18): three dots while working, "!" while waiting, a tick when done,
@@ -247,4 +248,31 @@ function drawStatusBubble(st, x, y, s, bang) {
 function townRect(x0, y0, x1, y1, r, fill, lw, ink) {
   const a = pj(x0, y0, 0), b = pj(x1, y1, 0);
   stationShape(['r', Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), fill, lw, r], ink);
+}
+
+// The same for an ellipse (the round rug, the plants).
+function townEllipse(x0, y0, x1, y1, fill, lw, ink) {
+  const a = pj(x0, y0, 0), b = pj(x1, y1, 0);
+  stationShape(['e', Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.abs(b[0] - a[0]), Math.abs(b[1] - a[1]), fill, lw], ink);
+}
+
+const PLAN_KX = 1.5, PLAN_KY = 1.563; // world units per design px of the floor plan (across, down)
+
+// A bush of the design: a dark base with its ink edge, a lighter middle and a highlight (three ellipses). (x, y): the top left of the base
+// (34 x 18 design px) in world units.
+function townBush(x, y) {
+  const L = TOWN.leaf, X = PLAN_KX, Y = PLAN_KY;
+  townEllipse(x, y, x + 34 * X, y + 18 * Y, L[0], 1, TOWN.leafInk);
+  townEllipse(x + 6 * X, y - 4 * Y, x + 32 * X, y + 12 * Y, L[1]);
+  townEllipse(x + 14 * X, y - 1 * Y, x + 24 * X, y + 5 * Y, L[3]);
+}
+
+// A tree of the design, outside above the roof: a trunk under a crown of three ellipses. (x, y): the top left of the crown's base in screen
+// px, u: the size of a design px (as for the back wall).
+function townTree(x, y, u) {
+  const L = TOWN.leaf;
+  stationShape(['r', x + 10 * u, y + 18 * u, 8 * u, 14 * u, TOWN.trunk, 1, 2 * u]);
+  stationShape(['e', x, y, 28 * u, 24 * u, L[0], 1], TOWN.leafInk);
+  stationShape(['e', x + 4 * u, y - 8 * u, 24 * u, 22 * u, L[1]]);
+  stationShape(['e', x + 9 * u, y - 5 * u, 12 * u, 10 * u, L[2]]);
 }
