@@ -177,7 +177,7 @@ function buildLayout(list, cols) {
     // The floor plan (s = x, t = y, the whole floor is PLAN_W x PLAN_H): a back row of AlifGunadi's office, Product and Engineering,
     // a front row of Quality & Security and the big Lounge & Pantry. Rooms touch; the wall between two rooms is drawn once (see addWalls).
     // The Guests room is always there (it sits against the lounge's right wall): a visitor desk (a placeholder while nobody is) and room for more.
-    const split = PLAN_H / 2, c1 = Math.round(PLAN_W * 0.2333), c2 = Math.round(PLAN_W * 0.6333), qw = Math.round(PLAN_W * 0.3);
+    const split = Math.round(PLAN_H * 0.422), c1 = Math.round(PLAN_W * 0.2333), c2 = Math.round(PLAN_W * 0.6333), qw = Math.round(PLAN_W * 0.3);
     const n = groups.guest.length, gcols = Math.max(1, Math.ceil(n / 2)), gw = Math.max(300, gcols * CW + 60);
     W = PLAN_W + gw; H = PLAN_H;
     const zT = zone('trainer', 0, 0, c1, split, 0, [{ side: 'bottom', c: 300, len: 44 }]);
@@ -187,11 +187,11 @@ function buildLayout(list, cols) {
     const zL = zone('lounge', qw, split, PLAN_W - qw, H - split, 1, [{ side: 'right', c: split + 112, len: 60 }]); // the way into the Lobby, on the hub row
     // a desk is placed by the middle of its desk top (cx, cy)
     const seat = (z, p, cx, cy, k) => put({ id: p.id, index: p.index, zone: z, x: cx - CX * k, y: cy - 112 * k, k });
-    const [back, front] = [180, 380];
-    groups.trainer.forEach((p) => seat(zT, p, 190, 250, TK));
+    const [back, front] = [156, 342]; // the rows of the design: desks 186 apart, close under the top of the room
+    groups.trainer.forEach((p) => seat(zT, p, 190, 243, TK));
     [[445, back], [645, back], [845, back], [445, front], [645, front]].forEach(([cx, cy], i) => groups.product[i] && seat(zP, groups.product[i], cx, cy, 1));
     [[1110, back], [1350, back], [1110, front], [1350, front]].forEach(([cx, cy], i) => groups.eng[i] && seat(zE, groups.eng[i], cx, cy, 1));
-    [[125, 725], [325, 725]].forEach(([cx, cy], i) => groups.qa[i] && seat(zQ, groups.qa[i], cx, cy, 1));
+    [[125, split + 174], [325, split + 174]].forEach(([cx, cy], i) => groups.qa[i] && seat(zQ, groups.qa[i], cx, cy, 1));
     const zG = zone('guest', PLAN_W, 0, gw, split, 0, [{ side: 'bottom', c: PLAN_W + 28, len: 50 }]); // top right; its door leads down into the Lobby
     grid(zG, groups.guest, gcols);
     // the Lobby (main entrance) above the Guests room: the receptionist's desk, a bench either side; its door leads down into Guests
