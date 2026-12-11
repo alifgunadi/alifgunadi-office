@@ -161,8 +161,8 @@ describe('chatSpeakerLabel', () => {
 
   it('has fixed labels for the receptionist and the dragon, whatever the resolver says', () => {
     assert.equal(run("chatSpeakerLabel('reception', resolve)"), 'Resepsionis');
-    assert.equal(run("chatSpeakerLabel('pet', resolve)"), 'Dragon');
-    assert.equal(run("chatSpeakerLabel('pet', () => 'Lain')"), 'Dragon');
+    assert.equal(run("chatSpeakerLabel('pet', resolve)"), 'Naga');
+    assert.equal(run("chatSpeakerLabel('pet', () => 'Lain')"), 'Naga');
     assert.equal(run("chatSpeakerLabel('reception')"), 'Resepsionis');
   });
 
