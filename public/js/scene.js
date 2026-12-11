@@ -60,7 +60,7 @@ function drawAgent(a, p, ride) {
   // away from the desk a person is drawn at AWAY_SCALE, as in the design (the station shows its seated owner close up); the change follows the first steps
   const away = a.man || ride ? 1 : Math.min(1, Math.max(0, a.s / 18)), k = p.k * P.cs * (1 - (1 - AWAY_SCALE) * away);
   const v = pj(a.x, a.y, z);
-  const emo = emotionOf(a, { status: st, atDesk: atDesk && a.id !== MAIN_ID && !awakeActive(a.wakeUntil, performance.now()), inLounge, slotAnim: inLounge ? slot.anim : null, chatLaugh: !!(ch && ch.laugh), reacting: !!(a.react && performance.now() < a.react.until), reduced, recentFail: false }); // atDesk is false for AlifGunadi (he never dozes at his own desk) and for somebody he woke up in the last two minutes (no sleepy face). recentFail: no source on the page yet (SAD is not wired)
+  const emo = emotionOf(a, { status: st, atDesk: atDesk && a.id !== MAIN_ID && !awakeActive(a.wakeUntil, performance.now()), inLounge, slotAnim: inLounge ? slot.anim : null, chatLaugh: !!(ch && ch.laugh), reacting: !!(a.react && performance.now() < a.react.until), reduced, recentFail: failSad(a.id) }); // atDesk is false for AlifGunadi (he never dozes at his own desk) and for somebody he woke up in the last two minutes (no sleepy face). recentFail: its work just ended on a failure (noteFailMoods)
   shading = SMOOTH_SHADING && !CHIBI_LOOK; inking = CHIBI_LOOK; shadeFlip = !!flip;
   try { drawChar(role, v[0], v[1], {
     pose, face, anim, side, flip, walk4, bow, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k,
@@ -69,6 +69,24 @@ function drawAgent(a, p, ride) {
     laugh: !!(ch && ch.laugh), nod: !!(ch && ch.nod),
   }, a); } finally { shading = false; inking = false; } // the flat helpers are for everything else on the page
 }
+
+// Whose work just ended on a failure (failEndOf, emotion-logic.js): id -> until when (Date.now() time) that person looks sad. Worked out once per state
+// message (rebuildDesks in net.js), never per frame. In a replay the clock is the time of the entry being played, so its failures show too.
+const failMood = new Map();
+let failMoodTimer = 0;
+function noteFailMoods(list) {
+  failMood.clear();
+  const log = serverState && Array.isArray(serverState.log) ? serverState.log : [];
+  const cur = replayActive ? replayEntries[replayIdx] : null, now = Date.now(), ref = cur && typeof cur.t === 'number' ? cur.t : now;
+  let soonest = Infinity;
+  for (const d of list) {
+    const end = failEndOf(log, d.id), left = end ? Math.min(FAIL_SAD_MS, end + FAIL_SAD_MS - ref) : 0; // capped: a clock ahead of ours does not make it longer
+    if (left > 0) { failMood.set(d.id, now + left); soonest = Math.min(soonest, left); }
+  }
+  clearTimeout(failMoodTimer); failMoodTimer = 0;
+  if (soonest < Infinity) failMoodTimer = setTimeout(requestRender, soonest + 50); // the face changes back even when nothing else draws (reduced motion)
+}
+const failSad = (id) => (failMood.get(id) || 0) > Date.now();
 
 // Which way a character looks on screen when it faces a world direction: toward the viewer, away, or sideways (flip = left).
 function facingOf(fx, fy) {
