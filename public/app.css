@@ -150,7 +150,7 @@ main {
   overflow: auto;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: rgba(31, 41, 55, .3) transparent;
+  scrollbar-color: rgba(245, 239, 230, .3) transparent;
   display: flex;
   align-items: flex-start;
   padding: var(--space-4);
@@ -270,8 +270,8 @@ canvas {
 
 .me-card .load-text {
   margin-top: var(--space-1);
-  font-size: var(--fs-11);
-  line-height: var(--lh-14);
+  font-size: var(--fs-12);
+  line-height: var(--lh-16);
   color: var(--color-muted);
 }
 
@@ -314,8 +314,8 @@ canvas {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: var(--fs-11);
-  line-height: var(--lh-14);
+  font-size: var(--fs-12);
+  line-height: var(--lh-16);
   font-weight: 800;
   letter-spacing: .04em;
 }
@@ -387,8 +387,8 @@ canvas {
 }
 
 .camera-label {
-  font-size: var(--fs-11);
-  line-height: var(--lh-14);
+  font-size: var(--fs-12);
+  line-height: var(--lh-16);
   font-weight: 800;
   margin-bottom: var(--space-1);
 }
@@ -399,8 +399,8 @@ canvas {
 
 .camera-hint {
   margin: 0;
-  font-size: var(--fs-11);
-  line-height: var(--lh-14);
+  font-size: var(--fs-12);
+  line-height: var(--lh-16);
   color: var(--color-muted);
 }
 
@@ -988,8 +988,8 @@ aside {
   }
 
   .focus-label {
-    font-size: var(--fs-11);
-    line-height: var(--lh-14);
+    font-size: var(--fs-12);
+    line-height: var(--lh-16);
     font-weight: 800;
   }
 
@@ -1173,7 +1173,7 @@ html.reduce-motion *::after {
 }
 
 .dialog::backdrop {
-  background: rgba(31, 41, 55, .45);
+  background: rgba(20, 16, 12, .65);
 }
 
 .dialog-form {
