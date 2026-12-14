@@ -131,7 +131,9 @@ describe('without a login nothing is readable or runnable', () => {
     const s = await startServer({ ALIFGUNADI_OFFICE_RUNNER: 'custom', ALIFGUNADI_OFFICE_RUNNER_CMD: process.execPath, ALIFGUNADI_OFFICE_RUNNER_ARGS: JSON.stringify([FAKE]), ALIFGUNADI_OFFICE_WORKSPACES: 'w=' + work });
     try {
       assert.equal((await s.request('POST', '/control/stop', { headers: GUARD })).status, 202);
-      await sleep(300);
+      // it ends by itself; a hard kill while it is still writing its coverage at exit would leave that file empty
+      await until(() => s.exit.code !== undefined);
+      assert.equal(s.exit.code, 0, 'the server stopped');
     } finally { await s.stop(); }
   });
 
