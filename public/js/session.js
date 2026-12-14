@@ -42,7 +42,7 @@ async function initSession() {
     history.replaceState(null, '', location.pathname + location.search); // gone from the address bar before anything else happens
     const r = await api('POST', '/auth', { token: m[1] });
     loggedIn = r.status === 200;
-    if (!loggedIn) showNotice(r.status === 429 ? 'Terlalu banyak percobaan masuk. Tunggu semenit lalu buka lagi lewat peluncur.' : 'Token tidak cocok. Buka kantor lewat start-office.ps1 atau aplikasi desktop.');
+    if (!loggedIn) showNotice(r.status === 429 ? 'Too many sign-in attempts. Wait a minute, then open the office again from the launcher.' : 'The token does not match. Open the office through start-office.ps1 or the desktop app.');
   }
   const s = await api('GET', '/session');
   if (s.status === 200 && s.data && s.data.authed) {

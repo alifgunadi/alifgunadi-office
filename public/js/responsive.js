@@ -16,7 +16,7 @@ function setSheet(open, { focus = false } = {}) {
   sheetEl.classList.toggle('is-open', open);
   if (typeof updateTaskPos === 'function') updateTaskPos();
   sheetBtn.setAttribute('aria-expanded', String(open));
-  sheetBtn.setAttribute('aria-label', open ? 'Tutup panel tugas dan aktivitas' : 'Buka panel tugas dan aktivitas');
+  sheetBtn.setAttribute('aria-label', open ? 'Close the tasks and activity panel' : 'Open the tasks and activity panel');
   if (focus) sheetBtn.focus();
 }
 sheetBtn.addEventListener('click', () => setSheet(!sheetEl.classList.contains('is-open')));
@@ -38,7 +38,7 @@ function updateBarClear() {
 updateBarClear();
 window.addEventListener('resize', updateBarClear);
 
-// ---- the open sheet starts just under the "Fokus ke meja" chips when there is room for it (the design), so it covers neither the floor
+// ---- the open sheet starts just under the "Focus on desk" chips when there is room for it (the design), so it covers neither the floor
 // nor the chips; on a short screen (or a phone on its side) it stays at most half the screen (app.css). Measured on resize only.
 const SHEET_MIN_ROOM = 240, SHEET_GAP = 12;
 const focusWrap = document.querySelector('.focus-wrap');
@@ -154,7 +154,7 @@ document.addEventListener('mousedown', (e) => { if (legendEl.classList.contains(
 legendBtn.addEventListener('keydown', (e) => { if (e.key === 'Escape') setLegend(false); });
 onMq(mqPhone, () => setLegend(false));
 
-// ---- "Fokus ke meja": a row of desk chips instead of tapping a small desk (phone)
+// ---- "Focus on desk": a row of desk chips instead of tapping a small desk (phone)
 const focusChips = document.getElementById('focus-chips');
 const canvasEl = document.getElementById('office');
 
@@ -177,14 +177,14 @@ function syncFocusChips() {
   focusSig = sig;
   focusChips.textContent = '';
   for (const d of desks) {
-    if (d.placeholder) continue; // the empty "Tamu" desk has nobody to focus on
+    if (d.placeholder) continue; // the empty "Guest" desk has nobody to focus on
     const li = document.createElement('li');
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'chip focus-chip';
     b.dataset.desk = d.id;
     b.textContent = plaqueText(d.id, nameOf(d.id)); // the name on the desk's plaque (the design)
-    if (d.id === MAIN_ID) b.setAttribute('aria-label', b.textContent + ', ' + nameOf(d.id) + ' (meja sendiri)');
+    if (d.id === MAIN_ID) b.setAttribute('aria-label', b.textContent + ', ' + nameOf(d.id) + ' (own desk)');
     else if (b.textContent !== nameOf(d.id)) b.setAttribute('aria-label', b.textContent + ', ' + nameOf(d.id)); // the whole name after the short one
     b.addEventListener('click', () => focusDesk(d.id));
     li.append(b);

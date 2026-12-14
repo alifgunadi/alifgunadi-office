@@ -7,8 +7,8 @@ const CAMERA_KEY = 'alifgunadi-office.camera';
 const CAMERA_MIN_KEY = 'alifgunadi-office.camera.minimized';
 const ZOOMS = [0.8, 1, 1.3];
 const WALL_MODES = ['up', 'cut', 'down'];
-const WALL_LABELS = { up: 'Naik', cut: 'Potong', down: 'Turun' };
-const WALL_NAMES = { up: 'naik (semua dinding)', cut: 'potong (dua dinding belakang)', down: 'turun (tanpa dinding)' };
+const WALL_LABELS = { up: 'Up', cut: 'Cut', down: 'Down' };
+const WALL_NAMES = { up: 'up (all walls)', cut: 'cut (two back walls)', down: 'down (no walls)' };
 
 const cameraEl = document.getElementById('camera');
 const cameraBody = document.getElementById('camera-body');
@@ -65,7 +65,7 @@ function setCamera(next, { announceIt = true } = {}) {
   layoutDirty = true;
   saveCamera();
   syncCameraUi();
-  if (announceIt) announce('Kamera: zoom ' + Math.round(camera.zoom * 100) + ' persen, dinding ' + WALL_NAMES[camera.walls]);
+  if (announceIt) announce('Camera: zoom ' + Math.round(camera.zoom * 100) + ' percent, walls ' + WALL_NAMES[camera.walls]);
   renderNow();
   return true;
 }
@@ -77,8 +77,8 @@ const resetCamera = () => setCamera({ zoom: 1, walls: 'cut' });
 
 function syncCameraUi() {
   setText(readoutEl, Math.round(camera.zoom * 100) + '%');
-  setText(wallCycleBtn, 'Dinding: ' + WALL_LABELS[camera.walls]);
-  wallCycleBtn.setAttribute('aria-label', 'Mode dinding: ' + WALL_LABELS[camera.walls] + '. Ketuk untuk mengganti');
+  setText(wallCycleBtn, 'Walls: ' + WALL_LABELS[camera.walls]);
+  wallCycleBtn.setAttribute('aria-label', 'Wall mode: ' + WALL_LABELS[camera.walls] + '. Tap to change');
   zoomRange.value = String(ZOOMS.indexOf(camera.zoom));
   zoomRange.setAttribute('aria-valuetext', Math.round(camera.zoom * 100) + '%');
   zoomOutBtn.disabled = camera.zoom === ZOOMS[0];
@@ -117,7 +117,7 @@ function setMinimized(min, { focus = false } = {}) {
   cameraEl.classList.toggle('is-min', min);
   cameraBody.setAttribute('aria-hidden', String(min)); // the CSS hides it (visibility) after it has folded; there is no hidden attribute any more, so the fold can be animated
   minBtn.setAttribute('aria-expanded', String(!min));
-  minBtn.setAttribute('aria-label', min ? 'Buka kamera' : 'Minimalkan kamera');
+  minBtn.setAttribute('aria-label', min ? 'Open camera' : 'Minimize camera');
   try { localStorage.setItem(CAMERA_MIN_KEY, min ? '1' : '0'); } catch { /* storage blocked */ }
   if (focus) minBtn.focus();
 }

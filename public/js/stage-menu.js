@@ -3,7 +3,7 @@
 // ---------- the right-click menu of the stage ----------
 // A right click (the contextmenu event on the stage; the browser's own menu stays everywhere else) or Shift+F10 / the menu key with the stage focused
 // opens #stage-menu at the pointer: orders for all the employees (the lounge/pantry, the CEO room, back to the desks), AlifGunadi into the CEO room, and
-// one item for what is under the pointer ("Jalan ke sini" on the floor, the character's pop-up on a desk or a character). Which characters can be sent,
+// one item for what is under the pointer ("Walk here" on the floor, the character's pop-up on a desk or a character). Which characters can be sent,
 // the texts and the place of the menu are the pure stage-menu-logic.js (tested in Node); the orders themselves are the machinery of orders.js
 // (orderLounge, orderCeo, orderGoBack: a desk that is working or waiting is never sent) and control.js (sendMain). Local to the page: nothing goes to
 // the server and no status changes. Perf: the element and its items are built once; nothing runs per frame and nothing runs while it is closed except
@@ -57,7 +57,7 @@ function stageMenuSet(it, label, why, icon) {
 
 // ---- what can be done right now
 
-// Every character the orders reach: the employees (guests too), not AlifGunadi and not the "Tamu" stand-in (the plan leaves that one out).
+// Every character the orders reach: the employees (guests too), not AlifGunadi and not the "Guest" stand-in (the plan leaves that one out).
 function stageMenuCands() {
   const out = [];
   if (!layout) return out;
@@ -71,7 +71,7 @@ function stageMenuCands() {
 
 const stageMenuHasCeo = () => !!layout && !!orderZone('trainer') && !!layout.byId.get(MAIN_ID);
 
-// One bulk order. Reuses the single-character machinery of orders.js; the toast, the announcement and one line in the Obrolan tab replace the
+// One bulk order. Reuses the single-character machinery of orders.js; the toast, the announcement and one line in the Chat tab replace the
 // per-character ones of orderTo (that would be 10+ lines and as many announcements). No relationship points: they are for single orders.
 function stageMenuOrderAll(orderId) {
   const plan = stageMenuPlan(orderId, stageMenuCands()), ord = orderById(orderId), now = performance.now();
@@ -104,7 +104,7 @@ function stageMenuMainToCeo() {
   if (!z || !p || !a) return showToast(NO_ROUTE_TEXT);
   const spots = orderSpots(layoutNav(layout), deskFront(p), [z.x, z.y, z.x + z.w, z.y + z.h], takenSpots(null), a);
   for (let i = 0; i < Math.min(spots.length, 4); i++) {
-    if (sendMain('point', spots[i][0], spots[i][1])) { announce('AlifGunadi masuk ke ruang CEO'); return; }
+    if (sendMain('point', spots[i][0], spots[i][1])) { announce('AlifGunadi goes to the CEO room'); return; }
   }
   showToast(NO_ROUTE_TEXT);
 }
@@ -116,8 +116,8 @@ function openStageMenu(clientX, clientY, hit, fromKeyboard) {
   if (typeof closeCharPop === 'function') closeCharPop();
   // the item for what is under the pointer
   let act = null;
-  if (hit && hit.kind === 'floor') act = { kind: 'walk', x: hit.x, y: hit.y, label: 'Jalan ke sini', icon: '\u{1F463}' };
-  else if (hit && (hit.kind === 'desk' || hit.kind === 'agent') && agents.get(hit.id)) act = { kind: 'card', id: hit.id, label: 'Buka menu ' + roleOf(hit.id).label, icon: '\u{1F4AC}' };
+  if (hit && hit.kind === 'floor') act = { kind: 'walk', x: hit.x, y: hit.y, label: 'Walk here', icon: '\u{1F463}' };
+  else if (hit && (hit.kind === 'desk' || hit.kind === 'agent') && agents.get(hit.id)) act = { kind: 'card', id: hit.id, label: 'Open menu: ' + roleOf(hit.id).label, icon: '\u{1F4AC}' };
   stageMenu.act = act;
   stageMenu.ctxItem.li.hidden = stageMenu.ctxSep.hidden = !act;
   if (act) stageMenuSet(stageMenu.ctxItem, act.label, '', act.icon);

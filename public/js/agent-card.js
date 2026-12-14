@@ -1,7 +1,7 @@
 'use strict';
 
 // ---------- the agent cards: the Status list in the side panel, and the pop-up above the character ----------
-// A click on a desk or a character (control.js), a chip of "Butuh perhatian" (attention.js) or the keyboard list opens that agent's pop-up above its
+// A click on a desk or a character (control.js), a chip of "Needs attention" (attention.js) or the keyboard list opens that agent's pop-up above its
 // head (#agent-pop, popover.js) with the social actions and the orders (interact.js, orders.js); its row in the Status tab unfolds with what the agent
 // did lately, but no tab comes forward and no sheet opens. One card is open at a time; none for AlifGunadi himself. The click also sends AlifGunadi
 // there; the cards are only a view. Rules and numbers: agent-detail.js. Needs net.js's serverState, popover.js.
@@ -43,8 +43,8 @@ function makeCardRow(id) {
   body.setAttribute('aria-labelledby', head.id);
   head.setAttribute('aria-controls', body.id);
   const meta = document.createElement('p'); meta.className = 'agent-card-meta';
-  const log = document.createElement('ol'); log.className = 'agent-card-log'; log.setAttribute('aria-label', 'Aktivitas terakhir');
-  const go = document.createElement('button'); go.type = 'button'; go.className = 'btn btn--sm agent-row-go'; go.textContent = 'Buka interaksi';
+  const log = document.createElement('ol'); log.className = 'agent-card-log'; log.setAttribute('aria-label', 'Recent activity');
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'btn btn--sm agent-row-go'; go.textContent = 'Open interaction';
   body.append(log, meta, go); // the design: what it did, then how long in this status, then the way into its pop-up
   li.append(head, body);
   head.addEventListener('click', () => { if (cardId === id) closeAgentCard(); else openAgentCard(id); });
@@ -57,7 +57,7 @@ function openAgentCard(id, fromKeyboard) {
   if (!cardList || !agentPopEl || !id) return;
   if (typeof closePetCard === 'function') closePetCard(); // one card at a time
   if (typeof closeReceptionCard === 'function') closeReceptionCard();
-  if (id === MAIN_ID || (deskMap.get(id) || {}).placeholder) { closeAgentCard(); return; } // nobody waves at himself, nobody sits at the empty "Tamu" desk
+  if (id === MAIN_ID || (deskMap.get(id) || {}).placeholder) { closeAgentCard(); return; } // nobody waves at himself, nobody sits at the empty "Guest" desk
   const wasOpen = cardId === id;
   cardId = id;
   updateAgentPop();
@@ -66,7 +66,7 @@ function openAgentCard(id, fromKeyboard) {
   updateAgentCard();
   const row = !cardPanel.hidden && (cardRows.get(id) || {}).li; // the row unfolds in the Status list if that tab shows
   if (row && row.scrollIntoView) row.scrollIntoView({ block: 'nearest' });
-  if (!wasOpen && typeof announce === 'function') announce('Detail ' + (roleOf(id).label || id) + ' dibuka');
+  if (!wasOpen && typeof announce === 'function') announce((roleOf(id).label || id) + ' details opened');
 }
 
 function closeAgentCard() {
@@ -82,7 +82,7 @@ function updateAgentPop() {
   const desk = deskMap.get(cardId);
   if (!desk) { closeAgentCard(); return; }
   const role = roleOf(cardId), name = role.label || cardId, status = desk.status || 'idle', text = MAIN_STATE_TEXT[status] || status;
-  if (agentPopTitle.textContent !== name) { agentPopTitle.textContent = name; agentPopEl.setAttribute('aria-label', 'Interaksi dengan ' + name); }
+  if (agentPopTitle.textContent !== name) { agentPopTitle.textContent = name; agentPopEl.setAttribute('aria-label', 'Interact with ' + name); }
   if (agentPopDot.dataset.color !== role.color) { agentPopDot.dataset.color = role.color; agentPopDot.style.backgroundColor = role.color; }
   if (agentPopBadge.textContent !== text) agentPopBadge.textContent = text;
   agentPopBadge.className = 'badge badge--' + (CARD_BADGE[status] || 'queued');
@@ -99,7 +99,7 @@ function fillCardRow(r, id, desk, d, role) {
   r.badge.textContent = MAIN_STATE_TEXT[d.status] || d.status;
   r.badge.className = 'badge badge--' + (CARD_BADGE[d.status] || 'queued');
   const last = d.recent[0];
-  r.preview.textContent = last ? last.text : 'Belum ada aktivitas';
+  r.preview.textContent = last ? last.text : 'No activity yet';
   r.li.dataset.status = d.status;
 }
 
@@ -111,7 +111,7 @@ function updateAgentCard() {
   const now = Date.now(), log = serverState ? serverState.log : [];
   const ids = [];
   for (const [id, desk] of deskMap) {
-    if (id === MAIN_ID || desk.placeholder) continue; // AlifGunadi has the card above the list; nobody sits at the empty "Tamu" desk
+    if (id === MAIN_ID || desk.placeholder) continue; // AlifGunadi has the card above the list; nobody sits at the empty "Guest" desk
     ids.push(id);
     let r = cardRows.get(id);
     if (!r) { r = makeCardRow(id); cardRows.set(id, r); }
@@ -127,9 +127,9 @@ function updateAgentCard() {
     r.body.hidden = !open;
     if (open) {
       const parts = [], state = MAIN_STATE_TEXT[d.status] || d.status;
-      if (d.since) parts.push(state + (d.since === 'baru saja' ? ' baru saja' : ' sejak ' + d.since));
-      if (d.counts.total) parts.push(d.counts.total + ' aktivitas');
-      if (d.counts.failures) parts.push(d.counts.failures + ' gagal');
+      if (d.since) parts.push(state + (d.since === 'just now' ? ' just now' : ' for ' + d.since));
+      if (d.counts.total) parts.push(d.counts.total + (d.counts.total === 1 ? ' activity' : ' activities'));
+      if (d.counts.failures) parts.push(d.counts.failures + (d.counts.failures === 1 ? ' failure' : ' failures'));
       r.meta.textContent = parts.join(' · ');
       r.meta.hidden = !parts.length;
       r.log.textContent = '';
@@ -157,7 +157,7 @@ function updateAgentCard() {
     prev = li;
   }
   const heading = document.getElementById('agent-cards-heading');
-  if (heading) heading.textContent = 'Semua agent (' + ids.length + ')';
+  if (heading) heading.textContent = 'All agents (' + ids.length + ')';
 }
 
 // The three groups of actions are tabs: one row of chips is visible at a time, so an open card stays short.

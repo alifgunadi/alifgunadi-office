@@ -1,6 +1,6 @@
 'use strict';
 
-// ---------- "Obrolan" tab of the side panel: the transcript of what he and the characters say to each other ----------
+// ---------- "Chat" tab of the side panel: the transcript of what he and the characters say to each other ----------
 // Every place that already knows both sides of a local exchange calls logChat(): the social actions (interact.js), the orders (orders.js), the
 // receptionist (reception.js) and the dragon (pet-care.js). The DOM is only touched when a line is added (appended; the oldest line goes when
 // there are more than CHATLOG_MAX), never per frame, and nothing here asks for a redraw of the canvas. The page announces these actions itself
@@ -48,7 +48,7 @@ function chatAppend(e) {
     turn.className = 'chat-turn';
     turn.dataset.pair = key;
     turn.setAttribute('role', 'group');
-    turn.setAttribute('aria-label', 'Obrolan ' + chatSpeaker(e.from) + ' dan ' + chatSpeaker(e.to));
+    turn.setAttribute('aria-label', 'Chat between ' + chatSpeaker(e.from) + ' and ' + chatSpeaker(e.to));
     chatLogEl.append(turn);
   }
   const line = chatBuildLine(e);

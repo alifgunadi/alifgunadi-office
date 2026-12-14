@@ -324,8 +324,10 @@ function route(req, res) {
   if (req.method === 'POST' && (req.url === '/control/stop' || req.url === '/control/restart')) {
     // Same header guard as /event: blocks cross-site requests from other pages in the browser.
     if (req.headers['x-alifgunadi-office'] !== '1') return res.writeHead(403).end();
-    // They end every running task, so with the runner on they need the login too.
-    if (realEnabled() && !isAuthed(req)) return json(res, 401, { error: 'login_required' });
+    // They end every open task (queued, running or waiting for input), so while one is open with the runner on they need the login too.
+    // With no open task there is nothing for the login to protect, and a page often has none: a restart or an auto-stop ends every session.
+    const openTask = taskStore.tasks.some((t) => !Tasks.FINISHED.includes(t.status));
+    if (realEnabled() && openTask && !isAuthed(req)) return json(res, 401, { error: 'login_required' });
     const action = req.url === '/control/stop' ? manualStop : restart;
     res.writeHead(202).end();
     res.on('finish', () => setImmediate(action));

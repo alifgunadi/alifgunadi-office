@@ -12,7 +12,7 @@ module.exports = [
       await val(page, `alertOn = true; alertSt.lastNoise = -Infinity; true`);
       await page.post({ hook_event_name: 'SessionStart', session_id: 's-alert' });
       await page.post({ hook_event_name: 'Notification', session_id: 's-alert', notification_type: 'permission_prompt' });
-      await page.waitFor(`document.title === '(!) Butuh approval'`);
+      await page.waitFor(`document.title === '(!) Needs approval'`);
       await page.post({ hook_event_name: 'PreToolUse', session_id: 's-alert', tool_name: 'Read', tool_input: { file_path: 'a.js' } });
       await page.waitFor(`document.title === ALERT_BASE_TITLE`);
     },

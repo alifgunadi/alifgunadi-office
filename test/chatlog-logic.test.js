@@ -38,7 +38,7 @@ describe('makeChatLog', () => {
 
   it('collapses whitespace, trims, and cuts a long text to 240 characters', () => {
     const log = newLog();
-    assert.equal(log.add(line({ text: '  halo \n\t  dunia  ' })).text, 'halo dunia');
+    assert.equal(log.add(line({ text: '  hello \n\t  world  ' })).text, 'hello world');
     const long = log.add(line({ t: 9000, text: 'x'.repeat(500) }));
     assert.equal(Array.from(long.text).length, 240);
     assert.ok(long.text.endsWith('…'));
@@ -118,11 +118,11 @@ describe('chatPairKey and chatGroupTurns', () => {
 
   it('groups consecutive entries of the same pair into one turn', () => {
     ctx.sample = [
-      line({ t: 1, from: 'main', to: 'lead-ui', kind: 'question', text: 'Lagi ngapain?' }),
+      line({ t: 1, from: 'main', to: 'lead-ui', kind: 'question', text: 'What are you up to?' }),
       line({ t: 2, from: 'lead-ui', to: 'main', kind: 'reply', text: 'Ngoding' }),
-      line({ t: 3, from: 'main', to: 'lead-ui', kind: 'action', text: 'Kasih kopi' }),
-      line({ t: 4, from: 'main', to: 'reception', kind: 'question', text: 'Jam berapa?' }),
-      line({ t: 5, from: 'reception', to: 'main', kind: 'reply', text: 'Jam 14.07' }),
+      line({ t: 3, from: 'main', to: 'lead-ui', kind: 'action', text: 'Give coffee' }),
+      line({ t: 4, from: 'main', to: 'reception', kind: 'question', text: 'What time is it?' }),
+      line({ t: 5, from: 'reception', to: 'main', kind: 'reply', text: "It's 14:07" }),
       line({ t: 6, from: 'main', to: 'lead-ui', kind: 'action', text: 'Sapa' }),
     ];
     const turns = plain(run('chatGroupTurns(sample)'));
@@ -160,10 +160,10 @@ describe('chatSpeakerLabel', () => {
   });
 
   it('has fixed labels for the receptionist and the dragon, whatever the resolver says', () => {
-    assert.equal(run("chatSpeakerLabel('reception', resolve)"), 'Resepsionis');
-    assert.equal(run("chatSpeakerLabel('pet', resolve)"), 'Naga');
-    assert.equal(run("chatSpeakerLabel('pet', () => 'Lain')"), 'Naga');
-    assert.equal(run("chatSpeakerLabel('reception')"), 'Resepsionis');
+    assert.equal(run("chatSpeakerLabel('reception', resolve)"), 'Receptionist');
+    assert.equal(run("chatSpeakerLabel('pet', resolve)"), 'Dragon');
+    assert.equal(run("chatSpeakerLabel('pet', () => 'Other')"), 'Dragon');
+    assert.equal(run("chatSpeakerLabel('reception')"), 'Receptionist');
   });
 
   it('falls back to the id when there is no resolver or it knows nothing', () => {

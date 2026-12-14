@@ -154,19 +154,6 @@
   box-shadow: var(--shadow-card);
 }
 
-/* a marker that does not depend on colour: a bar under the selected tab */
-.tab[aria-selected="true"]::after,
-.tab[aria-checked="true"]::after {
-  content: "";
-  position: absolute;
-  left: var(--space-3);
-  right: var(--space-3);
-  bottom: 3px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--color-ink);
-}
-
 .tab[aria-disabled="true"] {
   color: var(--color-disabled-fg);
   cursor: default;

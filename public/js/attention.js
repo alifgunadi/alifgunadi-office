@@ -1,6 +1,6 @@
 'use strict';
 
-// ---------- the "Butuh perhatian" strip: every agent that waits for you, one click away ----------
+// ---------- the "Needs attention" strip: every agent that waits for you, one click away ----------
 // The blinking "!" over a desk is easy to miss on a big floor, so the waiting desks are also listed here, longest wait first. A chip does the
 // same as clicking that desk (opens its pop-up above the character and walks there). Rules: attention-logic.js. Needs net.js (updateAttention is called with every state
 // message), agent-card.js, control.js.
@@ -24,7 +24,7 @@ function updateAttention(desks) {
       attentionChips.append(b);
     }
     document.getElementById('attention-count').textContent = String(list.length);
-    if (list.length && typeof announce === 'function') announce(list.length + ' agent butuh perhatian');
+    if (list.length && typeof announce === 'function') announce(list.length + (list.length === 1 ? ' agent needs' : ' agents need') + ' attention');
   }
   for (const x of list) { // the clock moves without a new message
     const b = attentionChips.querySelector('button[data-id="' + CSS.escape(x.id) + '"]');
@@ -32,7 +32,7 @@ function updateAttention(desks) {
     const plate = plateOf(x), t = plate + (x.since ? ' · ' + x.since : '');
     if (b.textContent !== t) b.textContent = t;
     const full = plate === labelOf(x) ? plate : plate + ', ' + labelOf(x);
-    b.setAttribute('aria-label', full + ' butuh perhatian' + (x.since ? ', menunggu ' + x.since : ''));
+    b.setAttribute('aria-label', full + ' needs attention' + (x.since ? ', waiting ' + x.since : ''));
   }
 }
 

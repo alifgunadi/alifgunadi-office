@@ -11,19 +11,19 @@ const PET_FULL_COUNT = 3;            // fed this many times within PET_FULL_MS, 
 const PET_FULL_MS = 60000;
 
 const PET_CARE_ACTIONS = [
-  { id: 'pet', label: 'Elus', icon: '\u{1F590}' },
-  { id: 'feed', label: 'Kasih makan', icon: '\u{1F356}' },
-  { id: 'rest', label: 'Istirahat', icon: '\u{1F4A4}' }, // it lies down where it is and stops following him; the same chip then reads PET_WAKE_LABEL
+  { id: 'pet', label: 'Pet', icon: '\u{1F590}' },
+  { id: 'feed', label: 'Feed', icon: '\u{1F356}' },
+  { id: 'rest', label: 'Rest', icon: '\u{1F4A4}' }, // it lies down where it is and stops following him; the same chip then reads PET_WAKE_LABEL
 ];
-const PET_WAKE_LABEL = 'Ikut Alif', PET_WAKE_ICON = '\u{1F43E}';
+const PET_WAKE_LABEL = 'Follow Alif', PET_WAKE_ICON = '\u{1F43E}';
 
 // Every line fits a bubble (32 characters).
 const PET_CARE_REPLIES = {
-  pet: ['Grrr... enak banget', '*ekor goyang-goyang*', 'Rrrr, jangan berhenti', '*lirik manja*'],
-  feed: ['Nyam nyam nyam!', '*lahap banget*', 'Daging! Mantap!', 'Rawr, enak!'],
-  full: ['Udah kenyang, makasih', '*perut buncit*', 'Hoaam... kenyang'],
-  rest: ['Zzz... istirahat dulu ya', '*menguap lebar*', 'Hoaam, mau tidur...'],
-  wake: ['Oke, ikut lagi!', 'Siap, jalan!', '*bangun semangat*'],
+  pet: ['Grrr... so good', '*tail wagging*', "Rrrr, don't stop", '*sweet glance*'],
+  feed: ['Nom nom nom!', '*wolfs it down*', 'Meat! Awesome!', 'Rawr, tasty!'],
+  full: ["I'm full, thanks", '*round belly*', 'Yawn... so full'],
+  rest: ['Zzz... nap time', '*big yawn*', 'Yawn, so sleepy...'],
+  wake: ['OK, following again!', "Ready, let's go!", '*wakes up eager*'],
 };
 
 function petCareActionById(id) {

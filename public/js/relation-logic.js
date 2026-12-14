@@ -16,10 +16,10 @@ const RELATION_ID_RE = /^[a-z0-9][a-z0-9:_.-]{0,63}$/i;
 const RELATION_DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 const RELATION_TIERS = [
-  { id: 'stranger', label: 'Asing', min: 0 },
-  { id: 'acquaintance', label: 'Kenal', min: 20 },
-  { id: 'close', label: 'Akrab', min: 80 },
-  { id: 'best', label: 'Sahabat', min: 200 },
+  { id: 'stranger', label: 'Stranger', min: 0 },
+  { id: 'acquaintance', label: 'Acquaintance', min: 20 },
+  { id: 'close', label: 'Close', min: 80 },
+  { id: 'best', label: 'Best friend', min: 200 },
 ];
 // Closer characters glance up at him from further away and more often: [radius factor, cooldown factor] on REACT_RADIUS and REACT_COOLDOWN_MS (interact-logic.js).
 const RELATION_GREET = [

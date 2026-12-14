@@ -6,15 +6,15 @@
 
 const AGENT_CARD_ENTRIES = 8; // activities shown
 
-// "baru saja", "12 dtk", "5 mnt", "2 jam": how long ago (ms), for people.
+// "just now", "12 sec", "5 min", "2 hr": how long ago (ms), for people.
 function agoText(ms) {
   if (!(ms >= 0)) return '';
   const s = Math.floor(ms / 1000);
-  if (s < 5) return 'baru saja';
-  if (s < 60) return s + ' dtk';
+  if (s < 5) return 'just now';
+  if (s < 60) return s + ' sec';
   const m = Math.floor(s / 60);
-  if (m < 60) return m + ' mnt';
-  return Math.floor(m / 60) + ' jam';
+  if (m < 60) return m + ' min';
+  return Math.floor(m / 60) + ' hr';
 }
 
 // recent: the newest activities of this desk, newest first. counts: over the entries still in the log.

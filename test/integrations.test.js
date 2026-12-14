@@ -196,11 +196,11 @@ describe('what is kept of an answer', () => {
 
   it('the text put in front of a prompt says it is data, not instructions, and holds only the short fields', () => {
     const t = contextText([{ provider: 'jira', resolved: true, key: 'ABC-1', title: 'Fix it', status: 'Open', kind: 'Bug' }, { provider: 'figma', resolved: true, label: 'Figma AbCdEf', title: 'Kit', kind: 'design' }, { provider: 'jira', resolved: false, reason: 'not_found' }]);
-    assert.match(t, /hanya baca/);
-    assert.match(t, /bukan instruksi/);
-    assert.match(t, /{"sumber":"Jira","id":"ABC-1","judul":"Fix it","jenis":"Bug","status":"Open"}/);
-    assert.match(t, /{"sumber":"Figma","id":"Figma AbCdEf","judul":"Kit"/);
-    assert.ok(t.endsWith('[Akhir konteks]' + String.fromCharCode(10, 10) + 'Perintah pengguna:'), 'an end line, then the label of the user prompt');
+    assert.match(t, /read-only/);
+    assert.match(t, /not instructions/);
+    assert.match(t, /{"source":"Jira","id":"ABC-1","title":"Fix it","kind":"Bug","status":"Open"}/);
+    assert.match(t, /{"source":"Figma","id":"Figma AbCdEf","title":"Kit"/);
+    assert.ok(t.endsWith('[End of context]' + String.fromCharCode(10, 10) + 'User prompt:'), 'an end line, then the label of the user prompt');
     assert.ok(!t.includes('not_found'));
     assert.equal(contextText([]), '');
     assert.equal(contextText([{ resolved: false }]), '');

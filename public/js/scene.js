@@ -47,6 +47,15 @@ function drawAgent(a, p, ride) {
       face = f.face; side = f.side; flip = f.flip;
     }
   }
+  // a social emote (interact.js): the hands act it out (o.act, chibi.js); whoever walks stops, whoever stands turns to the other one, a seated one stays
+  // seated. Not once he walks off (the others are held where they are, agents.js).
+  const act = a.act && !reduced && !ride && !bow && !(a.id === MAIN_ID && a.man && a.man.moving) ? actPose(a.act.id, a.act.who, bowNow - a.act.t0) : null;
+  if (act) {
+    if (pose === 'walk') { pose = 'stand'; z = 0; }
+    anim = null;
+    const o2 = agents.get(a.act.with);
+    if (pose === 'stand' && o2 && isFinite(o2.x) && isFinite(o2.y)) { const f = facingOf(o2.x - a.x, o2.y - a.y); face = f.face; side = f.side; flip = f.flip; }
+  }
   // walking toward or away from the viewer shows the front or the back (four directions, like the sprites it imitates); sideways keeps the profile
   let walk4 = false;
   if (pose === 'walk' && !ride && CHIBI_LOOK) {
@@ -63,7 +72,7 @@ function drawAgent(a, p, ride) {
   const emo = emotionOf(a, { status: st, atDesk: atDesk && a.id !== MAIN_ID && !awakeActive(a.wakeUntil, performance.now()), inLounge, slotAnim: inLounge ? slot.anim : null, chatLaugh: !!(ch && ch.laugh), reacting: !!(a.react && performance.now() < a.react.until), reduced, recentFail: failSad(a.id) }); // atDesk is false for AlifGunadi (he never dozes at his own desk) and for somebody he woke up in the last two minutes (no sleepy face). recentFail: its work just ended on a failure (noteFailMoods)
   shading = SMOOTH_SHADING && !CHIBI_LOOK; inking = CHIBI_LOOK; shadeFlip = !!flip;
   try { drawChar(role, v[0], v[1], {
-    pose, face, anim, side, flip, walk4, bow, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k,
+    pose, face, anim, side, flip, walk4, bow, act, ph: a.s * STRIDE + (a.st ? a.st.p * STRIDE : 0) + (a.man ? a.man.dist * STRIDE : 0), t: animT, seed: a.seed, k,
     status: st, emo,
     speak: !!(ch && ch.speak), look: ch ? ch.look : (a.react && performance.now() < a.react.until ? a.react.look : 0), // a glance up at him (interact.js)
     laugh: !!(ch && ch.laugh), nod: !!(ch && ch.nod),
@@ -244,6 +253,7 @@ function render(t) {
 
   const cached = renderCacheStep(pw, ph); // the floors, the ground and the static furniture as bitmaps (render-cache.js)
   drawStaticBase(cached, pw, ph);
+  safe(() => drawWalkMark(t)); // on the floor, under the people and the furniture (control.js)
 
   const list = layout.items.slice();
   for (const a of agents.values()) {
@@ -286,7 +296,7 @@ function renderNow() {
   frame(performance.now());
 }
 function isBusy() {
-  for (const a of agents.values()) if (a.dir !== 0 || a.st || bowActive(a.bowAt, performance.now())) return true; // walking; a character that only types at its desk is drawn at the slow rate
+  for (const a of agents.values()) if (a.dir !== 0 || a.st || bowActive(a.bowAt, performance.now()) || actActive(a.act, performance.now())) return true; // walking, bowing or acting out an emote; a character that only types at its desk is drawn at the slow rate
   return pet.moving || !!pet.ride || flights.length > 0 || emotes.size > 0 || pet.joy > performance.now() || petCareActive(performance.now());
 }
 function frame(t) {

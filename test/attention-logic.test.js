@@ -26,7 +26,7 @@ describe('attentionList', () => {
     assert.equal(ids([{ id: 'b', status: 'waiting' }, { id: 'a', status: 'waiting' }, { id: 'c', status: 'waiting', updatedAt: 1 }], 100), 'c,a,b');
   });
   it('says how long, or nothing when unknown', () => {
-    assert.equal(run('attentionList([{ id: "x", status: "waiting", updatedAt: 0 }], 300000)[0].since'), '5 mnt');
+    assert.equal(run('attentionList([{ id: "x", status: "waiting", updatedAt: 0 }], 300000)[0].since'), '5 min');
     assert.equal(run('attentionList([{ id: "x", status: "waiting" }], 300000)[0].since'), '');
   });
   it('survives rubbish', () => {

@@ -18,7 +18,7 @@ describe('tasks: queues', () => {
 
   it('one task per distinct target, with one batch id', () => {
     const s = T.createStore();
-    const r = send(s, 'semua cek', ['lead-qa', 'lead-ui', 'lead-qa']);
+    const r = send(s, 'check everything', ['lead-qa', 'lead-ui', 'lead-qa']);
     assert.equal(r.tasks.length, 2);
     assert.equal(new Set(r.tasks.map((t) => t.batchId)).size, 1);
   });
@@ -47,8 +47,8 @@ describe('tasks: queues', () => {
 
   it('a desk accepts at most ten waiting tasks and reports the rest as rejected', () => {
     const s = T.createStore();
-    send(s, 'jalan', ['lead-qa']);
-    for (let i = 0; i < 10; i++) assert.equal(send(s, 'antre ' + i, ['lead-qa']).rejected.length, 0);
+    send(s, 'go', ['lead-qa']);
+    for (let i = 0; i < 10; i++) assert.equal(send(s, 'queued ' + i, ['lead-qa']).rejected.length, 0);
     const r = send(s, 'terlalu banyak', ['lead-qa']);
     assert.deepEqual(r.rejected, [{ deskId: 'lead-qa', reason: 'queue_full' }]);
     assert.equal(r.tasks.length, 0);
@@ -89,8 +89,8 @@ describe('tasks: running, asking, cancelling', () => {
 
   it('cancelling a queued task just removes it from the line', () => {
     const s = T.createStore();
-    send(s, 'jalan', ['lead-qa']);
-    const q = send(s, 'antre', ['lead-qa']).tasks[0];
+    send(s, 'go', ['lead-qa']);
+    const q = send(s, 'queued', ['lead-qa']).tasks[0];
     assert.equal(T.cancel(s, q.id, 10), 'queued');
     assert.equal(q.status, 'cancelled');
     assert.equal(T.counts(s, 'lead-qa').queued, 0);
@@ -98,8 +98,8 @@ describe('tasks: running, asking, cancelling', () => {
 
   it('cancelling the running task starts the next one', () => {
     const s = T.createStore();
-    const a = send(s, 'jalan', ['lead-qa']).tasks[0];
-    const b = send(s, 'antre', ['lead-qa']).tasks[0];
+    const a = send(s, 'go', ['lead-qa']).tasks[0];
+    const b = send(s, 'queued', ['lead-qa']).tasks[0];
     assert.equal(T.cancel(s, a.id, 10), 'running');
     assert.equal(b.status, 'running');
   });
@@ -115,10 +115,10 @@ describe('tasks: running, asking, cancelling', () => {
 });
 
 describe('tasks: what the screen shows', () => {
-  it('the filters follow the rules of the design: Aktif = running, Menunggu = queued + waiting, Selesai = done, failed, cancelled', () => {
+  it('the filters follow the rules of the design: Active = running, Waiting = queued + waiting, Done = done, failed, cancelled', () => {
     const s = T.createStore();
-    const run = send(s, 'jalan', ['lead-qa']).tasks[0];
-    const queued = send(s, 'antre', ['lead-qa']).tasks[0];
+    const run = send(s, 'go', ['lead-qa']).tasks[0];
+    const queued = send(s, 'queued', ['lead-qa']).tasks[0];
     const ask = send(s, 'tanya?', ['lead-ui']).tasks[0];
     T.step(s, 3500);
     const cancelled = send(s, 'batal', ['lead-dba']).tasks[0];
@@ -132,13 +132,13 @@ describe('tasks: what the screen shows', () => {
 
   it('a desk shows working while a task runs, waiting when it asks, and done for eight seconds after', () => {
     const s = T.createStore();
-    const t = send(s, 'cek halaman login', ['lead-qa'], 0).tasks[0];
-    assert.deepEqual(T.deskView(s, 'lead-qa', 1000), { status: 'working', activity: 'cek halaman login' });
+    const t = send(s, 'check the login page', ['lead-qa'], 0).tasks[0];
+    assert.deepEqual(T.deskView(s, 'lead-qa', 1000), { status: 'working', activity: 'check the login page' });
     assert.equal(T.deskView(s, 'lead-ui', 1000), null, 'other desks keep their real status');
     T.step(s, t.runMs + 1);
     assert.equal(T.deskView(s, 'lead-qa', t.runMs + 2).status, 'done');
     assert.equal(T.deskView(s, 'lead-qa', t.runMs + 1 + T.DONE_SHOWN_MS + 1), null);
-    const q = send(s, 'ada pertanyaan?', ['lead-ux'], 0).tasks[0];
+    const q = send(s, 'any questions?', ['lead-ux'], 0).tasks[0];
     T.step(s, 3100);
     assert.equal(T.deskView(s, 'lead-ux', 3100).status, 'waiting');
     assert.ok(q);

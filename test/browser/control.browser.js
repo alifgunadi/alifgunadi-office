@@ -89,7 +89,7 @@ module.exports = [
       assert.ok(Math.hypot(m.x - p[0], m.y - p[1]) < 2);
       assert.equal(m.loc, 'talking to Lead QA');
       assert.deepEqual(await val(page, `mainAgent().man.facing`), [0, -1], 'looks at the owner behind the desk');
-      assert.match(await val(page, `document.getElementById('announce').textContent`), /menghampiri Lead QA/);
+      assert.match(await val(page, `document.getElementById('announce').textContent`), /walks up to Lead QA/);
     },
   },
   {
@@ -103,7 +103,7 @@ module.exports = [
       await clickWorld(page, s[0], s[1]);
       await page.waitFor(`!mainAgent().man`);
       assert.equal(await val(page, `mainAgent().s`), 0, 'seated again');
-      assert.match(await val(page, `document.getElementById('announce').textContent`), /kembali ke mejanya/);
+      assert.match(await val(page, `document.getElementById('announce').textContent`), /goes back to his desk/);
     },
   },
   {
@@ -119,13 +119,13 @@ module.exports = [
       assert.equal(await val(page, `canvas.style.cursor`), 'not-allowed');
       await page.click(cx, cy);
       assert.equal(await val(page, `document.getElementById('toast').hidden`), false);
-      assert.equal(await val(page, `document.getElementById('toast').textContent`), 'Area ini tidak bisa dilewati.');
+      assert.equal(await val(page, `document.getElementById('toast').textContent`), 'This area cannot be walked through.');
       assert.equal(await val(page, `!!flash`), true, 'the red ring');
       assert.equal(await man(page), null, 'he did not move');
     },
   },
   {
-    name: 'control: hovering a desk outlines it and shows pointer; hovering free floor shows a ring',
+    name: 'control: hovering a desk outlines it and shows pointer; hovering free floor shows only the pointer (no ring)',
     async run(page) {
       const f = await val(page, `deskFront(layout.byId.get('lead-dba'))`);
       await page.move(...(await client(page, f[0], f[1])));

@@ -10,7 +10,7 @@ const labelOf = (id) => ({ 'lead-qa': 'Lead QA', 'lead-ux': 'Lead UX' }[id] || i
 
 describe('mentions: resolving who a prompt is for', () => {
   it('an agent, written as its desk id or without the "lead-" prefix', () => {
-    assert.deepEqual(M.resolve('tolong cek @lead-qa ini').targets, ['lead-qa']);
+    assert.deepEqual(M.resolve('please check @lead-qa here').targets, ['lead-qa']);
     assert.deepEqual(M.resolve('@ux review').targets, ['lead-ux']);
     assert.deepEqual(M.resolve('@product-manager').targets, ['product-manager']);
   });
@@ -24,7 +24,7 @@ describe('mentions: resolving who a prompt is for', () => {
 
   it('@everyone and @all mean the 11 fixed agents, never AlifGunadi', () => {
     for (const word of ['@everyone', '@all', '@EVERYONE']) {
-      const r = M.resolve('semua tolong ' + word);
+      const r = M.resolve('everyone please ' + word);
       assert.equal(r.everyone, true);
       assert.equal(r.targets.length, 11);
       assert.ok(!r.targets.includes(roles.MAIN_DESK));
@@ -32,7 +32,7 @@ describe('mentions: resolving who a prompt is for', () => {
   });
 
   it('removes duplicates and keeps the order of first mention', () => {
-    const r = M.resolve('@qa dan @lead-qa lalu @lead-security dan @lead-ui');
+    const r = M.resolve('@qa and @lead-qa then @lead-security and @lead-ui');
     assert.deepEqual(r.targets, ['lead-qa', 'lead-security', 'lead-ui']);
   });
 
@@ -42,14 +42,14 @@ describe('mentions: resolving who a prompt is for', () => {
   });
 
   it('unknown @words are plain text, reported as unknown; AlifGunadi cannot be addressed', () => {
-    const r = M.resolve('halo @nobody dan @main dan @trainer');
+    const r = M.resolve('hello @nobody and @main and @trainer');
     assert.deepEqual(r.targets, []);
     assert.deepEqual(r.unknown, ['nobody', 'main', 'trainer']);
   });
 
   it('an @ inside a word (an email address) is not a mention', () => {
-    assert.deepEqual(M.resolve('kirim ke alif@qa.example').targets, []);
-    assert.deepEqual(M.resolve('(@lead-ui) dan,@lead-dba').targets, ['lead-ui', 'lead-dba']);
+    assert.deepEqual(M.resolve('send to alif@qa.example').targets, []);
+    assert.deepEqual(M.resolve('(@lead-ui) and,@lead-dba').targets, ['lead-ui', 'lead-dba']);
   });
 
   it('guests count only while they are in the office', () => {
@@ -67,20 +67,20 @@ describe('mentions: resolving who a prompt is for', () => {
 
 describe('mentions: typing and suggestions', () => {
   it('finds the @word being typed at the caret, and nothing when the caret is elsewhere', () => {
-    assert.deepEqual(M.activeMention('tolong @lea', 11), { start: 7, end: 11, query: 'lea' });
+    assert.deepEqual(M.activeMention('please @lea', 11), { start: 7, end: 11, query: 'lea' });
     assert.deepEqual(M.activeMention('@', 1), { start: 0, end: 1, query: '' });
-    assert.equal(M.activeMention('tolong @lea ok', 14), null);
+    assert.equal(M.activeMention('please @lea ok', 14), null);
     assert.equal(M.activeMention('alif@qa', 7), null, 'an email address');
-    assert.equal(M.activeMention('halo', 4), null);
+    assert.equal(M.activeMention('hello', 5), null);
   });
 
   it('offers the three groups in the design order, filtered by what was typed', () => {
     const all = M.suggestions('', [], labelOf);
     const groups = [...new Set(all.map((s) => s.group))];
-    assert.deepEqual(groups, ['Semua Tim', 'Divisi', 'Agent']);
-    assert.equal(all.find((s) => s.token === 'product').hint, '5 agent');
-    assert.equal(all.find((s) => s.token === 'eng').hint, '4 agent');
-    assert.equal(all.find((s) => s.token === 'qa').hint, '2 agent');
+    assert.deepEqual(groups, ['Whole team', 'Division', 'Agent']);
+    assert.equal(all.find((s) => s.token === 'product').hint, '5 agents');
+    assert.equal(all.find((s) => s.token === 'eng').hint, '4 agents');
+    assert.equal(all.find((s) => s.token === 'qa').hint, '2 agents');
     assert.equal(all.filter((s) => s.group === 'Agent').length, 11);
     assert.deepEqual(M.suggestions('lead-q', [], labelOf).map((s) => s.token), ['lead-qa']);
     assert.deepEqual(M.suggestions('ux', [], labelOf).map((s) => s.token), ['lead-ux'], 'matches without the lead- prefix');
@@ -93,20 +93,20 @@ describe('mentions: typing and suggestions', () => {
   });
 
   it('inserting a suggestion replaces the partial word and moves the caret after it', () => {
-    const r = M.insertMention('tolong @lea sekarang', 11, 'lead-ui');
-    assert.equal(r.text, 'tolong @lead-ui  sekarang');
-    assert.equal(r.caret, 'tolong @lead-ui '.length);
+    const r = M.insertMention('please @lea now', 11, 'lead-ui');
+    assert.equal(r.text, 'please @lead-ui  now');
+    assert.equal(r.caret, 'please @lead-ui '.length);
     assert.deepEqual(M.insertMention('', 0, 'qa'), { text: '@qa ', caret: 4 });
   });
 });
 
 describe('mentions: the preview line', () => {
   it('says what will happen in the words of the design', () => {
-    assert.equal(M.describe(M.resolve('@eng').targets, M.resolve('@eng'), labelOf), 'Akan dikirim ke 4 agent Engineering');
-    assert.equal(M.describe(M.resolve('@qa').targets, M.resolve('@qa'), labelOf), 'Akan dikirim ke 2 agent QA');
-    assert.equal(M.describe(M.resolve('@everyone').targets, M.resolve('@everyone'), labelOf), 'Akan dikirim ke semua 11 agent');
-    assert.equal(M.describe(['lead-qa'], M.resolve('@lead-qa'), labelOf), 'Akan dikirim ke Lead QA');
-    assert.equal(M.describe(['lead-qa', 'lead-ux'], M.resolve('@lead-qa @lead-ux'), labelOf), 'Akan dikirim ke 2 agent');
+    assert.equal(M.describe(M.resolve('@eng').targets, M.resolve('@eng'), labelOf), 'Will be sent to 4 Engineering agents');
+    assert.equal(M.describe(M.resolve('@qa').targets, M.resolve('@qa'), labelOf), 'Will be sent to 2 QA agents');
+    assert.equal(M.describe(M.resolve('@everyone').targets, M.resolve('@everyone'), labelOf), 'Will be sent to all 11 agents');
+    assert.equal(M.describe(['lead-qa'], M.resolve('@lead-qa'), labelOf), 'Will be sent to Lead QA');
+    assert.equal(M.describe(['lead-qa', 'lead-ux'], M.resolve('@lead-qa @lead-ux'), labelOf), 'Will be sent to 2 agents');
     assert.equal(M.describe([], M.resolve(''), labelOf), '');
   });
 });

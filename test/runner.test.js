@@ -42,9 +42,9 @@ describe('runner: what is offered', () => {
   it('everything is off unless the server turns it on', () => {
     const r = buildRunners({ PATH: '' });
     assert.deepEqual(runnersView(r), [
-      { id: 'claude', ok: false, why: 'nonaktif di server' },
-      { id: 'opencode', ok: false, why: 'nonaktif di server' },
-      { id: 'antigravity', ok: false, why: 'nonaktif di server' },
+      { id: 'claude', ok: false, why: 'disabled on the server' },
+      { id: 'opencode', ok: false, why: 'disabled on the server' },
+      { id: 'antigravity', ok: false, why: 'disabled on the server' },
     ]);
   });
 
@@ -80,7 +80,7 @@ describe('runner: what is offered', () => {
 
   it('claude missing from PATH is reported as unavailable with the reason', () => {
     const r = buildRunners({ PATH: tmp(), ALIFGUNADI_OFFICE_RUNNER: 'claude' });
-    assert.deepEqual(runnersView(r)[0], { id: 'claude', ok: false, why: 'CLI tidak ditemukan di PATH' });
+    assert.deepEqual(runnersView(r)[0], { id: 'claude', ok: false, why: 'CLI not found in PATH' });
   });
 
   it('a custom program needs an absolute path to a file and an array of strings', () => {
@@ -153,7 +153,7 @@ describe('runner: running a task', () => {
     const s = make();
     const [t] = s.send('fail');
     await until(() => t.status === 'failed');
-    assert.deepEqual([t.exitCode, t.error], [3, 'keluar dengan kode 3']);
+    assert.deepEqual([t.exitCode, t.error], [3, 'exited with code 3']);
     assert.match(s.exec.output(t.id), /boom/);
   });
 
@@ -178,9 +178,9 @@ describe('runner: running a task', () => {
   it('a task whose folder or runner is not usable fails at once without starting anything', async () => {
     const s = make();
     const [a] = s.send('echo x', ['lead-qa'], { workspaceId: 'unknown' });
-    assert.deepEqual([a.status, a.error], ['failed', 'folder tidak tersedia']);
+    assert.deepEqual([a.status, a.error], ['failed', 'folder not available']);
     const [b] = s.send('echo x', ['lead-ui'], { runner: 'claude' });
-    assert.deepEqual([b.status, b.error], ['failed', 'runner tidak tersedia']);
+    assert.deepEqual([b.status, b.error], ['failed', 'runner not available']);
     assert.equal(s.exec.running(), 0);
   });
 
@@ -241,7 +241,7 @@ describe('runner: ending tasks', () => {
     const s = make({ exec: { timeoutMs: 400 } });
     const [t] = s.send('slow');
     await until(() => t.status === 'failed', 10000);
-    assert.match(t.error, /waktu habis/);
+    assert.match(t.error, /timed out/);
     assert.equal(s.exec.running(), 0);
   });
 

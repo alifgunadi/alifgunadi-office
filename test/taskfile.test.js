@@ -20,14 +20,14 @@ const reload = (file, now, log) => { const store = Tasks.createStore(); const tf
 describe('writing and reading', () => {
   it('a task list comes back as it was written, and nothing else is in the file', () => {
     const file = fileIn(tmp());
-    const store = storeWith([mkTask(1), mkTask(2, { status: 'failed', exitCode: 3, error: 'keluar dengan kode 3' })]);
+    const store = storeWith([mkTask(1), mkTask(2, { status: 'failed', exitCode: 3, error: 'exited with code 3' })]);
     store.tasks[0].secret = 'not a field';
     const tf = createTaskFile({ file, store, now: () => 5000, log: quiet() });
     assert.equal(tf.flush(), true);
     assert.ok(!fs.readFileSync(file, 'utf8').includes('secret'));
     const back = reload(file, 5000);
     assert.equal(back.n, 2);
-    assert.deepEqual(back.store.tasks.map((t) => [t.id, t.status, t.exitCode, t.error, t.text, t.workspaceId, t.runner]), [['t1', 'done', 0, null, 'task 1', 'w', 'claude'], ['t2', 'failed', 3, 'keluar dengan kode 3', 'task 2', 'w', 'claude']]);
+    assert.deepEqual(back.store.tasks.map((t) => [t.id, t.status, t.exitCode, t.error, t.text, t.workspaceId, t.runner]), [['t1', 'done', 0, null, 'task 1', 'w', 'claude'], ['t2', 'failed', 3, 'exited with code 3', 'task 2', 'w', 'claude']]);
     assert.equal(back.store.nextId, 3);
     assert.equal(back.store.nextBatch, 2);
   });
@@ -39,7 +39,7 @@ describe('writing and reading', () => {
     createTaskFile({ file, store, now: () => 1, log: quiet() }).flush();
     const { store: back } = reload(file, 777000);
     assert.deepEqual(back.tasks.map((t) => t.status), ['interrupted', 'interrupted', 'interrupted', 'done']);
-    for (const t of back.tasks.slice(0, 3)) { assert.equal(t.error, 'server dimulai ulang'); assert.equal(t.finishedAt, 777000); }
+    for (const t of back.tasks.slice(0, 3)) { assert.equal(t.error, 'server restarted'); assert.equal(t.finishedAt, 777000); }
     assert.ok(Tasks.FINISHED.includes('interrupted'), 'the page treats it as finished');
     assert.ok(back.nextId >= 11);
     // the marks are written back too, so a second restart does not interrupt them again with a new time

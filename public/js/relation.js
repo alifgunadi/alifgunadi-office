@@ -33,13 +33,13 @@ function relationSave() {
 function noteRelation(id, kind, actionId) {
   if (!id || id === MAIN_ID || (typeof replayActive !== 'undefined' && replayActive)) return;
   const d = deskMap.get(id);
-  if (d && d.placeholder) return; // the "Tamu" stand-in is not a real character
+  if (d && d.placeholder) return; // the "Guest" stand-in is not a real character
   const r = relationAward(relationState, id, kind, actionId, Date.now());
   if (!r.gained) return;
   relationSave();
   relationDirty = true;
   updateRelationChip(id);
-  if (r.tierUp && id !== 'pet') announce('Hubungan dengan ' + (roleOf(id).label || id) + ' naik jadi ' + RELATION_TIERS[relationTierOf(id)].label);
+  if (r.tierUp && id !== 'pet') announce('Relationship with ' + (roleOf(id).label || id) + ' is now ' + RELATION_TIERS[relationTierOf(id)].label);
   renderRelationTop();
 }
 
@@ -57,7 +57,7 @@ function updateRelationChip(id) {
   const text = relationLabel(id), p = relationPointsOf(id), tier = String(relationTier(p));
   if (relationChipText.textContent !== text) relationChipText.textContent = text;
   if (relationChipEl.dataset.tier !== tier) relationChipEl.dataset.tier = tier;
-  const title = 'Hubungan dengan AlifGunadi: ' + text + ', ' + p + ' poin';
+  const title = 'Relationship with AlifGunadi: ' + text + ', ' + p + ' points';
   if (relationChipEl.title !== title) relationChipEl.title = title;
 }
 
@@ -75,9 +75,9 @@ function renderRelationTop() {
     const pill = document.createElement('span'); pill.className = 'rel-pill'; pill.dataset.tier = String(t.tier);
     const heart = document.createElement('span'); heart.className = 'rel-heart'; heart.setAttribute('aria-hidden', 'true'); heart.textContent = '\u2665';
     pill.append(heart, RELATION_TIERS[t.tier].label + ' Lv ' + t.level);
-    const more = document.createElement('span'); more.className = 'sr-only'; more.textContent = (plate === full ? '' : ', ' + full) + ', ' + t.points + ' poin';
+    const more = document.createElement('span'); more.className = 'sr-only'; more.textContent = (plate === full ? '' : ', ' + full) + ', ' + t.points + ' points';
     li.append(name, pill, more);
-    li.title = full + ': ' + t.points + ' poin';
+    li.title = full + ': ' + t.points + ' points';
     relationTopList.append(li);
   }
 }
@@ -88,7 +88,7 @@ function resetRelations() {
   relationDirty = true;
   updateRelationChip(cardId);
   renderRelationTop();
-  announce('Progres hubungan dihapus');
+  announce('Relationship progress cleared');
 }
 
 function relationDisarmReset() {

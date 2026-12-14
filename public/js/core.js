@@ -48,7 +48,7 @@ const camera = { rot: 0, zoom: 1, walls: 'cut' };
 
 const hasOwn = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
-// The name shown for a desk (it used to be defined in dock.js, which the "Fokus ke meja" chips of responsive.js still need).
+// The name shown for a desk (it used to be defined in dock.js, which the "Focus on desk" chips of responsive.js still need).
 const nameOf = (id) => roleOf(id).label;
 
 // The visitor who sits in the Guests room while no real guest agent is there (placeholder: it has no events and is not counted as an agent).
@@ -60,7 +60,7 @@ function roleOf(id) {
   id = String(id ?? '');
   if (hasOwn(ROLES, id)) return ROLES[id];
   if (id === RECEPTION_ID) return RECEPTIONIST;
-  if (id === VISITOR_ID) return { ...GUEST, label: 'Tamu', g: 'f', hs: 'bob', outfit: 'blouse' };
+  if (id === VISITOR_ID) return { ...GUEST, label: 'Guest', g: 'f', hs: 'bob', outfit: 'blouse' };
   // Plugin agents are named "plugin:agent"; show the agent part.
   const name = id.includes(':') ? id.slice(id.lastIndexOf(':') + 1) : id;
   const chars = Array.from(name);

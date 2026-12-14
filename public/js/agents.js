@@ -7,7 +7,7 @@ function syncAgents(list) {
   const seen = new Set();
   const roleIds = Object.keys(ROLES);
   for (const d of list) {
-    if (d.placeholder) continue; // the "Tamu" stand-in is an empty desk, nobody sits there (the design)
+    if (d.placeholder) continue; // the "Guest" stand-in is an empty desk, nobody sits there (the design)
     seen.add(d.id);
     const status = d.status || 'idle';
     // how long the server says this desk has been in its current state (same machine, so clocks agree)
@@ -124,7 +124,7 @@ function updateAgents(dt, now, big) {
   for (const a of agents.values()) {
     const p = L.byId.get(a.id);
     if (!p) continue;
-    if (a.id !== MAIN_ID && bowActive(a.bowAt, now)) { a.dir = 0; continue; } // it met him: it stops where it is, stands and bows (interact.js), then goes on
+    if (a.id !== MAIN_ID && (bowActive(a.bowAt, now) || actActive(a.act, now))) { a.dir = 0; continue; } // it met him: it stops where it is, stands and bows or acts out his emote (interact.js), then goes on
     if (a.id === MAIN_ID && a.man && updateMain(a, dt, now)) continue; // under manual control (control.js)
     if (a.id !== MAIN_ID && a.man && updateOrdered(a, dt, now)) continue; // sent somewhere by him (orders.js)
     // sent to the lounge by him (orders.js): it goes at once and stays for a while, whatever its state, unless real work arrives

@@ -6,10 +6,10 @@
 // never lies about what the agent is doing. The runtime (walking, the buttons) is in orders.js. Needs nav.js (navFree).
 
 const ORDERS = [
-  { id: 'lounge', label: 'Ke lounge', icon: '\u{1F6CB}' },
-  { id: 'ceo', label: 'Ke ruang CEO', icon: '\u{1F3E2}' },
-  { id: 'follow', label: 'Ikut gue', icon: '\u{1F6B6}' },
-  { id: 'back', label: 'Balik ke meja', icon: '\u{1FA91}' },
+  { id: 'lounge', label: 'To the lounge', icon: '\u{1F6CB}' },
+  { id: 'ceo', label: 'To the CEO room', icon: '\u{1F3E2}' },
+  { id: 'follow', label: 'Follow me', icon: '\u{1F6B6}' },
+  { id: 'back', label: 'Back to desk', icon: '\u{1FA91}' },
 ];
 
 const ORDER_LOUNGE_MS = 120000;   // how long somebody sent to the lounge from its desk stays before it goes back by itself
@@ -27,18 +27,18 @@ function orderById(id) {
 
 // Why an order cannot be given now ('' when it can). status = the state of the character's desk, ordered = it is already away on an order.
 function orderBlocked(orderId, status, ordered) {
-  if (!orderById(orderId)) return 'Perintah tidak dikenal';
-  if (orderId === 'back') return ordered ? '' : 'Belum disuruh ke mana-mana';
-  if (status === 'working') return 'Lagi kerja';
-  if (status === 'waiting') return 'Lagi nunggu input';
+  if (!orderById(orderId)) return 'Unknown order';
+  if (orderId === 'back') return ordered ? '' : 'Not sent anywhere yet';
+  if (status === 'working') return 'Busy working';
+  if (status === 'waiting') return 'Waiting for input';
   return '';
 }
 
 const ORDER_REPLIES = {
-  lounge: ['Siap, ke lounge!', 'Oke, ngopi dulu ya', 'Asik, istirahat'],
-  ceo: ['Siap, ke ruang CEO', 'Oke bos, otw', 'Meluncur ke ruang CEO'],
-  follow: ['Oke, gue ikut!', 'Siap, di belakang lo', 'Gas, ikut!'],
-  back: ['Oke, balik ke meja', 'Siap, lanjut kerja', 'Balik dulu ya'],
+  lounge: ['Off to the lounge!', 'OK, coffee break', 'Nice, a break'],
+  ceo: ['Off to the CEO room', 'OK boss, on my way', 'Heading to the CEO room'],
+  follow: ["OK, I'll follow!", 'Right behind you', "Let's go!"],
+  back: ['OK, back to my desk', 'Sure, back to work', 'Heading back now'],
 };
 
 function orderReply(orderId, n) {

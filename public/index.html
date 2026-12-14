@@ -43,25 +43,25 @@
       <div class="stage-wrap">
         <div class="stage" tabindex="0"><canvas id="office" role="img"
             aria-label="Office floorplan with agent desks and their status"></canvas></div>
-        <div class="attention" id="attention" role="region" aria-label="Butuh perhatian" hidden>
-          <span class="attention-title"><svg class="attention-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.6 19.8h18.8L12 3.5zM12 9.5v4.8M12 16.9v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Butuh perhatian <span id="attention-count"></span></span>
+        <div class="attention" id="attention" role="region" aria-label="Needs attention" hidden>
+          <span class="attention-title"><svg class="attention-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 2.6 19.8h18.8L12 3.5zM12 9.5v4.8M12 16.9v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Needs attention <span id="attention-count"></span></span>
           <div class="attention-chips" id="attention-chips"></div>
         </div>
         <div class="replay-bar" id="replay-bar" role="status" hidden>
           <span id="replay-text">Replay</span>
-          <button class="btn btn--sm btn--secondary" id="replay-speed" type="button" aria-label="Kecepatan replay">10x</button>
-          <button class="btn btn--sm btn--primary" id="replay-stop" type="button">Berhenti</button>
+          <button class="btn btn--sm btn--secondary" id="replay-speed" type="button" aria-label="Replay speed">10x</button>
+          <button class="btn btn--sm btn--primary" id="replay-stop" type="button">Stop</button>
         </div>
         <section class="char-pop" id="pet-card" role="region" aria-labelledby="pet-card-title" hidden>
           <div class="char-pop-panel">
           <div class="agent-card-head">
             <span class="agent-card-dot pet-card-dot" aria-hidden="true"></span>
-            <h2 class="agent-card-title" id="pet-card-title">Naga</h2>
-            <button class="icon-btn icon-btn--sm" id="pet-card-close" type="button" aria-label="Tutup detail naga"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+            <h2 class="agent-card-title" id="pet-card-title">Dragon</h2>
+            <button class="icon-btn icon-btn--sm" id="pet-card-close" type="button" aria-label="Close dragon details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
           </div>
           <p class="char-pop-sub" id="pet-card-meta"></p>
           <p class="char-pop-says" id="pet-card-says"></p>
-          <div class="agent-card-actions" role="group" aria-label="Interaksi dengan naga">
+          <div class="agent-card-actions" role="group" aria-label="Interact with the dragon">
             <div class="agent-card-chips" id="pet-card-chips"></div>
           </div>
           <p class="char-pop-note" id="pet-card-note"></p>
@@ -72,31 +72,31 @@
           <div class="char-pop-panel">
           <div class="agent-card-head">
             <span class="agent-card-dot reception-card-dot" aria-hidden="true"></span>
-            <h2 class="agent-card-title" id="reception-card-title">Resepsionis</h2>
-            <button class="icon-btn icon-btn--sm" id="reception-card-close" type="button" aria-label="Tutup resepsionis"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+            <h2 class="agent-card-title" id="reception-card-title">Receptionist</h2>
+            <button class="icon-btn icon-btn--sm" id="reception-card-close" type="button" aria-label="Close receptionist"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
           </div>
-          <p class="char-pop-sub">Bukan agent · tidak punya status</p>
+          <p class="char-pop-sub">Not an agent · has no status</p>
           <p class="agent-card-meta" id="reception-card-says" aria-live="polite"></p>
-          <div class="agent-card-actions" role="group" aria-label="Tanya resepsionis">
+          <div class="agent-card-actions" role="group" aria-label="Ask the receptionist">
             <div class="agent-card-chips" id="reception-card-chips"></div>
           </div>
           <span class="char-pop-tail" aria-hidden="true"></span>
           </div>
         </section>
-        <div class="char-pop" id="agent-pop" role="group" aria-label="Interaksi dengan agent" hidden>
+        <div class="char-pop" id="agent-pop" role="group" aria-label="Interact with agent" hidden>
           <div class="char-pop-panel">
             <div class="agent-card-head">
               <span class="agent-card-dot" id="agent-pop-dot" aria-hidden="true"></span>
               <h2 class="agent-card-title" id="agent-pop-title"></h2>
               <span class="rel-chip" id="agent-pop-rel" data-tier="0" hidden><span class="rel-heart" aria-hidden="true">&#9829;</span> <span id="agent-pop-rel-text"></span></span>
               <span class="badge" id="agent-pop-badge"></span>
-              <button class="icon-btn icon-btn--sm" id="agent-pop-close" type="button" aria-label="Tutup interaksi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+              <button class="icon-btn icon-btn--sm" id="agent-pop-close" type="button" aria-label="Close interaction"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
             </div>
             <div class="agent-card-actions" id="agent-card-actions">
-              <div class="agent-card-tabs" role="tablist" aria-label="Jenis aksi">
-                <button class="agent-card-tab" id="acard-tab-emotes" role="tab" type="button" aria-selected="true" aria-controls="agent-card-emotes">Interaksi</button>
-                <button class="agent-card-tab" id="acard-tab-topics" role="tab" type="button" aria-selected="false" aria-controls="agent-card-topics" tabindex="-1">Ngobrol</button>
-                <button class="agent-card-tab" id="acard-tab-orders" role="tab" type="button" aria-selected="false" aria-controls="agent-card-orders" tabindex="-1">Suruh</button>
+              <div class="agent-card-tabs" role="tablist" aria-label="Action type">
+                <button class="agent-card-tab" id="acard-tab-emotes" role="tab" type="button" aria-selected="true" aria-controls="agent-card-emotes">Interact</button>
+                <button class="agent-card-tab" id="acard-tab-topics" role="tab" type="button" aria-selected="false" aria-controls="agent-card-topics" tabindex="-1">Talk</button>
+                <button class="agent-card-tab" id="acard-tab-orders" role="tab" type="button" aria-selected="false" aria-controls="agent-card-orders" tabindex="-1">Order</button>
               </div>
               <div class="agent-card-chips" id="agent-card-emotes" role="tabpanel" aria-labelledby="acard-tab-emotes"></div>
               <div class="agent-card-chips" id="agent-card-topics" role="tabpanel" aria-labelledby="acard-tab-topics" hidden></div>
@@ -107,70 +107,70 @@
         </div>
         <div class="dock">
         <div class="minimap-card" hidden>
-          <div class="camera-head"><span>PETA</span><span>Geser untuk pan</span></div>
-          <canvas id="minimap" role="img" aria-label="Peta kantor: tarik untuk menggeser tampilan"></canvas>
+          <div class="camera-head"><span>MAP</span><span>Drag to pan</span></div>
+          <canvas id="minimap" role="img" aria-label="Office map: drag to move the view"></canvas>
         </div>
         </div>
-        <button class="chip legend-toggle" id="legend-toggle" type="button" aria-expanded="false" aria-controls="legend">Legenda</button>
+        <button class="chip legend-toggle" id="legend-toggle" type="button" aria-expanded="false" aria-controls="legend">Legend</button>
         <ul class="legend" id="legend" aria-label="Office zones"></ul>
         <div class="focus-wrap">
-          <span class="focus-label" id="focus-label">Fokus ke meja</span>
+          <span class="focus-label" id="focus-label">Focus on desk</span>
           <ul class="focus-chips" id="focus-chips" aria-labelledby="focus-label"></ul>
         </div>
-        <section class="camera-card" id="camera" role="group" aria-label="Kamera">
+        <section class="camera-card" id="camera" role="group" aria-label="Camera">
           <div class="camera-head">
             <svg class="camera-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-            <span class="camera-title">KAMERA</span>
+            <span class="camera-title">CAMERA</span>
             <output id="camera-readout" aria-live="polite">100%</output>
-            <button class="camera-wallbtn" id="cam-walls-cycle" type="button" aria-label="Mode dinding: Potong. Ketuk untuk mengganti">Dinding: Potong</button>
-            <button class="icon-btn icon-btn--sm" id="camera-min" type="button" aria-expanded="true" aria-controls="camera-body" aria-label="Minimalkan kamera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button class="camera-wallbtn" id="cam-walls-cycle" type="button" aria-label="Wall mode: Cut. Tap to change">Walls: Cut</button>
+            <button class="icon-btn icon-btn--sm" id="camera-min" type="button" aria-expanded="true" aria-controls="camera-body" aria-label="Minimize camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
           </div>
           <div id="camera-body">
             <div class="camera-row">
-              <button class="icon-btn" id="cam-zoom-out" type="button" aria-label="Perkecil"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button class="icon-btn" id="cam-zoom-out" type="button" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <input type="range" id="cam-zoom" min="0" max="2" step="1" value="1" aria-label="Zoom" aria-valuetext="100%">
-              <button class="icon-btn" id="cam-zoom-in" type="button" aria-label="Perbesar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button class="icon-btn" id="cam-zoom-in" type="button" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </div>
             <div>
-              <div class="camera-label" id="camera-walls-label">Dinding</div>
+              <div class="camera-label" id="camera-walls-label">Walls</div>
               <div class="tabs" id="camera-walls" role="radiogroup" aria-labelledby="camera-walls-label">
-                <button class="tab" type="button" role="radio" aria-checked="false" data-walls="up" tabindex="-1">Naik</button>
-                <button class="tab" type="button" role="radio" aria-checked="true" data-walls="cut">Potong</button>
-                <button class="tab" type="button" role="radio" aria-checked="false" data-walls="down" tabindex="-1">Turun</button>
+                <button class="tab" type="button" role="radio" aria-checked="false" data-walls="up" tabindex="-1">Up</button>
+                <button class="tab" type="button" role="radio" aria-checked="true" data-walls="cut">Cut</button>
+                <button class="tab" type="button" role="radio" aria-checked="false" data-walls="down" tabindex="-1">Down</button>
               </div>
             </div>
             <p class="camera-hint">+/− zoom · 0 reset</p>
           </div>
         </section>
         <div class="toast" id="toast" role="status" hidden></div>
-        <ul class="stage-menu" id="stage-menu" role="menu" aria-label="Menu kantor" tabindex="-1" hidden></ul>
+        <ul class="stage-menu" id="stage-menu" role="menu" aria-label="Office menu" tabindex="-1" hidden></ul>
       </div>
       <ul id="agent-list" class="sr-only" aria-label="Agents"></ul>
       <div id="announce" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
     </main>
     <aside aria-label="Tasks and activity" id="side-panel">
-      <button class="sheet-handle" id="sheet-toggle" type="button" aria-expanded="false" aria-controls="side-panel-body" aria-label="Buka panel tugas dan aktivitas"><span aria-hidden="true"></span></button>
+      <button class="sheet-handle" id="sheet-toggle" type="button" aria-expanded="false" aria-controls="side-panel-body" aria-label="Open the tasks and activity panel"><span aria-hidden="true"></span></button>
       <div class="side-body" id="side-panel-body">
       <div class="tabs" role="tablist" aria-label="Side panel">
         <button class="tab" id="tab-tasks" role="tab" type="button" aria-selected="false" aria-controls="panel-tasks" tabindex="-1" hidden>Tasks <span class="badge badge--count" id="tasks-count" hidden>0</span></button>
         <button class="tab" id="tab-status" role="tab" type="button" aria-selected="false" aria-controls="panel-status" tabindex="-1">Status</button>
         <button class="tab" id="tab-activity" role="tab" type="button" aria-selected="true" aria-controls="panel-activity">Activity</button>
-        <button class="tab" id="tab-chat" role="tab" type="button" aria-selected="false" aria-controls="panel-chat" tabindex="-1">Obrolan</button>
+        <button class="tab" id="tab-chat" role="tab" type="button" aria-selected="false" aria-controls="panel-chat" tabindex="-1">Chat</button>
       </div>
       <section class="panel" id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" hidden>
-        <div class="filters" role="group" aria-label="Filter tugas">
-          <button class="chip" type="button" aria-pressed="true" data-filter="all">Semua</button>
-          <button class="chip" type="button" aria-pressed="false" data-filter="active">Aktif</button>
-          <button class="chip" type="button" aria-pressed="false" data-filter="waiting">Menunggu</button>
-          <button class="chip" type="button" aria-pressed="false" data-filter="done">Selesai</button>
+        <div class="filters" role="group" aria-label="Filter tasks">
+          <button class="chip" type="button" aria-pressed="true" data-filter="all">All</button>
+          <button class="chip" type="button" aria-pressed="false" data-filter="active">Active</button>
+          <button class="chip" type="button" aria-pressed="false" data-filter="waiting">Waiting</button>
+          <button class="chip" type="button" aria-pressed="false" data-filter="done">Done</button>
         </div>
-        <ul class="task-list" id="task-list" aria-label="Daftar tugas"></ul>
+        <ul class="task-list" id="task-list" aria-label="Task list"></ul>
         <p class="task-pos" id="task-pos" aria-live="polite" hidden></p>
-        <p class="empty" id="tasks-empty">Belum ada tugas aktif.</p>
+        <p class="empty" id="tasks-empty">No active tasks yet.</p>
       </section>
       <section class="panel" id="panel-activity" role="tabpanel" aria-labelledby="tab-activity">
-        <p class="today" id="today" aria-label="Rekap hari ini" hidden></p>
-        <p class="empty" id="activity-empty" hidden>Belum ada aktivitas. Peristiwa dari Claude Code, Antigravity dan OpenCode muncul di sini.</p>
+        <p class="today" id="today" aria-label="Today's summary" hidden></p>
+        <p class="empty" id="activity-empty" hidden>No activity yet. Events from Claude Code, Antigravity and OpenCode show up here.</p>
         <ul id="log" role="log" aria-label="Activity log" aria-live="off"></ul>
       </section>
       <section class="panel" id="panel-status" role="tabpanel" aria-labelledby="tab-status" hidden>
@@ -182,36 +182,36 @@
           </div>
           <div class="load">
             <div class="load-bar"><div class="load-fill" id="me-fill"></div></div>
-            <div class="load-text" id="me-load">Agent aktif 0 / 0</div>
+            <div class="load-text" id="me-load">Active agents 0 / 0</div>
           </div>
         </div>
         <section class="relation-card" id="relation-top-wrap" hidden>
-          <h2 class="status-heading" id="relation-top-heading">Hubungan terdekat</h2>
+          <h2 class="status-heading" id="relation-top-heading">Closest relationships</h2>
           <ol class="relation-top" id="relation-top" aria-labelledby="relation-top-heading"></ol>
         </section>
-        <h2 class="status-heading sr-only" id="agent-cards-heading">Semua agent</h2>
+        <h2 class="status-heading sr-only" id="agent-cards-heading">All agents</h2>
         <ul class="agent-cards" id="agent-cards" aria-labelledby="agent-cards-heading"></ul>
       </section>
       <section class="panel" id="panel-chat" role="tabpanel" aria-labelledby="tab-chat" hidden>
         <div class="chat-head">
-          <p class="chat-title">Obrolan · hanya di halaman ini, hilang saat reload</p>
-          <button class="icon-btn icon-btn--sm" id="chat-clear" type="button" aria-label="Hapus obrolan" title="Hapus obrolan" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6l.9-12.2M10.3 10.5v5.5M13.7 10.5v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <p class="chat-title">Chat · this page only, gone on reload</p>
+          <button class="icon-btn icon-btn--sm" id="chat-clear" type="button" aria-label="Clear chat" title="Clear chat" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.8 7l.9 12.2h8.6l.9-12.2M10.3 10.5v5.5M13.7 10.5v5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
         </div>
-        <p class="empty" id="chat-empty">Belum ada obrolan. Klik karakter lalu pilih sapaan atau pertanyaan.</p>
-        <div id="chat-log" role="log" aria-label="Obrolan" aria-live="off" tabindex="0"></div>
+        <p class="empty" id="chat-empty">No chat yet. Click a character, then pick a greeting or a question.</p>
+        <div id="chat-log" role="log" aria-label="Chat" aria-live="off" tabindex="0"></div>
       </section>
       </div>
     </aside>
   </div>
   <dialog id="about-dialog" class="dialog dialog--about" aria-labelledby="about-title">
     <form method="dialog" class="dialog-form" id="about-form">
-      <p class="dialog-kicker" aria-hidden="true">Tentang</p>
+      <p class="dialog-kicker" aria-hidden="true">About</p>
       <h2 id="about-title">AlifGunadi Office</h2>
       <div class="dialog-body">
-        <p class="dialog-lead">Kantor pixel yang hidup: memantau agent Claude Code, Antigravity dan OpenCode lewat hook. Setiap role punya meja tetap; karakter mengetik, menunggu, atau tidur sesuai event.</p>
-        <p class="dialog-lead">Halaman ini hanya viewer. Interaksi dengan karakter hanya lokal dan tidak dikirim ke server. Server berjalan hanya di komputer ini (127.0.0.1) dan hook hanya mengirim nama peristiwa, id, nama alat dan nama berkas, tanpa isi.</p>
+        <p class="dialog-lead">A living pixel office that watches Claude Code, Antigravity and OpenCode agents through hooks. Every role has a fixed desk; characters type, wait or sleep as the events come in.</p>
+        <p class="dialog-lead">This page is only a viewer. Interactions with the characters stay local and are never sent to the server. The server runs only on this computer (127.0.0.1) and the hooks send only event names, ids, tool names and file names, never contents.</p>
       </div>
-      <div class="dialog-foot"><button class="btn btn--primary" id="about-close" type="button">Tutup</button></div>
+      <div class="dialog-foot"><button class="btn btn--primary" id="about-close" type="button">Close</button></div>
     </form>
   </dialog>
   <script src="/js/roles-shared.js"></script>

@@ -23,12 +23,15 @@ function showNotice(text) {
 
 async function sendControl(action) {
   setButtons(false);
+  let status = 0;
   try {
     const res = await fetch('/control/' + action, { method: 'POST', headers: { 'X-AlifGunadi-Office': '1' } });
+    status = res.status;
     if (!res.ok) throw new Error('HTTP ' + res.status);
   } catch (err) {
     console.error('Control request failed', err);
-    showNotice('Failed to ' + action + ' the server.');
+    // 401: tasks are still open and this page has no login (server.js); a restart or an auto-stop ends every login
+    showNotice(status === 401 ? 'Tasks are still open, so this needs a login. Open the office through start-office.ps1 or the desktop app, then try again.' : 'Failed to ' + action + ' the server.');
     setButtons(true);
     return false;
   }
@@ -122,7 +125,7 @@ function rebuildDesks() {
     updateChrome(desks);
     updateAlert(desks);
     updateAgentCard();
-    if (typeof updateAttention === 'function') updateAttention(desks); // the "Butuh perhatian" strip (attention.js)
+    if (typeof updateAttention === 'function') updateAttention(desks); // the "Needs attention" strip (attention.js)
     if (!desks.length) { ariaKey = ''; canvas.setAttribute('aria-label', 'Office floorplan. No agents yet.'); }
     dirty = true;
   } catch (err) {
@@ -146,7 +149,7 @@ function connect() {
   source.onerror = () => {
     if (!restarting && !halted) {
       setStatus('disconnected', false); // the pill of the design; the toast says it tries again
-      if (typeof showToast === 'function') showToast('Terputus, mencoba lagi…');
+      if (typeof showToast === 'function') showToast('Disconnected, retrying…');
     }
     setButtons(false);
     if (source && source.readyState === EventSource.CLOSED && !halted && !retryTimer) {

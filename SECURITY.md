@@ -37,8 +37,9 @@ than show activity, so it is **off by default** and strict when on.
   an HTTP request line. Other Windows accounts cannot read your profile, so they cannot log in. There is deliberately no lockout after
   wrong tokens: 256 bits cannot be guessed, and a lockout would only let any local process keep you out.
 - **What needs the login:** `POST /prompts`, `GET /tasks`, `GET /tasks/:id/output`, `POST /tasks/:id/cancel`, `GET /workspaces`, `GET /settings`, `POST /settings/check` and `/settings/root`, `POST /integrations/resolve`, the `tasks` in the
-  event stream (a stream is closed when its session ends), and, while the runner is on, `POST /control/stop` and `/control/restart`
-  (they end every running task; `stop-office.ps1` falls back to stopping the process). `/state` and anonymous streams never contain prompts or tasks. Writes still need `X-AlifGunadi-Office: 1` and the
+  event stream (a stream is closed when its session ends), and, while the runner is on and a task is open (queued, running or waiting for input), `POST /control/stop` and `/control/restart`
+  (they end every open task; `stop-office.ps1` falls back to stopping the process). With no open task they need only the guard header and the
+  checks below, as with the runner off: a restart or an auto-stop ends every login, and Restart and Exit must keep working on that page. `/state` and anonymous streams never contain prompts or tasks. Writes still need `X-AlifGunadi-Office: 1` and the
   Host/Origin/Sec-Fetch checks, so another web page cannot use your cookie.
 - **The page cannot choose what runs.** It sends the prompt text, a folder *id* and a runner *id*. The program and its arguments are
   fixed by the server (`claude -p --output-format text --permission-mode <mode>`), the folder is looked up by id and checked again at
@@ -92,7 +93,7 @@ than show activity, so it is **off by default** and strict when on.
   memory, limited to 30 resolve requests a minute and 10 links each; nothing of it is saved to disk or shown in the Tasks tab.
   **Residual risk: prompt injection.** The title of a Jira issue or a Figma file can be written by someone else, and it goes to a program that may edit
   files. The text is cut short (200 characters), invisible and control characters are replaced, each item is one escaped JSON line without square
-  brackets, the block ends with an end line, and the prompt you typed follows under its own label ("Perintah pengguna:"). That lowers the risk and
+  brackets, the block ends with an end line, and the prompt you typed follows under its own label ("User prompt:"). That lowers the risk and
   cannot remove it. Use `plan` mode (the default) when you attach links you do not control, and treat a link like any other text you paste into a prompt.
 - **The task list on disk.** So that a restart does not make the Tasks tab forget, the server keeps the task list (ids, desk, folder id,
   runner, status, times, exit code, a short error and **the prompt text**, but never the output) in `alifgunadi-office-tasks.json` in the data

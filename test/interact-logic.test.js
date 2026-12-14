@@ -24,7 +24,7 @@ describe('interactReply', () => {
   });
   it('says what the role is busy with when it is working and is asked', () => {
     assert.match(reply('ask-work', 'lead-qa', 'working', 0), /bug/i);
-    assert.match(reply('ask-work', 'some-guest', 'working', 0), /tugas/i);
+    assert.match(reply('ask-work', 'some-guest', 'working', 0), /task/i);
     assert.notEqual(reply('ask-work', 'lead-qa', 'idle', 0), reply('ask-work', 'lead-qa', 'working', 0));
   });
   it('rotates through the lines and never throws on odd input', () => {
@@ -118,5 +118,53 @@ describe('waking up', () => {
     assert.equal(run('awakeActive(1000 + WAKE_MS, 1000 + WAKE_MS - 1)'), true);
     assert.equal(run('awakeActive(1000 + WAKE_MS, 1000 + WAKE_MS)'), false);
     assert.equal(run('WAKE_MS'), 120000);
+  });
+});
+
+describe('acting out an emote', () => {
+  const pose = (a, who, age) => JSON.parse(run(`JSON.stringify(actPose(${JSON.stringify(a)}, ${JSON.stringify(who)}, ${age}))`));
+  const emotes = () => run('INTERACT_EMOTES.map((a) => a.id)');
+  it('every emote has a gesture for both sides, the questions and unknown actions none', () => {
+    const T = run('ACT_MS');
+    for (const a of emotes()) for (const who of ['giver', 'taker']) for (const age of [0, 100, T / 2, T - 1]) {
+      const p = pose(a, who, age);
+      assert.ok(p && typeof p.kind === 'string', `${a} / ${who} / ${age}`);
+      assert.ok(p.u >= 0 && p.u <= 1 && p.w >= -1 && p.w <= 1, `${a} / ${who} / ${age}: ${JSON.stringify(p)}`);
+    }
+    for (const a of ['ask-work', 'ask-tired', 'ask-lunch', 'dance', 'toString', '__proto__']) assert.equal(pose(a, 'giver', 500), null, a);
+  });
+  it('starts and ends at rest, and only inside its time', () => {
+    const T = run('ACT_MS');
+    for (const a of emotes()) {
+      assert.equal(pose(a, 'giver', 0).u, 0, a);
+      assert.ok(pose(a, 'taker', T - 1).u < 0.01, a);
+      for (const age of [-1, T, T + 500, 'NaN', 'undefined']) assert.equal(pose(a, 'giver', age), null, `${a} / ${age}`);
+    }
+  });
+  it('a gift goes from his hand to the other one at the handoff, and is sipped or smelled afterwards', () => {
+    const H = run('ACT_HANDOFF_MS');
+    for (const [a, prop, after] of [['coffee', 'mug', 'sip'], ['flower', 'flower', 'smell']]) {
+      assert.deepEqual([pose(a, 'giver', H - 200).prop, pose(a, 'taker', H - 200).prop], [prop, null], a + ' before');
+      assert.deepEqual([pose(a, 'giver', H + 10).prop, pose(a, 'taker', H + 10).prop], [null, prop], a + ' after');
+      assert.equal(pose(a, 'taker', H + 10).kind, after);
+      assert.ok(pose(a, 'taker', H - 1).u > 0.9, a + ': the other one reaches out as it comes');
+      assert.equal(pose(a, 'taker', 100).u, 0, a + ': and waits before');
+      assert.ok(Math.max(...[1400, 1500, 1600, 1700].map((t) => pose(a, 'taker', t).w)) > 0.9, a + ': up to the face once');
+    }
+  });
+  it('coffee together: both hold a mug the whole time and sip', () => {
+    for (const who of ['giver', 'taker']) {
+      assert.equal(pose('coffeetogether', who, 50).prop, 'mug');
+      assert.ok(pose('coffeetogether', who, 600).w > 0.9);
+    }
+  });
+  it('is active only inside its time, and a gift is thanked for once it is in the hand', () => {
+    assert.equal(run('actActive(undefined, 5)'), false);
+    assert.equal(run('actActive({ t0: 1000 }, 999)'), false);
+    assert.equal(run('actActive({ t0: 1000 }, 1000)'), true);
+    assert.equal(run('actActive({ t0: 1000 }, 1000 + ACT_MS)'), false);
+    assert.equal(run('actAnswerDelay("coffee", 400)'), run('ACT_HANDOFF_MS'));
+    assert.equal(run('actAnswerDelay("flower", 400)'), run('ACT_HANDOFF_MS'));
+    for (const a of ['wave', 'hug', 'coffeetogether', 'ask-work', 'nope']) assert.equal(run(`actAnswerDelay(${JSON.stringify(a)}, 400)`), 400, a);
   });
 });

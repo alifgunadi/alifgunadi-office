@@ -15,7 +15,7 @@ function alertKind(desk) {
   return /approval/i.test(String(desk.activity || '')) ? 'approval' : 'input';
 }
 
-const ALERT_TITLE = { approval: '(!) Butuh approval', input: '(!) Butuh input' };
+const ALERT_TITLE = { approval: '(!) Needs approval', input: '(!) Needs input' };
 
 // One step. `st` is changed; the result says what to show now:
 //   title: text for the tab title or null (the normal title), noise: play the sound and show the notification now.

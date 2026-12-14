@@ -2,7 +2,7 @@
 
 // ---------- the conversation log between AlifGunadi and the other characters (pure, no DOM) ----------
 // What the page already says between him and a character (the social actions, the orders, the receptionist, the dragon) is also written down
-// here, so the "Obrolan" tab of the side panel can show it as a transcript. Memory only, nothing is sent to the server. The runtime (the tab,
+// here, so the "Chat" tab of the side panel can show it as a transcript. Memory only, nothing is sent to the server. The runtime (the tab,
 // the DOM) is in chatlog.js. An entry is { t (ms since epoch), from, to, kind: 'action' | 'order' | 'question' | 'reply', text }, where from and
 // to are 'main', a desk id, 'pet' or 'reception'.
 
@@ -11,7 +11,7 @@ const CHATLOG_TEXT_MAX = 240;      // characters kept of one line
 const CHATLOG_COALESCE_MS = 1000;  // the same line twice in a row within this time is kept once
 const CHATLOG_KINDS = ['action', 'order', 'question', 'reply'];
 const CHATLOG_MAIN = 'main', CHATLOG_PET = 'pet', CHATLOG_RECEPTION = 'reception';
-const CHATLOG_PET_LABEL = 'Naga', CHATLOG_RECEPTION_LABEL = 'Resepsionis';
+const CHATLOG_PET_LABEL = 'Dragon', CHATLOG_RECEPTION_LABEL = 'Receptionist';
 
 // One line of text: whitespace collapsed, trimmed and cut to CHATLOG_TEXT_MAX characters ('' for anything that is not text).
 function chatCleanText(text) {

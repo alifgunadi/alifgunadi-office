@@ -71,13 +71,15 @@
   }
 
   // Suggestions for what has been typed after the @, in the three groups of the design. Each item: { group, token, label, hint }.
+  const agentCount = (n) => n + (n === 1 ? ' agent' : ' agents');
+
   function suggestions(query, guestIds, labelOf) {
     const q = normalise(query || '');
     const label = labelOf || ((id) => id);
     const out = [];
-    if (EVERYONE.some((w) => w.startsWith(q))) out.push({ group: 'Semua Tim', token: 'everyone', label: '@everyone / @all', hint: AGENT_IDS.length + ' agent' });
+    if (EVERYONE.some((w) => w.startsWith(q))) out.push({ group: 'Whole team', token: 'everyone', label: '@everyone / @all', hint: agentCount(AGENT_IDS.length) });
     for (const k of Object.keys(DIVISION_LABELS)) {
-      if (DIVISION_ALIASES[k].some((a) => a.startsWith(q))) out.push({ group: 'Divisi', token: k, label: '@' + k, hint: DIVISION_IDS[k].length + ' agent' });
+      if (DIVISION_ALIASES[k].some((a) => a.startsWith(q))) out.push({ group: 'Division', token: k, label: '@' + k, hint: agentCount(DIVISION_IDS[k].length) });
     }
     for (const id of AGENT_IDS.concat(guestIds || [])) {
       const low = normalise(id);
@@ -94,17 +96,17 @@
     return { text: text.slice(0, start) + insert + text.slice(end), caret: start + insert.length };
   }
 
-  // "Akan dikirim ke 4 agent Engineering" and friends: what will happen when the prompt is sent.
+  // "Will be sent to 4 Engineering agents" and friends: what will happen when the prompt is sent.
   function describe(targetIds, resolved, labelOf) {
     const label = labelOf || ((id) => id);
     const n = targetIds.length;
     if (!n) return '';
-    if (resolved && resolved.everyone) return 'Akan dikirim ke semua ' + n + ' agent';
+    if (resolved && resolved.everyone) return 'Will be sent to all ' + agentCount(n);
     if (resolved && resolved.mentions.length === 1 && resolved.mentions[0].kind === 'division' && resolved.mentions[0].ids.length === n) {
-      return 'Akan dikirim ke ' + n + ' agent ' + DIVISION_LABELS[resolved.mentions[0].division];
+      return 'Will be sent to ' + n + ' ' + DIVISION_LABELS[resolved.mentions[0].division] + (n === 1 ? ' agent' : ' agents');
     }
-    if (n === 1) return 'Akan dikirim ke ' + label(targetIds[0]);
-    return 'Akan dikirim ke ' + n + ' agent';
+    if (n === 1) return 'Will be sent to ' + label(targetIds[0]);
+    return 'Will be sent to ' + agentCount(n);
   }
 
   return Object.freeze({ AGENT_IDS, EVERYONE_IDS: AGENT_IDS, DIVISION_IDS, DIVISION_LABELS, resolve, tokens, activeMention, suggestions, insertMention, describe });
