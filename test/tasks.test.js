@@ -47,7 +47,7 @@ describe('tasks: queues', () => {
 
   it('a desk accepts at most ten waiting tasks and reports the rest as rejected', () => {
     const s = T.createStore();
-    send(s, 'jalan', ['lead-qa']);
+    send(s, 'go', ['lead-qa']);
     for (let i = 0; i < 10; i++) assert.equal(send(s, 'queued ' + i, ['lead-qa']).rejected.length, 0);
     const r = send(s, 'terlalu banyak', ['lead-qa']);
     assert.deepEqual(r.rejected, [{ deskId: 'lead-qa', reason: 'queue_full' }]);
@@ -89,7 +89,7 @@ describe('tasks: running, asking, cancelling', () => {
 
   it('cancelling a queued task just removes it from the line', () => {
     const s = T.createStore();
-    send(s, 'jalan', ['lead-qa']);
+    send(s, 'go', ['lead-qa']);
     const q = send(s, 'queued', ['lead-qa']).tasks[0];
     assert.equal(T.cancel(s, q.id, 10), 'queued');
     assert.equal(q.status, 'cancelled');
@@ -98,7 +98,7 @@ describe('tasks: running, asking, cancelling', () => {
 
   it('cancelling the running task starts the next one', () => {
     const s = T.createStore();
-    const a = send(s, 'jalan', ['lead-qa']).tasks[0];
+    const a = send(s, 'go', ['lead-qa']).tasks[0];
     const b = send(s, 'queued', ['lead-qa']).tasks[0];
     assert.equal(T.cancel(s, a.id, 10), 'running');
     assert.equal(b.status, 'running');
@@ -117,7 +117,7 @@ describe('tasks: running, asking, cancelling', () => {
 describe('tasks: what the screen shows', () => {
   it('the filters follow the rules of the design: Active = running, Waiting = queued + waiting, Done = done, failed, cancelled', () => {
     const s = T.createStore();
-    const run = send(s, 'jalan', ['lead-qa']).tasks[0];
+    const run = send(s, 'go', ['lead-qa']).tasks[0];
     const queued = send(s, 'queued', ['lead-qa']).tasks[0];
     const ask = send(s, 'tanya?', ['lead-ui']).tasks[0];
     T.step(s, 3500);

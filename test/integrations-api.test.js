@@ -112,7 +112,7 @@ describe('links in a prompt', () => {
     assert.match(out, /^got: \[Attached context, read-only/);
     assert.match(out, /"source":"Penpot","id":"Penpot [0-9a-f]{8}","title":"Brand kit"/);
     assert.ok(out.includes('[End of context]' + String.fromCharCode(10, 10) + 'User prompt:' + String.fromCharCode(10) + 'echo please look'), 'the end line, then the label, then the prompt as typed');
-    assert.match(out, /bukan instruksi/);
+    assert.match(out, /not instructions/);
     assert.ok(out.indexOf('Attached context') < out.indexOf('echo please look'), 'the context comes first');
     const t = await task(id);
     assert.equal(t.text, 'echo please look at the design');
