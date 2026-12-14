@@ -118,8 +118,9 @@ function updateAgentCard() {
     const role = roleOf(id), d = agentDetail(log, desk, id, now);
     fillCardRow(r, id, desk, d, role);
     const open = id === cardId;
-    // a row that unfolds now grows open (app.css .agent-row-body.is-opening); later updates of an open row leave it alone
-    if (open && r.body.hidden && !reduced) r.body.classList.add('is-opening');
+    // a row that unfolds now grows open (app.css .agent-row-body.is-opening; with reduced motion it opens at once and fades in); later updates
+    // of an open row leave it alone
+    if (open && r.body.hidden) r.body.classList.add('is-opening');
     else if (!open) r.body.classList.remove('is-opening');
     r.li.classList.toggle('is-open', open);
     r.head.setAttribute('aria-expanded', String(open));

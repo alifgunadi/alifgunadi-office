@@ -52,8 +52,9 @@ function chatAppend(e) {
     chatLogEl.append(turn);
   }
   const line = chatBuildLine(e);
-  // a new bubble pops up from its speaker's side while the tab shows (app.css .chat-line.is-new); scale only, so the list never grows from it
-  if (!reduced && chatPanelEl && !chatPanelEl.hidden) line.classList.add('is-new');
+  // a new bubble pops up from its speaker's side while the tab shows (app.css .chat-line.is-new); scale only, so the list never grows from it;
+  // with reduced motion it only fades in
+  if (chatPanelEl && !chatPanelEl.hidden) line.classList.add('is-new');
   turn.append(line);
   chatLines++;
   while (chatLines > CHATLOG_MAX) {

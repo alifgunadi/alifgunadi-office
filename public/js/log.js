@@ -26,7 +26,7 @@ function renderLog(entries) {
   }
   if (!incremental) logEl.textContent = '';
   lastLogKey = newest;
-  const animate = incremental && entries.length - from <= LOG_ANIM_MAX && !reduced && !activityPanelEl.hidden && logEl.scrollTop < 1;
+  const animate = incremental && entries.length - from <= LOG_ANIM_MAX && !activityPanelEl.hidden && logEl.scrollTop < 1; // reduced motion: a fade only (app.css)
   for (const e of entries.slice(from)) {
     const role = roleOf(e.desk);
     const li = document.createElement('li');

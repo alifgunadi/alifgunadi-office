@@ -1347,6 +1347,27 @@ html.reduce-motion *::after {
   }
 }
 
+/* Less motion on the side panel: nothing slides, grows, scales or glides (the pill jumps, rows open and close at once), but what comes in
+   still fades in briefly, so a change is not missed; a fade is no movement. Beats the rules above by being more specific. */
+html.reduce-motion aside .panel,
+html.reduce-motion #log li.is-new,
+html.reduce-motion .chat-line.is-new,
+html.reduce-motion .agent-row-body.is-opening {
+  animation: side-fade-in .15s ease-out !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  aside .panel,
+  #log li.is-new,
+  .chat-line.is-new,
+  .agent-row-body.is-opening {
+    animation: side-fade-in .15s ease-out !important;
+  }
+}
+
+@keyframes side-fade-in { from { opacity: 0; } }
+
 /* ---------- dialogs (About) ---------- */
 
 .dialog {
