@@ -43,12 +43,20 @@ module.exports = [
   {
     name: 'camera: the wall modes are a radio group with arrow keys, and change the drawn walls',
     async run(page) {
+      // one canvas pixel in the middle of the back wall's roof (the town look draws the plan straight from the front)
+      const roof = `(() => { const f = pj(layout.W / 2, T_WALL, 0), x = Math.round(f[0] * dpr * sc), y = Math.round((f[1] - 42 * STATION_PX) * dpr * sc); return [...canvas.getContext('2d').getImageData(x, y, 1, 1).data].join(','); })()`;
+      const cutRoof = await val(page, roof);
+      assert.equal(await val(page, `layout.items.some((it) => it.wall && it.h === WH)`), false, 'Cut: the walls between rooms are low');
       await val(page, `document.querySelector('#camera-walls [aria-checked=true]').focus()`);
       await page.key('ArrowRight');
       assert.equal(await val(page, `camera.walls`), 'down');
       await page.waitFor(`layout.walls === 'down'`);
+      assert.notEqual(await val(page, roof), cutRoof, 'Down: the back wall loses its roof');
       await page.key('ArrowLeft'); await page.key('ArrowLeft');
       assert.equal(await val(page, `camera.walls`), 'up');
+      await page.waitFor(`layout.walls === 'up'`);
+      assert.equal(await val(page, roof), cutRoof, 'Up: the back wall keeps its roof');
+      assert.equal(await val(page, `layout.items.some((it) => it.wall && it.h === WH)`), true, 'Up: the other walls stand up');
       assert.equal(await val(page, `document.querySelector('#camera-walls [aria-checked=true]').dataset.walls`), 'up');
       assert.equal(await val(page, `document.querySelectorAll('#camera-walls [tabindex="0"]').length`), 1, 'roving tabindex');
     },

@@ -44,6 +44,20 @@ describe('camera: the straight view of the wide plan', () => {
     const a = run(ctx, 'pj(10, 20, 0)'), b = run(ctx, 'pj(110, 20, 0)');
     near(a[1], b[1]); // a wall along x is level on the screen
   });
+
+  it('the walls of the plan follow the mode: Up raises every wall, Cut keeps only the back wall tall, Down leaves low edges', () => {
+    const ctx = pageContext();
+    run(ctx, 'const WH = 22, WL = 8, WF = 6, WG = 24, WX = 52; camera.rot = 0; setProj(0); setView(0, 900, 450)');
+    const outer = { plan: true, glass: false, ext: { top: true, left: true, bottom: true, right: true } };
+    const inner = { plan: true, glass: false, ext: { top: false, left: false, bottom: false, right: false } };
+    const heights = (zone, mode) => ['top', 'left', 'bottom', 'right'].map((s) => run(ctx, `camera.walls = '${mode}'; wallHeight(${JSON.stringify(zone)}, '${s}')`));
+    assert.deepEqual(heights(outer, 'up'), [52, 22, 22, 22], 'only the back wall is taller than the rest');
+    assert.deepEqual(heights(inner, 'up'), [22, 22, 22, 22]);
+    assert.deepEqual(heights(outer, 'cut'), [52, 6, 6, 6]);
+    assert.deepEqual(heights(inner, 'cut'), [8, 6, 6, 6]);
+    assert.deepEqual(heights(outer, 'down'), [6, 6, 6, 6]);
+    assert.deepEqual(heights(inner, 'down'), [6, 6, 6, 6]);
+  });
 });
 
 describe('camera: turning the world (old diagonal view)', () => {

@@ -34,16 +34,28 @@ function townFloor(z) {
 
 // The back wall of the floor plan as in the design, seen straight from the front: a terracotta roof strip, the plaster face with a row
 // of windows (glass between two blue shutters, one every 72 design px) and a wooden trim along the floor. `fy` is the screen y of the
-// floor line under it, x0..x1 its screen span.
-function townBackWall(x0, x1, fy) {
+// floor line under it, x0..x1 its screen span. `low` (the walls Down): only a low plaster edge with the trim, no roof and no windows.
+// TOWN_BACK_H / TOWN_BACK_LOW_H: how high it reaches above the floor line, in design px.
+const TOWN_BACK_H = 48, TOWN_BACK_LOW_H = 8;
+function townBackWall(x0, x1, fy, low) {
   const u = STATION_PX, top = fy - 36 * u;
   const R = (x, y, w, h, fill, lw, r) => stationShape(['r', x, y, w, h, fill, lw, r]);
+  if (low) { R(x0, fy - TOWN_BACK_LOW_H * u, x1 - x0, TOWN_BACK_LOW_H * u, TOWN.plaster, 1); R(x0, fy - 4 * u, x1 - x0, 4 * u, TOWN.trim); return; }
   R(x0, top - 12 * u, x1 - x0, 12 * u, TOWN.roof, 1); R(x0, top - 12 * u, x1 - x0, 4 * u, TOWN.roofHi);
   R(x0, top, x1 - x0, 36 * u, TOWN.plaster, 1); R(x0, fy - 4 * u, x1 - x0, 4 * u, TOWN.trim);
   for (let x = x0 + 22 * u; x + 42 * u <= x1; x += 72 * u) {
     R(x, top + 6 * u, 8 * u, 22 * u, TOWN.shutter, 0, 1); R(x + 34 * u, top + 6 * u, 8 * u, 22 * u, TOWN.shutter, 0, 1);
     R(x + 8 * u, top + 6 * u, 26 * u, 22 * u, TOWN.glass, 1, 2); R(x + 8 * u, top + 6 * u, 26 * u, 6 * u, 'rgba(255,255,255,0.55)');
   }
+}
+
+// A wall of the plan standing up (the walls Up), seen straight from the front: its front face a shade darker under its top, both in
+// `col` with the ink edge of the design. (x0, y0)..(x1, y1) is its footprint in world units, `h` its height.
+function townWallUp(x0, y0, x1, y1, h, col) {
+  const front = [pj(x0, y1, 0), pj(x1, y1, 0), pj(x1, y1, h), pj(x0, y1, h)], top = [pj(x0, y0, h), pj(x1, y0, h), pj(x1, y1, h), pj(x0, y1, h)];
+  ctx.lineWidth = 1; ctx.lineJoin = 'round'; ctx.strokeStyle = TOWN.inkSolid;
+  fillPoly(front, mix(col, -0.18)); ctx.stroke();
+  fillPoly(top, col); ctx.stroke();
 }
 
 // A room's sign as in the design (RoomSign): a small cream board with a brown edge and the name in Nunito 10, in design px.

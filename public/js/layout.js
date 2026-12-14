@@ -336,7 +336,9 @@ function buildLayout(list, cols) {
     L.ground.push(() => drawFloorLabel(z));
   }
   if (flatPlan) {
-    // a threshold in every door, the outline round the whole plan, and the back wall with its roof and windows drawn whole
+    // a threshold in every door, the outline round the whole plan, and the back wall with its roof and windows drawn whole (with the walls
+    // Down only its low edge, townBackWall)
+    const lowBack = camera.walls === 'down', backH = (lowBack ? TOWN_BACK_LOW_H : TOWN_BACK_H) * STATION_PX;
     L.floors.push(() => {
       for (const z of L.zones) for (const d of z.doors) {
         const T = T_WALL, a = d.c - d.len / 2, b = d.c + d.len / 2;
@@ -347,13 +349,13 @@ function buildLayout(list, cols) {
       }
     });
     L.ground.push(() => {
-      const a = pj(0, 0, 0), b = pj(W, H, 0), top = pj(0, T_WALL, 0)[1] - 48 * STATION_PX;
+      const a = pj(0, 0, 0), b = pj(W, H, 0), top = pj(0, T_WALL, 0)[1] - backH;
       ctx.beginPath(); ctx.rect(a[0], top, b[0] - a[0], b[1] - top);
       ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(58,36,24,0.55)'; ctx.stroke();
     });
-    addItem(L, 0, 0, W, T_WALL, () => { const a = pj(0, T_WALL, 0), b = pj(W, T_WALL, 0); townBackWall(a[0], b[0], a[1]); }, WX);
+    addItem(L, 0, 0, W, T_WALL, () => { const a = pj(0, T_WALL, 0), b = pj(W, T_WALL, 0); townBackWall(a[0], b[0], a[1], lowBack); }, lowBack ? WF : WX);
     const bw = L.items[L.items.length - 1], f = pjr(0, T_WALL, 0);
-    bw.sb = [f[0], f[1] - 48 * STATION_PX - 2, pjr(W, T_WALL, 0)[0], f[1] + 2];
+    bw.sb = [f[0], f[1] - backH - 2, pjr(W, T_WALL, 0)[0], f[1] + 2];
   } else if (!stacked) {
     // a translucent strip along the two front edges of the floor (whichever they are at this camera turn)
     L.floors.push(() => {
@@ -410,8 +412,9 @@ function addWalls(L, z) {
     const h = wallHeight(z, side), ext = z.ext[side];
     if (plan && P.rot === 0) {
       // as the design: an outer wall is the plan's outline (the back one is drawn whole, see buildLayout), a wall between two rooms a
-      // flat curb in the colour of the upper or left room with an ink edge
-      addItem(L, x0, y0, x1, y1, ext ? () => {} : () => {
+      // flat curb in the colour of the upper or left room with an ink edge. With the walls Up every wall but the back one stands up.
+      const up = camera.walls === 'up' && !(ext && side === 'top');
+      addItem(L, x0, y0, x1, y1, up ? () => townWallUp(x0, y0, x1, y1, h, ext ? TOWN.plaster : z.wall) : ext ? () => {} : () => {
         const q = [pj(x0, y0, 0), pj(x1, y0, 0), pj(x1, y1, 0), pj(x0, y1, 0)];
         fillPoly(q, z.wall); ctx.lineWidth = 1; ctx.strokeStyle = TOWN.inkSolid; ctx.stroke();
       }, h);
@@ -443,7 +446,7 @@ function wallHeight(z, side) {
   if (camera.walls === 'down') return WF;
   if (z.plan) { // wide floor plan: tall outer back walls, low curbs between rooms and at the front
     const ext = z.ext[side];
-    if (camera.walls === 'up') return ext ? WX : WH;
+    if (camera.walls === 'up') return ext && (P.s > 0 || wallRole(side) === 'N') ? WX : WH; // seen from the front (s = 0) only the back wall is that tall: the outer side and front walls stand as high as the ones between rooms
     const r = wallRole(side);
     return r === 'N' || (r === 'W' && P.s > 0) ? (ext ? WX : WL) : WF; // seen from the front (s = 0) only the back wall is tall; the side walls are curbs
   }
