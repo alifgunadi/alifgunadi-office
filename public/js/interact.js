@@ -3,7 +3,8 @@
 // ---------- AlifGunadi and the other characters: social actions ----------
 // The buttons live in the pop-up above the character (agent-card.js, popover.js, index.html): a wave, a high-five, coffee, a cheer, a hug, holding hands, coffee together, a flower and three questions. If he is not next to
 // the character yet he walks up to it first (control.js) and the action plays when he arrives. The character answers in a bubble above its
-// head, AlifGunadi shows the icon above his own. Passive: somebody who has him close glances up and waves now and then. What is said and
+// head, AlifGunadi shows the icon above his own, and both act the emotes out with their hands (a gift goes from his hand to the other's; actPose,
+// chibi.js). Passive: somebody who has him close glances up and waves now and then. What is said and
 // when: interact-logic.js. Every accepted action gives relationship points (relation.js: Stranger/Acquaintance/Close/Best friend); somebody closer answers warmer and glances
 // up from further away and more often. Nothing changes a desk or a status and nothing is sent to the server. Needs control.js, scene.js, agent-card.js, relation.js.
 
@@ -42,10 +43,16 @@ function onMainArrived(id) {
 function playAction(id, actionId) {
   const act = interactActionById(actionId), a = agents.get(id);
   if (!act || !a) return;
-  const now = performance.now(), d = deskMap.get(id) || {}, delay = reduced ? 0 : ANSWER_DELAY_MS;
+  const now = performance.now(), d = deskMap.get(id) || {}, delay = reduced ? 0 : actAnswerDelay(actionId, ANSWER_DELAY_MS);
   const text = interactReply(actionId, id, d.status || a.status, ++actCount, relationTierOf(id)); // closer characters answer warmer (relation.js)
-  emotes.set(MAIN_ID, { icon: act.icon, text: '', t0: now, ttl: delay + EMOTE_MS / 2 });
-  emotes.set(id, { icon: act.icon, text, t0: now + delay, ttl: EMOTE_MS });
+  // both act it out with their hands (actPose, drawn by chibi.js), after a bow to him that is still going on; the icons and the answer follow that start
+  const start = bowActive(a.bowAt, now) ? a.bowAt + BOW_MS : now, m = mainAgent();
+  if (!reduced && ACT_GESTURES[actionId]) {
+    if (m) m.act = { id: actionId, who: 'giver', with: id, t0: start };
+    a.act = { id: actionId, who: 'taker', with: MAIN_ID, t0: start };
+  }
+  emotes.set(MAIN_ID, { icon: act.icon, text: '', t0: start, ttl: delay + EMOTE_MS / 2 });
+  emotes.set(id, { icon: act.icon, text, t0: start + delay, ttl: EMOTE_MS });
   lastAct.set(id, now);
   const topic = INTERACT_TOPICS.some((t) => t.id === actionId);
   noteRelation(id, topic ? 'topic' : 'emote', actionId); // the action was accepted (interactReady in interactWith): relationship points
@@ -53,7 +60,7 @@ function playAction(id, actionId) {
   logChat(id, MAIN_ID, 'reply', text);
   announce('AlifGunadi: ' + act.label + '. ' + roleOf(id).label + ': ' + text);
   requestRender();
-  setTimeout(requestRender, delay + EMOTE_MS + 80); // clears it when nothing else is redrawing (reduced motion)
+  setTimeout(requestRender, start - now + delay + EMOTE_MS + 80); // clears it when nothing else is redrawing (reduced motion)
 }
 
 // Every frame (scene.js): who wakes up and who bows because he is close (there is no icon greeting any more: a character that meets him stops, stands and bows).

@@ -193,3 +193,57 @@ function awakeActive(until, now) {
 function wakeDue(dist) {
   return dist <= WAKE_RADIUS;
 }
+
+// ---- the hands act out a social emote (drawn by chibi.js; the runtime is in interact.js)
+const ACT_MS = 2600;           // how long both of them act it out
+const ACT_EASE_MS = 260;       // a hand goes out to the gesture, and back to rest, in this time
+const ACT_HANDOFF_MS = 1100;   // a gift (coffee, a flower) goes from his hand to the other's at this time
+const ACT_SIP_MS = 600;        // the mug (or the flower) goes up to the face and down again in this time, then rests as long
+
+// The gesture of each side per emote: [his, the other's]. 'give' holds the gift out until ACT_HANDOFF_MS; 'take' reaches out for it then and
+// afterwards sips the coffee ('sip') or smells the flower ('smell'). The questions have no gesture.
+const ACT_GESTURES = {
+  wave: ['wave', 'wave'],
+  highfive: ['five', 'five'],
+  coffee: ['give', 'take'],
+  cheer: ['cheer', 'cheer'],
+  hug: ['hug', 'hug'],
+  holdhands: ['hold', 'hold'],
+  coffeetogether: ['sip', 'sip'],
+  flower: ['give', 'take'],
+};
+const ACT_PROPS = { coffee: 'mug', coffeetogether: 'mug', flower: 'flower' };
+
+const actEase = (x) => { const c = Math.max(0, Math.min(1, x)); return c * c * (3 - 2 * c); };
+
+// The pose at `age` ms after the start, for him (who 'giver') or the other one ('taker'); null for a question, an unknown action or outside
+// 0..ACT_MS. kind: the gesture; u 0..1: how far the hands are from rest toward it; w: the repeating part (-1..1 for a wave, 0..1 for a cheer,
+// a sip or a smell); prop: what the hand holds ('mug', 'flower' or null).
+function actPose(actionId, who, age) {
+  const g = Object.prototype.hasOwnProperty.call(ACT_GESTURES, actionId) ? ACT_GESTURES[actionId] : null;
+  if (!g || !(age >= 0) || age >= ACT_MS) return null;
+  const kind = g[who === 'giver' ? 0 : 1], prop = ACT_PROPS[actionId] || null;
+  const env = actEase(Math.min(age, ACT_MS - age) / ACT_EASE_MS); // out at the start, back at the end
+  const sip = (from) => (age < from ? 0 : Math.max(0, Math.sin((age - from) / ACT_SIP_MS * Math.PI)));
+  if (kind === 'give') { // holds it out; once the other has it the empty hand comes back
+    const held = age < ACT_HANDOFF_MS;
+    return { kind, u: held ? env : actEase((ACT_HANDOFF_MS + ACT_EASE_MS - age) / ACT_EASE_MS), w: 0, prop: held ? prop : null };
+  }
+  if (kind === 'take') { // waits, reaches out as the gift comes, then has it
+    if (age < ACT_HANDOFF_MS) return { kind, u: actEase((age - ACT_HANDOFF_MS + ACT_EASE_MS) / ACT_EASE_MS), w: 0, prop: null };
+    return { kind: prop === 'mug' ? 'sip' : 'smell', u: env, w: sip(ACT_HANDOFF_MS + 250), prop };
+  }
+  const w = kind === 'wave' ? Math.sin(age / 110) : kind === 'cheer' ? Math.abs(Math.sin(age / 170)) : kind === 'sip' ? sip(300) : 0;
+  return { kind, u: env, w, prop: kind === 'sip' ? prop : null };
+}
+
+// Is a pose { t0 } (undefined: none) going on at `now`?
+function actActive(act, now) {
+  return !!act && now >= act.t0 && now - act.t0 < ACT_MS;
+}
+
+// How long after the start the other one answers: a gift is thanked for once it is in the hand, anything else after `base`.
+function actAnswerDelay(actionId, base) {
+  const g = Object.prototype.hasOwnProperty.call(ACT_GESTURES, actionId) ? ACT_GESTURES[actionId] : null;
+  return g && g[0] === 'give' ? ACT_HANDOFF_MS : base;
+}

@@ -194,8 +194,52 @@ function chibiHairOverBack(role) {
   else if (hs === 'lob') cE(3, 7, 34, 27, h, 1);
 }
 
+// The hands of a social emote (o.act from actPose, interact-logic.js) in the front and back view, from rest (u 0) to the gesture (u 1). The other
+// one is in front of or behind the body here, so a hand that reaches for it goes forward and out to the right, where it shows from either side.
+function chibiActHands(act) {
+  const L = [8.5, 47], R = [31.5, 47], u = act.u, w = act.w;
+  const to = (from, x, y) => [from[0] + (x - from[0]) * u, from[1] + (y - from[1]) * u];
+  let lh = L, rh = R, held = null;
+  if (act.kind === 'wave') rh = to(R, 34 + 2.5 * w, 17);
+  else if (act.kind === 'five') rh = to(R, 31, 14);
+  else if (act.kind === 'cheer') { lh = to(L, 7, 16 - 3 * w); rh = to(R, 33, 16 - 3 * w); }
+  else if (act.kind === 'hug') { lh = to(L, 15, 39); rh = to(R, 25, 39); }
+  else if (act.kind === 'hold') rh = to(R, 34, 41);
+  else if (act.kind === 'give' || act.kind === 'take') held = rh = to(R, 33, 38);
+  else if (act.kind === 'sip') held = rh = to(R, 29 - 3 * w, 46 - 14 * w); // as the coffee of the lounge: up to the mouth and down
+  else if (act.kind === 'smell') held = rh = to(R, 30 - 5 * w, 38 - 7 * w);
+  return { lh, rh, mug: act.prop === 'mug' ? held : null, flower: act.prop === 'flower' ? held : null, sip: act.kind === 'sip' ? w : 0 };
+}
+
+// The same in the profile (facing right, the other one ahead): the near hand, and the far one for the gestures with both hands (null: as it was).
+function chibiActProfile(act) {
+  const u = act.u, w = act.w;
+  const to = (x, y) => [20 + (x - 20) * u, 46.5 + (y - 46.5) * u];
+  let near = to(20, 46.5), far = null, held = null;
+  if (act.kind === 'wave') near = to(26 + 2.5 * w, 18);
+  else if (act.kind === 'five') near = to(31, 21);
+  else if (act.kind === 'cheer') { near = to(23, 15 - 3 * w); far = to(17, 15 - 3 * w); }
+  else if (act.kind === 'hug') { near = to(32, 37); far = to(30, 35); }
+  else if (act.kind === 'hold') near = to(31, 43);
+  else if (act.kind === 'give' || act.kind === 'take') held = near = to(32, 38);
+  else if (act.kind === 'sip') held = near = to(28, 44 - 17 * w);
+  else if (act.kind === 'smell') held = near = to(32 - 2 * w, 38 - 8 * w);
+  return { near, far, mug: act.prop === 'mug' ? held : null, flower: act.prop === 'flower' ? held : null, sip: act.kind === 'sip' ? w : 0 };
+}
+
+// A flower held at the hand m (design units): the stem goes up from the hand to a pink bloom, a leaf on the side.
+function chibiFlower(m) {
+  const x = m[0] + 1, y = m[1] - 12;
+  ctx.strokeStyle = '#15803d'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(m[0], m[1] - 1); ctx.lineTo(x, y + 2); ctx.stroke();
+  cE(m[0] - 4, m[1] - 8, 4.5, 2.6, '#22c55e', 0.6);
+  for (let i = 0; i < 5; i++) { const ang = i / 5 * TAU - Math.PI / 2; cE(x + Math.cos(ang) * 2.4 - 2, y + Math.sin(ang) * 2.4 - 2, 4, 4, '#f472b6', 0.6); }
+  cE(x - 1.5, y - 1.5, 3, 3, '#facc15', 0.5);
+}
+
 // Where the hands are for an animation (front and back view). Rest: straight down beside the body, as in the design.
 function chibiHands(o, live, t, walkSw) {
+  if (o.act) return chibiActHands(o.act);
   let lh = [8.5, 47 + walkSw * 2], rh = [31.5, 47 - walkSw * 2], mug = null, sip = 0;
   if (o.anim === 'type') {
     const ty = live ? Math.floor(t / 140 + o.seed) % 2 : 0;
@@ -265,7 +309,9 @@ function chibiFrontBack(role, o, emo, live, t) {
   else if (role.outfit === 'dress') cR(10, 39, 20, 3, 1, c.dark);
   if (inFront(hands.lh)) chibiArm(8.5, 35, hands.lh[0], hands.lh[1], role.color, role.skin);
   if (inFront(hands.rh)) chibiArm(31.5, 35, hands.rh[0], hands.rh[1], role.color, role.skin);
-  if (hands.mug && !back) chibiMug(hands.mug, live, t, hands.sip, o.seed);
+  const shows = (h) => !!h && (!back || h[0] > 30 || h[0] < 10); // seen from behind, only what is held out beside the body shows
+  if (shows(hands.mug)) chibiMug(hands.mug, live, t, hands.sip, o.seed);
+  if (shows(hands.flower)) chibiFlower(hands.flower);
   if (bow) ctx.translate(0, 2.5 * bow); // the head dips on top of the foreshortening
   ctx.translate(0, nod);
   const talk = !back && !!o.speak && live && (emo === Emotion.NEUTRAL || emo === Emotion.FOCUSED) && Math.sin(t / 180 + o.seed) > 0.2;
@@ -331,8 +377,10 @@ function chibiProfile(role, o, emo, live, t) {
   // a bow (o.bow 0..2): the body above the hip leans forward about the hip, the legs stay
   const bowA = walk ? 0 : (o.bow || 0) * 0.2;
   const lean = () => { ctx.translate(0, by); if (bowA) { ctx.translate(20, CHIBI_SEAT); ctx.rotate(bowA); ctx.translate(-20, -CHIBI_SEAT); } };
+  const act = o.act ? chibiActProfile(o.act) : null; // a social emote (interact.js)
   // the far side: arm and leg, a little darker
-  ctx.save(); lean(); chibiArm(20, 34.5, 20 - 12 * Math.sin(-armA), 34.5 + 12 * Math.cos(armA), c.far, mix(role.skin, -0.08)); ctx.restore();
+  const farHand = act && act.far ? act.far : [20 - 12 * Math.sin(-armA), 34.5 + 12 * Math.cos(armA)];
+  ctx.save(); lean(); chibiArm(20, 34.5, farHand[0], farHand[1], c.far, mix(role.skin, -0.08)); ctx.restore();
   if (sit) seatedLeg(-2.5, c.farPants); else leg(-1.5, walk ? legA : 0.12, c.farPants);
   ctx.save(); lean();
   if (role.outfit === 'dress') cR(10, 39, 21, 13, 6, role.color, 1.2);
@@ -356,7 +404,11 @@ function chibiProfile(role, o, emo, live, t) {
   let hand = [20 - 12 * Math.sin(armA), 34.5 + 12 * Math.cos(armA)];
   if (sit) hand = o.anim === 'type' ? [29, 41 + (live && Math.floor(t / 140 + o.seed) % 2 ? 1.5 : 0)] : [25, 44];
   if (!walk && o.speak && live) { const g = Math.sin(t / 230 + o.seed) * 3; hand = [28 + g, 40 - Math.abs(g)]; }
-  ctx.save(); lean(); chibiArm(20, 34.5, hand[0], hand[1], role.color, role.skin); ctx.restore();
+  if (act) hand = act.near;
+  ctx.save(); lean(); chibiArm(20, 34.5, hand[0], hand[1], role.color, role.skin);
+  if (act && act.mug) chibiMug(act.mug, live, t, act.sip, o.seed);
+  if (act && act.flower) chibiFlower(act.flower);
+  ctx.restore();
   let top = -1 + by;
   if (bowA) top = CHIBI_SEAT + (top - CHIBI_SEAT) * Math.cos(bowA);
   return top;
