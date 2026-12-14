@@ -28,7 +28,7 @@ describe('alertKind', () => {
 describe('alertStep', () => {
   it('sets the title while waiting and clears it afterwards', () => {
     const st = fresh();
-    assert.equal(step(st, 0, { kind: 'approval', away: false, enabled: true }).title, '(!) Butuh approval');
+    assert.equal(step(st, 0, { kind: 'approval', away: false, enabled: true }).title, '(!) Needs approval');
     assert.equal(step(st, 1000, { kind: null, away: false, enabled: true }).title, null);
   });
 

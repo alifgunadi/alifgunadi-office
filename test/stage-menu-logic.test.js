@@ -38,11 +38,11 @@ describe('stageMenuPlan', () => {
 
 describe('stageMenuDisabled', () => {
   it('is off, with a reason, when the item would do nothing', () => {
-    assert.equal(call('stageMenuDisabled', 'all-lounge', [], true), 'Belum ada karyawan');
-    assert.equal(call('stageMenuDisabled', 'all-lounge', [c('b', 'working'), c('c', 'waiting')], true), 'Semua lagi kerja');
-    assert.equal(call('stageMenuDisabled', 'all-ceo', [c('guest:tamu', 'idle', false, true)], true), 'Belum ada karyawan');
-    assert.equal(call('stageMenuDisabled', 'all-back', [c('a', 'idle')], true), 'Belum ada yang disuruh');
-    assert.equal(call('stageMenuDisabled', 'main-ceo', [], false), 'Ruang CEO tidak ada');
+    assert.equal(call('stageMenuDisabled', 'all-lounge', [], true), 'No employees yet');
+    assert.equal(call('stageMenuDisabled', 'all-lounge', [c('b', 'working'), c('c', 'waiting')], true), 'Everyone is busy');
+    assert.equal(call('stageMenuDisabled', 'all-ceo', [c('guest:tamu', 'idle', false, true)], true), 'No employees yet');
+    assert.equal(call('stageMenuDisabled', 'all-back', [c('a', 'idle')], true), 'Nobody has been sent');
+    assert.equal(call('stageMenuDisabled', 'main-ceo', [], false), 'No CEO room');
   });
   it('is on when somebody can be reached', () => {
     assert.equal(call('stageMenuDisabled', 'all-lounge', [c('a', 'idle'), c('b', 'working')], true), '');
@@ -54,20 +54,20 @@ describe('stageMenuDisabled', () => {
     const items = JSON.parse(vm.runInContext('JSON.stringify(STAGE_MENU_ITEMS)', ctx));
     assert.deepEqual(items.map((i) => i.id), ['all-lounge', 'all-ceo', 'all-back', 'main-ceo']);
     for (const i of items) assert.ok(!i.order || vm.runInContext(`orderById(${JSON.stringify(i.order)})`, ctx), i.id);
-    assert.equal(call('stageMenuDisabled', 'zzz', [], true), 'Tidak dikenal');
+    assert.equal(call('stageMenuDisabled', 'zzz', [], true), 'Unknown');
   });
 });
 
 describe('stageMenuSummary', () => {
   it('says how many went and how many keep working', () => {
-    assert.equal(call('stageMenuSummary', 'lounge', { sent: 8, busy: 2, failed: 0 }), '8 karyawan ke pantry, 2 lagi kerja');
-    assert.equal(call('stageMenuSummary', 'ceo', { sent: 3, busy: 0, failed: 1 }), '3 karyawan ke ruang CEO, 1 tidak kebagian jalan');
-    assert.equal(call('stageMenuSummary', 'back', { sent: 4 }), '4 karyawan balik ke meja');
+    assert.equal(call('stageMenuSummary', 'lounge', { sent: 8, busy: 2, failed: 0 }), '8 employees sent to the pantry, 2 busy working');
+    assert.equal(call('stageMenuSummary', 'ceo', { sent: 3, busy: 0, failed: 1 }), '3 employees sent to the CEO room, 1 found no way');
+    assert.equal(call('stageMenuSummary', 'back', { sent: 4 }), '4 employees back to their desks');
   });
   it('says so when nobody could be reached, and ignores garbage numbers', () => {
-    assert.match(call('stageMenuSummary', 'lounge', { sent: 0, busy: 5, failed: 0 }), /Belum ada.*5 lagi kerja/);
-    assert.match(call('stageMenuSummary', 'back', { sent: 0 }), /Tidak ada/);
-    assert.equal(call('stageMenuSummary', 'lounge', { sent: -3, busy: 'x', failed: null }), 'Belum ada yang bisa dipanggil ke pantry');
+    assert.match(call('stageMenuSummary', 'lounge', { sent: 0, busy: 5, failed: 0 }), /Nobody.*5 busy working/);
+    assert.match(call('stageMenuSummary', 'back', { sent: 0 }), /Nobody/);
+    assert.equal(call('stageMenuSummary', 'lounge', { sent: -3, busy: 'x', failed: null }), 'Nobody could be called to the pantry');
     assert.doesNotThrow(() => call('stageMenuSummary', 'lounge', null));
   });
 });

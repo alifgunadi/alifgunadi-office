@@ -8,8 +8,8 @@
 // With no `a.man` the normal automatic behaviour (desk <-> lounge) applies. All of this is local to the page: the server does not know.
 
 const MAIN_ID = OfficeRoles.MAIN_DESK;
-const BLOCKED_TEXT = 'Area ini tidak bisa dilewati.';
-const NO_ROUTE_TEXT = 'Tidak ada jalan ke sana.';
+const BLOCKED_TEXT = 'This area cannot be walked through.';
+const NO_ROUTE_TEXT = 'There is no way to get there.';
 const TOAST_MS = 2200, FLASH_MS = 700;
 
 const toastEl = document.getElementById('toast');
@@ -90,7 +90,7 @@ function hitTest(cx, cy) {
   if (who) return { kind: 'agent', id: who.id, x: w[0], y: w[1] };
   let onFloor = null, onVolume = null;
   for (const p of layout.places) {
-    if ((deskMap.get(p.id) || {}).placeholder) continue; // the empty "Tamu" desk is no target: the click walks there
+    if ((deskMap.get(p.id) || {}).placeholder) continue; // the empty "Guest" desk is no target: the click walks there
     const r = deskFloorRegion(p);
     if (w[0] >= r[0] && w[0] <= r[2] && w[1] >= r[1] && w[1] <= r[3]) { if (!onFloor || deskDepth(p) > deskDepth(onFloor)) onFloor = p; }
     const b = deskScreenBox(p);
@@ -225,18 +225,18 @@ function finishWalk(a) {
   const t = m.target;
   if (t.kind === 'own') {
     a.man = null; a.s = 0; // seated: the normal behaviour takes over again (the chair slides back in)
-    announce('AlifGunadi kembali ke mejanya');
+    announce('AlifGunadi goes back to his desk');
     return;
   }
   if (t.kind === 'desk') {
     m.mode = 'conversing';
     m.facing = [0, -1]; // looks at the owner behind the desk
-    announce('AlifGunadi menghampiri ' + roleOf(t.id).label);
+    announce('AlifGunadi walks up to ' + roleOf(t.id).label);
   } else if (t.kind === 'agent') {
     m.mode = 'conversing';
     const o = agents.get(t.id), dx = o ? o.x - a.x : 0, dy = o ? o.y - a.y : 1;
     m.facing = Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy) || 1]; // looks at the character
-    announce('AlifGunadi menghampiri ' + roleOf(t.id).label);
+    announce('AlifGunadi walks up to ' + roleOf(t.id).label);
   } else {
     m.mode = 'standing';
   }
@@ -325,7 +325,7 @@ function drawHoverTip() {
   const p = layout.byId.get(hover.id);
   if (!p) return;
   const d = deskMap.get(hover.id) || {};
-  const text = hover.kind === 'own' ? 'Kembali ke meja CEO' : roleOf(hover.id).label + ' · ' + (d.status || 'idle');
+  const text = hover.kind === 'own' ? 'Back to the CEO desk' : roleOf(hover.id).label + ' · ' + (d.status || 'idle');
   const c = pj(p.x + CX * p.k, p.y + 90 * p.k, 74);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.font = '700 12px ' + FONT;

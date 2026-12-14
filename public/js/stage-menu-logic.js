@@ -6,19 +6,20 @@
 // rules of orders-logic.js (a desk that is working or waiting is never sent, so the picture never lies). Needs orders-logic.js (orderBlocked).
 
 const STAGE_MENU_ITEMS = [
-  { id: 'all-lounge', order: 'lounge', icon: '\u{1F6CB}', label: 'Panggil semua istirahat ke pantry' },
-  { id: 'all-ceo', order: 'ceo', icon: '\u{1F3E2}', label: 'Panggil semua ke ruang CEO' },
-  { id: 'all-back', order: 'back', icon: '\u{1FA91}', label: 'Semua balik ke meja' },
-  { id: 'main-ceo', order: '', icon: '\u{1F6B6}', label: 'Alif masuk ke ruang CEO' },
+  { id: 'all-lounge', order: 'lounge', icon: '\u{1F6CB}', label: 'Pantry break for everyone' },
+  { id: 'all-ceo', order: 'ceo', icon: '\u{1F3E2}', label: 'Call everyone to the CEO room' },
+  { id: 'all-back', order: 'back', icon: '\u{1FA91}', label: 'Everyone back to their desks' },
+  { id: 'main-ceo', order: '', icon: '\u{1F6B6}', label: 'Alif goes to the CEO room' },
 ];
 
 const STAGE_MENU_STAGGER_MS = 140;  // the answers above the characters start this much apart, so they do not all pop up in the same frame
 const STAGE_MENU_STAGGER_MAX = 8;   // ... for at most this many characters in a row
 
 const stageMenuCount = (n) => Math.max(0, Math.floor(Number(n) || 0));
+const stageMenuPeople = (n) => n + (n === 1 ? ' employee' : ' employees');
 
 // Who a bulk order reaches. cands: [{ id, status, ordered, placeholder }] (status = state of the desk, ordered = already away on an order,
-// placeholder = the "Tamu" stand-in, which is not a character). Returns { send: [id], busy, total }: busy = left alone because it has real work.
+// placeholder = the "Guest" stand-in, which is not a character). Returns { send: [id], busy, total }: busy = left alone because it has real work.
 function stageMenuPlan(orderId, cands) {
   const send = [];
   let busy = 0, total = 0;
@@ -34,22 +35,22 @@ function stageMenuPlan(orderId, cands) {
 // Why an item does nothing right now ('' when it works). hasCeo: the CEO room and his desk exist in this layout.
 function stageMenuDisabled(itemId, cands, hasCeo) {
   const item = STAGE_MENU_ITEMS.find((i) => i.id === itemId);
-  if (!item) return 'Tidak dikenal';
-  if (!item.order) return hasCeo ? '' : 'Ruang CEO tidak ada';
+  if (!item) return 'Unknown';
+  if (!item.order) return hasCeo ? '' : 'No CEO room';
   const plan = stageMenuPlan(item.order, cands);
-  if (plan.total === 0) return 'Belum ada karyawan';
+  if (plan.total === 0) return 'No employees yet';
   if (plan.send.length > 0) return '';
-  return item.order === 'back' ? 'Belum ada yang disuruh' : 'Semua lagi kerja';
+  return item.order === 'back' ? 'Nobody has been sent' : 'Everyone is busy';
 }
 
-// The line shown (toast, announcement, Obrolan tab) after a bulk order. r = { sent, busy, failed }.
+// The line shown (toast, announcement, Chat tab) after a bulk order. r = { sent, busy, failed }.
 function stageMenuSummary(orderId, r) {
   const sent = stageMenuCount(r && r.sent), busy = stageMenuCount(r && r.busy), failed = stageMenuCount(r && r.failed);
-  if (orderId === 'back') return sent ? sent + ' karyawan balik ke meja' : 'Tidak ada yang perlu disuruh balik';
-  const where = orderId === 'ceo' ? 'ke ruang CEO' : 'ke pantry';
-  const tail = (busy ? ', ' + busy + ' lagi kerja' : '') + (failed ? ', ' + failed + ' tidak kebagian jalan' : '');
-  if (!sent) return 'Belum ada yang bisa dipanggil ' + where + tail;
-  return sent + ' karyawan ' + where + tail;
+  if (orderId === 'back') return sent ? stageMenuPeople(sent) + ' back to their desks' : 'Nobody needs to go back';
+  const where = orderId === 'ceo' ? 'to the CEO room' : 'to the pantry';
+  const tail = (busy ? ', ' + busy + ' busy working' : '') + (failed ? ', ' + failed + ' found no way' : '');
+  if (!sent) return 'Nobody could be called ' + where + tail;
+  return stageMenuPeople(sent) + ' sent ' + where + tail;
 }
 
 // Delay (ms) before the i-th answer shows; none with reduced motion.

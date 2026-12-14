@@ -14,21 +14,21 @@ const outputText = new Map();    // id -> the last text fetched
 const taskListEl = document.getElementById('task-list');
 const tasksEmptyEl = document.getElementById('tasks-empty');
 const STATUS_BADGE = {
-  queued: ['Antre', 'queued'], running: ['Berjalan', 'running'], waiting_input: ['Butuh Input', 'waiting'],
-  done: ['Selesai', 'done'], failed: ['Gagal', 'failed'], cancelled: ['Dibatalkan', 'queued'], interrupted: ['Terputus', 'failed'],
+  queued: ['Queued', 'queued'], running: ['Running', 'running'], waiting_input: ['Needs input', 'waiting'],
+  done: ['Done', 'done'], failed: ['Failed', 'failed'], cancelled: ['Cancelled', 'queued'], interrupted: ['Interrupted', 'failed'],
 };
 const EMPTY_TEXT = {
-  all: 'Belum ada tugas aktif. Klik meja agent atau ketik @mention di bawah untuk mulai.',
-  active: 'Tidak ada tugas yang sedang berjalan.',
-  waiting: 'Tidak ada tugas yang menunggu.',
-  done: 'Belum ada tugas yang selesai.',
+  all: 'No active tasks yet.',
+  active: 'No task is running.',
+  waiting: 'No task is waiting.',
+  done: 'No finished tasks yet.',
 };
 
 function agoText(ms) {
   const s = Math.floor(ms / 1000);
-  if (s < 60) return 'baru saja';
+  if (s < 60) return 'just now';
   const m = Math.floor(s / 60);
-  return m < 60 ? m + ' menit lalu' : Math.floor(m / 60) + ' jam lalu';
+  return m < 60 ? m + ' min ago' : Math.floor(m / 60) + ' hr ago';
 }
 
 function taskButton(label, action, id, cls) {
@@ -65,7 +65,7 @@ function taskCard(t, now) {
   li.append(head, text);
   const meta = document.createElement('p');
   meta.className = 'task-meta';
-  if (t.status === 'queued') { const q = OfficeTasks.queuePosition(taskStore, t); meta.textContent = 'Posisi antrean: ' + q.place + ' dari ' + q.of; }
+  if (t.status === 'queued') { const q = OfficeTasks.queuePosition(taskStore, t); meta.textContent = 'Queue position: ' + q.place + ' of ' + q.of; }
   else if (OfficeTasks.FINISHED.includes(t.status)) meta.textContent = label + ' ' + agoText(now - t.finishedAt) + (t.error ? ' · ' + t.error : '');
   else meta.textContent = t.folder + ' · ' + t.runner;
   li.append(meta);
@@ -73,8 +73,8 @@ function taskCard(t, now) {
     const pre = document.createElement('pre');
     pre.className = 'task-output';
     pre.tabIndex = 0; // scrollable by keyboard
-    pre.setAttribute('aria-label', 'Output tugas');
-    pre.textContent = outputText.has(t.id) ? outputText.get(t.id) || '(belum ada output)' : 'Memuat…';
+    pre.setAttribute('aria-label', 'Task output');
+    pre.textContent = outputText.has(t.id) ? outputText.get(t.id) || '(no output yet)' : 'Loading…';
     li.append(pre);
   }
   const actions = document.createElement('div');
@@ -82,15 +82,15 @@ function taskCard(t, now) {
   if (confirmingCancel === t.id) {
     const ask = document.createElement('span');
     ask.className = 'ask';
-    ask.textContent = 'Batalkan tugas yang berjalan?';
-    actions.append(ask, taskButton('Tidak', 'keep', t.id, 'btn--secondary'), taskButton('Ya, batalkan', 'confirm-cancel', t.id, 'btn--danger'));
+    ask.textContent = 'Cancel the running task?';
+    actions.append(ask, taskButton('No', 'keep', t.id, 'btn--secondary'), taskButton('Yes, cancel', 'confirm-cancel', t.id, 'btn--danger'));
   } else if (t.status === 'waiting_input') {
-    actions.append(taskButton('Buka', 'open', t.id, 'btn--secondary'), taskButton('Jawab', 'answer', t.id, 'btn--primary'));
+    actions.append(taskButton('Open', 'open', t.id, 'btn--secondary'), taskButton('Answer', 'answer', t.id, 'btn--primary'));
   } else if (t.status === 'queued' || t.status === 'running') {
-    if (realMode() && t.status === 'running') actions.append(taskButton(openOutputs.has(t.id) ? 'Sembunyikan output' : 'Output', 'output', t.id, 'btn--secondary'));
-    actions.append(taskButton('Batal', 'cancel', t.id, 'btn--cancel'));
+    if (realMode() && t.status === 'running') actions.append(taskButton(openOutputs.has(t.id) ? 'Hide output' : 'Output', 'output', t.id, 'btn--secondary'));
+    actions.append(taskButton('Cancel', 'cancel', t.id, 'btn--cancel'));
   } else if (realMode()) {
-    actions.append(taskButton(openOutputs.has(t.id) ? 'Sembunyikan output' : 'Output', 'output', t.id, 'btn--secondary'));
+    actions.append(taskButton(openOutputs.has(t.id) ? 'Hide output' : 'Output', 'output', t.id, 'btn--secondary'));
   }
   if (actions.childElementCount) li.append(actions);
   // the desk of a task is highlighted on the floor while the card is pointed at or focused, and the other way round is the desk tooltip
@@ -136,8 +136,8 @@ function tasksChanged() {
 async function fetchOutput(id) {
   try {
     const res = await fetch('/tasks/' + encodeURIComponent(id) + '/output', { cache: 'no-store' });
-    outputText.set(id, res.ok ? await res.text() : '(output tidak tersedia)');
-  } catch { outputText.set(id, '(server tidak terjangkau)'); }
+    outputText.set(id, res.ok ? await res.text() : '(output not available)');
+  } catch { outputText.set(id, '(server not reachable)'); }
   renderTasks(false);
 }
 
@@ -152,8 +152,8 @@ function refreshOpenOutputs(before) {
 async function cancelReal(t) {
   const r = await api('POST', '/tasks/' + encodeURIComponent(t.id) + '/cancel');
   if (r.status === 401) leaveRealMode();
-  else if (r.status === 200) announce('Tugas untuk ' + roleOf(t.deskId).label + ' dibatalkan'); // the card itself changes when the server reports it
-  else announce('Tugas tidak bisa dibatalkan');
+  else if (r.status === 200) announce('Task for ' + roleOf(t.deskId).label + ' cancelled'); // the card itself changes when the server reports it
+  else announce('The task could not be cancelled');
 }
 
 taskListEl.addEventListener('click', (e) => {
@@ -170,14 +170,14 @@ taskListEl.addEventListener('click', (e) => {
   }
   switch (b.dataset.action) {
     case 'cancel':
-      if (t.status === 'queued') { OfficeTasks.cancel(taskStore, id, Date.now()); announce('Tugas untuk ' + roleOf(t.deskId).label + ' dibatalkan'); }
+      if (t.status === 'queued') { OfficeTasks.cancel(taskStore, id, Date.now()); announce('Task for ' + roleOf(t.deskId).label + ' cancelled'); }
       else confirmingCancel = id; // a running task asks first
       break;
     case 'keep': confirmingCancel = null; break;
     case 'confirm-cancel':
       confirmingCancel = null;
       OfficeTasks.cancel(taskStore, id, Date.now());
-      announce('Tugas untuk ' + roleOf(t.deskId).label + ' dibatalkan');
+      announce('Task for ' + roleOf(t.deskId).label + ' cancelled');
       break;
     case 'open': commandForDesk(t.deskId); break;
     default: break;
@@ -191,7 +191,7 @@ for (const chip of document.querySelectorAll('.filters .chip')) {
 
 // The clock of the simulated runner: every half second tasks move on, and the desks follow.
 let outputTick = 0;
-const STATUS_ANNOUNCE = { done: 'selesai mengerjakan tugasnya', waiting_input: 'butuh input dari Anda' };
+const STATUS_ANNOUNCE = { done: 'finished its task', waiting_input: 'needs your input' };
 setInterval(() => {
   if (document.hidden || !taskStore.tasks.length) return;
   const changed = realMode() ? [] : OfficeTasks.step(taskStore, Date.now()); // the clock is the simulation's; a real task ends when the server says so

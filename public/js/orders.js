@@ -1,7 +1,7 @@
 'use strict';
 
 // ---------- orders: send a character to the lounge or the CEO room, ask it to follow, send it back ----------
-// The buttons are in the agent card ("Suruh"). Rules and texts: orders-logic.js. A character under an order is moved by updateOrdered (called
+// The buttons are in the agent card ("Order"). Rules and texts: orders-logic.js. A character under an order is moved by updateOrdered (called
 // from updateAgents) and uses the same record as AlifGunadi under manual control, a.man: { mode: 'walking' | 'standing' | 'following' | 'returning',
 // path, d, dist, moving, target: { kind, x, y }, facing, until, ... }. Sent to the lounge from its desk it uses the ordinary lounge route
 // instead (a.order, see updateAgents): it sits on the sofa like the others. Everything is local to the page. Needs control.js, interact.js, agents.js.
@@ -42,12 +42,12 @@ function orderTo(id, orderId) {
   if (ok === 'refused') return false; // it showed its own reason
   if (!ok) { showToast(NO_ROUTE_TEXT); return false; }
   const text = orderReply(orderId, ++orderCount);
-  logChat(MAIN_ID, id, 'order', ord.icon + ' ' + ord.label); // Obrolan tab (chatlog.js)
+  logChat(MAIN_ID, id, 'order', ord.icon + ' ' + ord.label); // Chat tab (chatlog.js)
   logChat(id, MAIN_ID, 'reply', text);
   noteRelation(id, 'order', orderId); // the order was accepted: relationship points (relation.js)
   emotes.set(MAIN_ID, { icon: ord.icon, text: '', t0: now, ttl: 1800 });
   emotes.set(id, { icon: ord.icon, text, t0: now + (reduced ? 0 : 400), ttl: EMOTE_MS });
-  announce('AlifGunadi menyuruh ' + roleOf(id).label + ': ' + ord.label);
+  announce('AlifGunadi tells ' + roleOf(id).label + ': ' + ord.label);
   requestRender();
   setTimeout(requestRender, EMOTE_MS + 500);
   return true;
@@ -96,7 +96,7 @@ function orderCeo(a, now) {
 function orderFollow(a, now) {
   let n = 0;
   for (const o of agents.values()) if (o !== a && o.man && o.man.mode === 'following') n++;
-  if (n >= MAX_FOLLOWERS) { showToast('Maksimal ' + MAX_FOLLOWERS + ' yang bisa ikut'); return 'refused'; }
+  if (n >= MAX_FOLLOWERS) { showToast('At most ' + MAX_FOLLOWERS + ' can follow'); return 'refused'; }
   a.order = null;
   const m = beginOrdered(a, now);
   m.mode = 'following'; m.path = null; m.moving = false; m.target = { kind: 'follow', x: a.x, y: a.y }; m.until = now + ORDER_FOLLOW_MS; m.goal = null; m.nextPlan = 0;
@@ -137,7 +137,7 @@ function orderArrived(a, now) {
   m.d = m.path.total; m.moving = false; m.path = null;
   if (m.mode === 'returning') {
     a.man = null; a.s = 0; // seated: the normal behaviour takes over again
-    announce(roleOf(a.id).label + ' kembali ke mejanya');
+    announce(roleOf(a.id).label + ' goes back to their desk');
     return;
   }
   m.mode = 'standing';

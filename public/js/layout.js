@@ -466,7 +466,7 @@ function drawPlant(x, y, r) {
 }
 function addPlant(L, x, y, r) { addItem(L, x - 9, y - 9, x + 9, y + 9, () => drawPlant(x, y, r)); }
 
-// The Lobby: the receptionist's desk (the ordinary desk drawing, plaque "Resepsionis"; she is drawn by reception.js), a bench on each side of the
+// The Lobby: the receptionist's desk (the ordinary desk drawing, plaque "Receptionist"; she is drawn by reception.js), a bench on each side of the
 // way in from the Guests room, a rug and plants. Every solid piece is an obstacle for the walkers like any other item.
 function addLobby(L) {
   const z = L.lobby.z, X = z.x, Y = z.y;
@@ -626,7 +626,7 @@ function addDesk(L, p) {
   const frame = (draw) => () => {
     const o = pj(seat[0], seat[1], seat[2]);
     ctx.save();
-    if ((deskMap.get(id) || {}).placeholder) ctx.globalAlpha *= 0.5; // the empty "Tamu" desk of the design: faded, nobody there
+    if ((deskMap.get(id) || {}).placeholder) ctx.globalAlpha *= 0.5; // the empty "Guest" desk of the design: faded, nobody there
     ctx.translate(o[0], o[1]); ctx.scale(s, s); ctx.translate(-STATION_SEAT[0], -STATION_SEAT[1]);
     draw();
     ctx.restore();

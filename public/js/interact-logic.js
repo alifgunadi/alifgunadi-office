@@ -17,112 +17,112 @@ const WAKE_MS = 120000;              // ...and stays awake (no sleepy face, no z
 const BOW_MS = 2200;                 // how long one bow lasts: stand up from the desk, bow (down in two steps, held, up), stand a moment, sit down again
 
 const INTERACT_EMOTES = [
-  { id: 'wave', label: 'Sapa', icon: '👋' },
+  { id: 'wave', label: 'Wave', icon: '👋' },
   { id: 'highfive', label: 'High-five', icon: '✋' },
-  { id: 'coffee', label: 'Kasih kopi', icon: '☕' },
-  { id: 'cheer', label: 'Semangatin', icon: '💪' },
-  { id: 'hug', label: 'Peluk', icon: '🤗' },
-  { id: 'holdhands', label: 'Gandeng tangan', icon: '🤝' },
-  { id: 'coffeetogether', label: 'Ngopi bareng', icon: '☕' },
-  { id: 'flower', label: 'Kasih bunga', icon: '🌸' },
+  { id: 'coffee', label: 'Give coffee', icon: '☕' },
+  { id: 'cheer', label: 'Cheer on', icon: '💪' },
+  { id: 'hug', label: 'Hug', icon: '🤗' },
+  { id: 'holdhands', label: 'Hold hands', icon: '🤝' },
+  { id: 'coffeetogether', label: 'Coffee together', icon: '☕' },
+  { id: 'flower', label: 'Give a flower', icon: '🌸' },
 ];
 const INTERACT_TOPICS = [
-  { id: 'ask-work', label: 'Lagi ngapain?', icon: '💬' },
-  { id: 'ask-tired', label: 'Capek nggak?', icon: '😅' },
-  { id: 'ask-lunch', label: 'Makan yuk', icon: '🍜' },
+  { id: 'ask-work', label: 'What are you up to?', icon: '💬' },
+  { id: 'ask-tired', label: 'Tired?', icon: '😅' },
+  { id: 'ask-lunch', label: "Let's eat", icon: '🍜' },
 ];
 
 // What each role is busy with when it is asked (a role that is not listed, a guest, uses "default").
 const INTERACT_WORK = {
-  'product-manager': 'Rapihin requirement',
-  'lead-business-analyst': 'Bedah business rule',
-  'lead-solution-engineer': 'Mikirin desain solusi',
-  'lead-ux': 'Ngerapihin alur user',
-  'lead-system-analyst': 'Nulis spek sistem',
-  'lead-software-engineer': 'Ngoding fitur',
-  'lead-ui': 'Nyusun komponen UI',
-  'lead-qa': 'Nyari bug di edge case',
-  'lead-security': 'Ngecek celah keamanan',
-  'lead-dba': 'Ngoptimasi query',
-  'lead-devops': 'Ngurus pipeline',
-  default: 'Lagi ngerjain tugas',
+  'product-manager': 'Tidying up requirements',
+  'lead-business-analyst': 'Dissecting business rules',
+  'lead-solution-engineer': 'Thinking up a solution design',
+  'lead-ux': 'Smoothing out user flows',
+  'lead-system-analyst': 'Writing the system spec',
+  'lead-software-engineer': 'Coding a feature',
+  'lead-ui': 'Building UI components',
+  'lead-qa': 'Hunting bugs in edge cases',
+  'lead-security': 'Checking for security holes',
+  'lead-dba': 'Optimizing queries',
+  'lead-devops': 'Looking after the pipeline',
+  default: 'Working on a task',
 };
 
 // Answers per action and per state of the desk (working, waiting, done; anything else counts as idle). Every line fits a bubble (32 characters).
 const INTERACT_REPLIES = {
   wave: {
-    working: ['Hai! Lagi fokus nih', 'Halo, bentar ya', 'Yo! Lagi sibuk'],
-    waiting: ['Hai! Nunggu input nih', 'Halo, nungguin lo'],
-    idle: ['Halo bos!', 'Hai! Santai nih', 'Yo, sini sini'],
-    done: ['Hai! Baru kelar nih', 'Halo, tugas beres'],
+    working: ['Hi! Deep in focus here', 'Hey, one sec', 'Yo! Bit busy'],
+    waiting: ['Hi! Waiting for input', 'Hey, waiting on you'],
+    idle: ['Hey boss!', 'Hi! Just chilling', 'Yo, come on over'],
+    done: ['Hi! Just wrapped up', 'Hey, task done'],
   },
   highfive: {
-    working: ['Tos! Lanjut kerja ya', 'Tos! Gas terus'],
-    waiting: ['Tos! Sambil nunggu'],
-    idle: ['Tos!', 'Yeay, tos!', 'Mantap, tos!'],
-    done: ['Tos! Udah kelar nih'],
+    working: ['High-five! Back to work', 'High-five! Full speed'],
+    waiting: ['High-five! While I wait'],
+    idle: ['High-five!', 'Yay, high-five!', 'Nice, high-five!'],
+    done: ['High-five! All done'],
   },
   coffee: {
-    working: ['Wah makasih, pas banget', 'Kopi! Lanjut ngebut'],
-    waiting: ['Makasih! Sambil nunggu'],
-    idle: ['Asik, kopi gratis', 'Makasih bos!'],
-    done: ['Pas habis kelar, makasih'],
+    working: ['Oh thanks, perfect timing', 'Coffee! Speeding up'],
+    waiting: ['Thanks! While I wait'],
+    idle: ['Sweet, free coffee', 'Thanks boss!'],
+    done: ['Just finished, thanks'],
   },
   cheer: {
-    working: ['Siap, semangat!', 'Gas terus!'],
-    waiting: ['Makasih, sabar nunggu'],
-    idle: ['Siap, abis ini gas', 'Thanks, siap!'],
-    done: ['Thanks, udah kelar kok!'],
+    working: ["On it, let's go!", 'Full steam ahead!'],
+    waiting: ['Thanks, waiting patiently'],
+    idle: ['Ready, going hard next', 'Thanks, ready!'],
+    done: ['Thanks, already done!'],
   },
   hug: {
-    working: ['Aww, makasih! Lanjut ya', 'Hehe, peluk dulu'],
-    waiting: ['Aww, makasih bos'],
-    idle: ['Aww, makasih!', 'Peluk balik, hehe'],
-    done: ['Aww, abis kelar dipeluk'],
+    working: ['Aww, thanks! Back to it', 'Hehe, quick hug first'],
+    waiting: ['Aww, thanks boss'],
+    idle: ['Aww, thanks!', 'Hugging back, hehe'],
+    done: ['Aww, a hug after finishing'],
   },
   holdhands: {
-    working: ['Hehe, bentar ya, kerja dulu', 'Ayo jalan bareng nanti'],
-    waiting: ['Ayo, sambil nunggu'],
-    idle: ['Ayo jalan bareng!', 'Hehe, gas gandengan'],
-    done: ['Ayo, udah kelar kok'],
+    working: ['Hehe, one sec, work first', "Let's walk together later"],
+    waiting: ['Sure, while I wait'],
+    idle: ["Let's walk together!", "Hehe, let's go hand in hand"],
+    done: ["Sure, I'm done anyway"],
   },
   coffeetogether: {
-    working: ['Ngopi bentar, abis ini lanjut', 'Boleh, ngopi dulu'],
-    waiting: ['Ayo ngopi, sambil nunggu'],
-    idle: ['Ayo ngopi bareng!', 'Gas, ngopi santai'],
-    done: ['Ayo ngopi, udah kelar'],
+    working: ['Quick coffee, then back to it', 'Sure, coffee first'],
+    waiting: ['Coffee while I wait? Sure'],
+    idle: ["Let's grab a coffee!", 'Yes, a chill coffee'],
+    done: ["Coffee time, I'm done"],
   },
   flower: {
-    working: ['Wah bunga! Makasih ya', 'Cantik banget, makasih'],
-    waiting: ['Bunga! Makasih ya'],
-    idle: ['Wah bunga, makasih!', 'Aww, suka banget'],
-    done: ['Bunga! Hadiah abis kelar'],
+    working: ['Flowers! Thank you', 'So pretty, thanks'],
+    waiting: ['Flowers! Thanks a lot'],
+    idle: ['Oh flowers, thanks!', 'Aww, I love them'],
+    done: ['Flowers for finishing!'],
   },
   'ask-work': {
-    waiting: ['Nunggu input dari lo nih'],
-    idle: ['Lagi santai, belum ada tugas', 'Belum ada kerjaan nih'],
-    done: ['Baru beres satu tugas'],
+    waiting: ['Waiting on your input'],
+    idle: ['Just chilling, no tasks yet', 'Nothing to do yet'],
+    done: ['Just finished a task'],
   },
   'ask-tired': {
-    working: ['Lumayan, tapi masih kuat', 'Capek dikit, gas lagi'],
-    waiting: ['Nggak, cuma nunggu aja'],
-    idle: ['Santai kok, nggak capek', 'Seger, habis istirahat'],
-    done: ['Capek tapi puas, udah kelar'],
+    working: ['A bit, but still going', 'Little tired, pushing on'],
+    waiting: ['Nope, just waiting'],
+    idle: ['All good, not tired', 'Fresh after a break'],
+    done: ['Tired but happy, all done'],
   },
   'ask-lunch': {
-    working: ['Nanti ya, lagi nanggung', 'Habis ini deh'],
-    waiting: ['Boleh, sambil nunggu!'],
-    idle: ['Ayo! Gue ikut', 'Gas, laper nih'],
-    done: ['Ayo, habis kelar enak makan'],
+    working: ["Later, I'm mid-task", 'After this one'],
+    waiting: ['Sure, while I wait!'],
+    idle: ["Let's go! I'm in", "Yes, I'm starving"],
+    done: ['Sure, food after a job done'],
   },
 };
 
-// Warmer lines from somebody who knows him (relation-logic.js tier 1 Kenal, 2 Akrab, 3 Sahabat); used for the social emotes, every other answer. Every line fits a bubble (32 characters).
+// Warmer lines from somebody who knows him (relation-logic.js tier 1 Acquaintance, 2 Close, 3 Best friend); used for the social emotes, every other answer. Every line fits a bubble (32 characters).
 const INTERACT_WARM = [
   [],
-  ['Hai lagi, senang deh', 'Halo lagi, bos!'],
-  ['Wah, kangen nih!', 'Seneng banget ketemu lo', 'Sering mampir ya, hehe'],
-  ['Sahabat sejati, makasih!', 'Lo emang yang terbaik', 'Duh, bikin hari gue, bos'],
+  ['Hi again, good to see you', 'Hey again, boss!'],
+  ['Oh, I missed you!', 'So glad to see you', 'Drop by more often, hehe'],
+  ['Best friends, thank you!', "You're the best", 'You made my day, boss'],
 ];
 
 function interactActionById(id) {
@@ -141,7 +141,7 @@ function interactReply(actionId, roleId, status, n, tierIdx) {
   const k = Math.abs(Math.floor(Number(n) || 0));
   if (warm.length && k % 2 === 1 && INTERACT_EMOTES.some((x) => x.id === actionId)) return warm[k % warm.length];
   const g = interactGroup(status);
-  if (actionId === 'ask-work' && g === 'working') return (INTERACT_WORK[roleId] || INTERACT_WORK.default) + ' nih';
+  if (actionId === 'ask-work' && g === 'working') return INTERACT_WORK[roleId] || INTERACT_WORK.default;
   const by = INTERACT_REPLIES[actionId] || {};
   const pool = by[g] || by.idle || [];
   if (!pool.length) return '';

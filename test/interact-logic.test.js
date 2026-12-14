@@ -24,7 +24,7 @@ describe('interactReply', () => {
   });
   it('says what the role is busy with when it is working and is asked', () => {
     assert.match(reply('ask-work', 'lead-qa', 'working', 0), /bug/i);
-    assert.match(reply('ask-work', 'some-guest', 'working', 0), /tugas/i);
+    assert.match(reply('ask-work', 'some-guest', 'working', 0), /task/i);
     assert.notEqual(reply('ask-work', 'lead-qa', 'idle', 0), reply('ask-work', 'lead-qa', 'working', 0));
   });
   it('rotates through the lines and never throws on odd input', () => {

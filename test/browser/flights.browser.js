@@ -1,5 +1,5 @@
 'use strict';
-// Paper planes between desks and the "Hari ini" line.
+// Paper planes between desks and the "Today" line.
 
 const assert = require('node:assert/strict');
 const val = (page, expr) => page.evaluate(expr);
@@ -22,7 +22,7 @@ module.exports = [
     async run(page) {
       await page.post({ hook_event_name: 'UserPromptSubmit', session_id: 's-td' });
       await page.waitFor(`!document.getElementById('today').hidden`, 5000);
-      assert.match(await val(page, `document.getElementById('today').textContent`), /^Hari ini: \d+ aktivitas, \d+ gagal, \d+ agent aktif$/);
+      assert.match(await val(page, `document.getElementById('today').textContent`), /^Today: \d+ activit(y|ies), \d+ failed, \d+ active agents?$/);
       await page.post({ hook_event_name: 'SessionEnd', session_id: 's-td' });
     },
   },

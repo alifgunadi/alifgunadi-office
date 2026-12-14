@@ -18,8 +18,8 @@ module.exports = [
         walls: [...document.querySelectorAll('#camera-walls [role=radio]')].map(b => b.textContent + ':' + b.getAttribute('aria-checked')),
         group: document.getElementById('camera').getAttribute('aria-label'), range: document.getElementById('cam-zoom').getAttribute('aria-valuetext') })`));
       assert.deepEqual([r.zoom, r.card], [40, 216]);
-      assert.deepEqual(r.walls, ['Naik:false', 'Potong:true', 'Turun:false']);
-      assert.equal(r.group, 'Kamera');
+      assert.deepEqual(r.walls, ['Up:false', 'Cut:true', 'Down:false']);
+      assert.equal(r.group, 'Camera');
       assert.equal(r.range, '100%');
     },
   },
@@ -83,7 +83,7 @@ module.exports = [
       await click(page, 'camera-min');
       await page.sleep(350); // the fold is animated (app.css)
       let s = await b();
-      assert.deepEqual([s.exp, s.label, s.bodyHidden], ['false', 'Buka kamera', true]);
+      assert.deepEqual([s.exp, s.label, s.bodyHidden], ['false', 'Open camera', true]);
       assert.ok(s.w <= 190, 'chip is the 190px chip of the design: ' + s.w);
       await val(page, `document.body.focus()`);
       await page.key('+', { text: '+' });
@@ -92,7 +92,7 @@ module.exports = [
       await click(page, 'camera-min');
       await page.sleep(350);
       s = await b();
-      assert.deepEqual([s.exp, s.label, s.bodyHidden], ['true', 'Minimalkan kamera', false]);
+      assert.deepEqual([s.exp, s.label, s.bodyHidden], ['true', 'Minimize camera', false]);
     },
   },
   {

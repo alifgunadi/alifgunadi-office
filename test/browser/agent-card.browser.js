@@ -27,7 +27,7 @@ module.exports = [
       assert.ok(Number(await val(page, `document.querySelectorAll('.agent-row.is-open .agent-card-log li').length`)) >= 1);
       assert.equal(await val(page, `!!document.querySelector('.agent-row #agent-card-actions')`), false, 'the actions are not in the list');
       await val(page, `document.querySelector('.agent-row.is-open .agent-row-go').click(); true`);
-      assert.equal(await val(page, `document.getElementById('agent-pop').contains(document.activeElement)`), true, '"Buka interaksi" takes the focus into the pop-up');
+      assert.equal(await val(page, `document.getElementById('agent-pop').contains(document.activeElement)`), true, '"Open interaction" takes the focus into the pop-up');
       await val(page, `document.getElementById('agent-pop-close').click(); true`);
       assert.equal(await val(page, `document.getElementById('agent-pop').hidden`), true);
       assert.equal(await val(page, `!!document.querySelector('.agent-row.is-open')`), false);

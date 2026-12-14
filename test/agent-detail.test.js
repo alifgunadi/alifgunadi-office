@@ -14,10 +14,10 @@ const ago = (ms) => { ctx.__ms = ms; return vm.runInContext('agoText(__ms)', ctx
 
 describe('agoText', () => {
   it('says it in seconds, minutes and hours, and nothing for a bad value', () => {
-    assert.equal(ago(1000), 'baru saja');
-    assert.equal(ago(12000), '12 dtk');
-    assert.equal(ago(5 * 60000 + 3000), '5 mnt');
-    assert.equal(ago(2 * 3600000), '2 jam');
+    assert.equal(ago(1000), 'just now');
+    assert.equal(ago(12000), '12 sec');
+    assert.equal(ago(5 * 60000 + 3000), '5 min');
+    assert.equal(ago(2 * 3600000), '2 hr');
     assert.equal(ago(-5), '');
     assert.equal(ago(NaN), '');
   });
@@ -35,8 +35,8 @@ describe('agentDetail', () => {
   it('keeps only this agent, newest first, with how long ago and the counts', () => {
     const d = detail(log, { status: 'done', updatedAt: now - 10000 }, 'lead-qa', now);
     assert.deepEqual(Array.from(d.recent, (e) => e.text), ['task finished', 'Bash failed', 'Read a.js']);
-    assert.equal(d.recent[0].ago, '10 dtk');
-    assert.equal(d.since, '10 dtk');
+    assert.equal(d.recent[0].ago, '10 sec');
+    assert.equal(d.since, '10 sec');
     assert.equal(d.counts.total, 3);
     assert.equal(d.counts.failures, 1);
     assert.equal(d.counts.finished, 1);

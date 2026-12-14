@@ -24,7 +24,7 @@ function replayNext() {
   replayTimer = 0;
   if (!replayActive) return;
   if (replayIdx + 1 >= replayEntries.length) {
-    replayShow('Replay selesai');
+    replayShow('Replay finished');
     replayTimer = setTimeout(stopReplay, 2500);
     return;
   }
@@ -36,7 +36,7 @@ function replayNext() {
 function startReplay() {
   if (replayActive) return;
   const log = serverState && Array.isArray(serverState.log) ? serverState.log.filter(Boolean) : [];
-  if (log.length < 2) { showToast('Belum ada aktivitas untuk diputar ulang.'); return; }
+  if (log.length < 2) { showToast('No activity to replay yet.'); return; }
   replayLive = serverState;
   replayEntries = log;
   replayIdx = 0;

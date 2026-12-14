@@ -125,7 +125,7 @@ function rebuildDesks() {
     updateChrome(desks);
     updateAlert(desks);
     updateAgentCard();
-    if (typeof updateAttention === 'function') updateAttention(desks); // the "Butuh perhatian" strip (attention.js)
+    if (typeof updateAttention === 'function') updateAttention(desks); // the "Needs attention" strip (attention.js)
     if (!desks.length) { ariaKey = ''; canvas.setAttribute('aria-label', 'Office floorplan. No agents yet.'); }
     dirty = true;
   } catch (err) {
@@ -149,7 +149,7 @@ function connect() {
   source.onerror = () => {
     if (!restarting && !halted) {
       setStatus('disconnected', false); // the pill of the design; the toast says it tries again
-      if (typeof showToast === 'function') showToast('Terputus, mencoba lagi…');
+      if (typeof showToast === 'function') showToast('Disconnected, retrying…');
     }
     setButtons(false);
     if (source && source.readyState === EventSource.CLOSED && !halted && !retryTimer) {

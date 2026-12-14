@@ -18,7 +18,7 @@ const fresh = () => run('S = relationNew()');
 describe('tiers and levels', () => {
   it('switches tier at 20, 80 and 200 points', () => {
     const at = (p) => run(`RELATION_TIERS[relationTier(${p})].label`);
-    assert.deepEqual([0, 19, 20, 79, 80, 199, 200, 5000].map(at), ['Asing', 'Asing', 'Kenal', 'Kenal', 'Akrab', 'Akrab', 'Sahabat', 'Sahabat']);
+    assert.deepEqual([0, 19, 20, 79, 80, 199, 200, 5000].map(at), ['Stranger', 'Stranger', 'Acquaintance', 'Acquaintance', 'Close', 'Close', 'Best friend', 'Best friend']);
     assert.equal(run('relationTier(-5)'), 0);
     assert.equal(run('relationTier(NaN)'), 0);
   });

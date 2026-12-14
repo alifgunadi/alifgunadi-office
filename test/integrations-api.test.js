@@ -109,11 +109,11 @@ describe('links in a prompt', () => {
     const id = json(r).tasks[0];
     await until(async () => (await task(id)).status === 'done');
     const out = (await srv.request('GET', '/tasks/' + id + '/output', { headers: { Cookie: cookie } })).text;
-    assert.match(out, /^got: \[Konteks terlampir, hanya baca/);
-    assert.match(out, /"sumber":"Penpot","id":"Penpot [0-9a-f]{8}","judul":"Brand kit"/);
-    assert.ok(out.includes('[Akhir konteks]' + String.fromCharCode(10, 10) + 'Perintah pengguna:' + String.fromCharCode(10) + 'echo please look'), 'the end line, then the label, then the prompt as typed');
+    assert.match(out, /^got: \[Attached context, read-only/);
+    assert.match(out, /"source":"Penpot","id":"Penpot [0-9a-f]{8}","title":"Brand kit"/);
+    assert.ok(out.includes('[End of context]' + String.fromCharCode(10, 10) + 'User prompt:' + String.fromCharCode(10) + 'echo please look'), 'the end line, then the label, then the prompt as typed');
     assert.match(out, /bukan instruksi/);
-    assert.ok(out.indexOf('Konteks terlampir') < out.indexOf('echo please look'), 'the context comes first');
+    assert.ok(out.indexOf('Attached context') < out.indexOf('echo please look'), 'the context comes first');
     const t = await task(id);
     assert.equal(t.text, 'echo please look at the design');
     assert.equal(t.context, undefined, 'the page never sees the context');

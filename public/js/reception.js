@@ -64,8 +64,8 @@ function openReceptionCard(fromKeyboard) {
   const wasOpen = receptionCardOpen();
   if (!wasOpen) {
     const says = document.getElementById('reception-card-says');
-    if (says && !says.textContent) says.textContent = 'Selamat datang! Silakan tanya apa saja soal kantor.';
-    if (typeof announce === 'function') announce('Resepsionis dibuka');
+    if (says && !says.textContent) says.textContent = 'Welcome! Ask me anything about the office.';
+    if (typeof announce === 'function') announce('Receptionist opened');
   }
   openCharPop(receptionCardEl, () => reception.hitR, !!fromKeyboard);
 }
@@ -85,8 +85,8 @@ function receptionSay(ans, now) {
   reception.talkUntil = now + RECEPTION_SAY_MS * 0.6;
   const says = document.getElementById('reception-card-says');
   if (says) says.textContent = ans.text;
-  logChat(RECEPTION_ID, MAIN_ID, 'reply', ans.text); // Obrolan tab (chatlog.js)
-  if (typeof announce === 'function') announce('Resepsionis: ' + ans.text);
+  logChat(RECEPTION_ID, MAIN_ID, 'reply', ans.text); // Chat tab (chatlog.js)
+  if (typeof announce === 'function') announce('Receptionist: ' + ans.text);
   requestRender();
   setTimeout(requestRender, RECEPTION_SAY_MS + 80); // clears it when nothing else is redrawing (reduced motion)
 }
@@ -97,7 +97,7 @@ function askReception(actionId) {
   const now = performance.now();
   if (!receptionReady(reception.last, now)) return false;
   reception.last = now;
-  logChat(MAIN_ID, RECEPTION_ID, 'question', receptionActionById(actionId).label); // Obrolan tab (chatlog.js)
+  logChat(MAIN_ID, RECEPTION_ID, 'question', receptionActionById(actionId).label); // Chat tab (chatlog.js)
   receptionSay(receptionAnswer(actionId, receptionInfo(), ++reception.count), now);
   return true;
 }
@@ -131,7 +131,7 @@ if (receptionCardEl) {
   document.getElementById('reception-card-close').addEventListener('click', closeReceptionCard);
   receptionCardEl.addEventListener('click', (e) => {
     const b = e.target.closest ? e.target.closest('button[data-ask]') : null;
-    if (b && !b.disabled && askReception(b.dataset.ask)) closeReceptionCard(); // her bubble stays uncovered; the whole answer is in the Obrolan tab
+    if (b && !b.disabled && askReception(b.dataset.ask)) closeReceptionCard(); // her bubble stays uncovered; the whole answer is in the Chat tab
   });
   const chips = document.getElementById('reception-card-chips');
   for (const x of RECEPTION_ACTIONS) {
@@ -144,7 +144,7 @@ if (receptionCardEl) {
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && receptionCardOpen() && !isTypingTarget(document.activeElement)) closeReceptionCard(); });
   // a keyboard way in: she is the last item of the list for screen readers
   const li = document.createElement('li');
-  li.tabIndex = 0; li.textContent = 'Resepsionis: Lobby';
+  li.tabIndex = 0; li.textContent = 'Receptionist: Lobby';
   li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openReceptionCard(true); } });
   const list = document.getElementById('agent-list');
   if (list) list.append(li);

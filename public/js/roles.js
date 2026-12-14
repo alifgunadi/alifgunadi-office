@@ -22,7 +22,7 @@ const plaqueText = (id, label) => {
   return c.length > 14 ? c.slice(0, 13).join('') + '…' : label;
 };
 // The receptionist of the Lobby: a person of the office, not an agent (reception.js). It has no desk status and no events.
-const RECEPTIONIST = { label: 'Resepsionis', color: '#9f1239', hair: '#3b1d0e', skin: '#f6d3b3', g: 'f', hs: 'long', outfit: 'blazer' };
+const RECEPTIONIST = { label: 'Receptionist', color: '#9f1239', hair: '#3b1d0e', skin: '#f6d3b3', g: 'f', hs: 'long', outfit: 'blazer' };
 const GUEST = { color: '#9ca3af', hair: '#4b5563', skin: '#d6b38a' };
 const STATUS_COLOR = { working: '#3b82f6', waiting: '#f5b301', done: '#22c55e', idle: '#8b93a1' };
 

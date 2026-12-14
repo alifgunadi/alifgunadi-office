@@ -273,7 +273,7 @@ canvas {
   line-height: var(--lh-16);
   font-weight: 600;
   color: var(--color-muted);
-  overflow-wrap: anywhere; /* "Menunggu · needs your approval" wraps instead of being cut off */
+  overflow-wrap: anywhere; /* "Waiting · needs your approval" wraps instead of being cut off */
 }
 .me-card .state[data-status="working"] { color: var(--color-running-fg); }
 .me-card .state[data-status="waiting"] { color: var(--color-waiting-fg); }
@@ -647,7 +647,7 @@ aside .tabs.has-pill .tab[aria-selected="true"]::after {
   font-weight: 500;
 }
 
-/* "Obrolan" tab: the transcript between him and the characters (chatlog.js), one bubble per line as the design: his lines a little to the
+/* "Chat" tab: the transcript between him and the characters (chatlog.js), one bubble per line as the design: his lines a little to the
    right on amber with a blue edge, the others' on the wash; the name in blue above the text, the time for screen readers only. */
 .chat-head {
   display: flex;
@@ -1175,7 +1175,7 @@ aside .tabs.has-pill .tab[aria-selected="true"]::after {
     display: none !important;
   }
 
-  /* 100% / Dinding: Potong  [zoom out] [zoom in] */
+  /* 100% / Walls: Cut  [zoom out] [zoom in] */
   #camera-body {
     display: contents !important;
   }
@@ -1225,7 +1225,7 @@ aside .tabs.has-pill .tab[aria-selected="true"]::after {
     /* extra room kept clear at the bottom for a browser toolbar that floats over the page (iPhone Safari); set by responsive.js */
     --bar-clear: 0px;
     --peek: calc(var(--peek-base) + var(--bar-clear));
-    /* how high the open sheet is: the room under the "Fokus ke meja" chips when there is enough (set by responsive.js), else half the screen */
+    /* how high the open sheet is: the room under the "Focus on desk" chips when there is enough (set by responsive.js), else half the screen */
     --sheet-room: 50dvh;
   }
   .topbar {
@@ -1268,7 +1268,7 @@ aside .tabs.has-pill .tab[aria-selected="true"]::after {
     margin: auto;
   }
 
-  /* below the stage: "Fokus ke meja" with a chip per desk, then the camera bar */
+  /* below the stage: "Focus on desk" with a chip per desk, then the camera bar */
   .focus-wrap {
     display: flex;
     flex: none;
@@ -1560,7 +1560,7 @@ html.reduce-motion .menu-pop[hidden] {
   color: var(--color-muted);
 }
 
-/* "Tentang" of the design: 420px, the pixel kicker in amber, the name, two paragraphs and "Tutup" at the bottom right */
+/* "About" of the design: 420px, the pixel kicker in amber, the name, two paragraphs and "Close" at the bottom right */
 .dialog--about { width: min(420px, calc(100vw - 2 * var(--space-4))); border-color: var(--color-line-strong); }
 .dialog--about .dialog-form { gap: 0; padding: var(--space-6); }
 .dialog-kicker { margin: 0; font-family: var(--font-display); font-size: var(--fs-12); line-height: 15px; text-transform: uppercase; color: var(--color-focus); }
@@ -1622,7 +1622,7 @@ html.reduce-motion .menu-pop[hidden] {
 .rel-chip[hidden] { display: none; }
 .rel-chip[data-tier="0"] .rel-heart { color: var(--color-muted); }
 .rel-chip:not([data-tier="0"]) .rel-heart { color: var(--color-danger-fg); }
-/* "Hubungan terdekat" of the design: a card with "1. name" and a pill per tier (Kenal blue, Akrab pink, Sahabat gold) */
+/* "Closest relationships" of the design: a card with "1. name" and a pill per tier (Acquaintance blue, Close pink, Best friend gold) */
 .relation-card { padding: var(--space-2) var(--space-3) 10px; background: var(--color-card); border: 1px solid var(--color-line); border-radius: var(--radius-16); }
 .relation-card[hidden] { display: none; }
 .relation-card .status-heading { margin: 0; }
@@ -1645,7 +1645,7 @@ html.reduce-motion .menu-pop[hidden] {
 .agent-row-preview { margin-top: 3px; font-size: var(--fs-12); line-height: var(--lh-16); font-weight: 600; color: var(--color-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .agent-row-chevron { flex: none; width: 8px; height: 8px; margin: 0 2px; border-right: 2px solid var(--color-muted); border-bottom: 2px solid var(--color-muted); transform: rotate(45deg); transition: transform .15s; }
 .agent-row.is-open .agent-row-chevron { transform: rotate(-135deg); }
-/* the open row of the design: a line, what it did (time, then the activity), how long in this status in its colour, "Buka interaksi" */
+/* the open row of the design: a line, what it did (time, then the activity), how long in this status in its colour, "Open interaction" */
 .agent-row-body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin: 0 var(--space-3); padding: 9px 0 13px; border-top: 1px solid var(--color-line); }
 .agent-row-body[hidden] { display: none; }
 /* a row that unfolds grows open (agent-card.js is-opening) and folds shut again where the browser can animate to and from the row's own

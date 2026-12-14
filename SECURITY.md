@@ -93,7 +93,7 @@ than show activity, so it is **off by default** and strict when on.
   memory, limited to 30 resolve requests a minute and 10 links each; nothing of it is saved to disk or shown in the Tasks tab.
   **Residual risk: prompt injection.** The title of a Jira issue or a Figma file can be written by someone else, and it goes to a program that may edit
   files. The text is cut short (200 characters), invisible and control characters are replaced, each item is one escaped JSON line without square
-  brackets, the block ends with an end line, and the prompt you typed follows under its own label ("Perintah pengguna:"). That lowers the risk and
+  brackets, the block ends with an end line, and the prompt you typed follows under its own label ("User prompt:"). That lowers the risk and
   cannot remove it. Use `plan` mode (the default) when you attach links you do not control, and treat a link like any other text you paste into a prompt.
 - **The task list on disk.** So that a restart does not make the Tasks tab forget, the server keeps the task list (ids, desk, folder id,
   runner, status, times, exit code, a short error and **the prompt text**, but never the output) in `alifgunadi-office-tasks.json` in the data

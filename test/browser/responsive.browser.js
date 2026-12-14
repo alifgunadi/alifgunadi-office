@@ -41,7 +41,7 @@ module.exports = [
         assert.equal(await val(page, `getComputedStyle(document.querySelector('.minimap-card')).display`), 'none');
         assert.equal(await val(page, `getComputedStyle(document.getElementById('menu-pop')).display`), 'none');
         assert.equal(await val(page, `getComputedStyle(document.querySelector('.menu-wrap')).display`), 'none', 'the hamburger is for phones');
-        assert.equal(await val(page, `document.getElementById('cam-walls-cycle').textContent`), 'Dinding: Potong');
+        assert.equal(await val(page, `document.getElementById('cam-walls-cycle').textContent`), 'Walls: Cut');
       } finally { await back(page); }
     },
   },
@@ -51,7 +51,7 @@ module.exports = [
       try {
         await tablet(page);
         await val(page, `selectTab(tabButtons[0], false); true`);
-        await val(page, `(() => { OfficeTasks.enqueue(taskStore, { text: 'tugas', targets: ['lead-qa','lead-ui','lead-dba','lead-swe','lead-devops','lead-security'], folder: 'f', runner: 'claude' }, Date.now()); tasksChanged(); return true; })()`);
+        await val(page, `(() => { OfficeTasks.enqueue(taskStore, { text: 'task', targets: ['lead-qa','lead-ui','lead-dba','lead-swe','lead-devops','lead-security'], folder: 'f', runner: 'claude' }, Date.now()); tasksChanged(); return true; })()`);
         await page.waitFor(`document.querySelectorAll('.task-card').length === 6`);
         await page.waitFor(`document.getElementById('task-pos').textContent === '1 / 6'`);
         assert.equal(await val(page, `document.getElementById('task-pos').getAttribute('aria-live')`), 'polite');
@@ -159,7 +159,7 @@ module.exports = [
         await phone(page);
         await val(page, `renderLog([]); true`);
         assert.equal(await empty(), false, 'no entries: the message shows');
-        assert.match(await val(page, `document.getElementById('activity-empty').textContent`), /^Belum ada aktivitas/);
+        assert.match(await val(page, `document.getElementById('activity-empty').textContent`), /^No activity yet/);
         await val(page, `renderLog([{ t: Date.now(), desk: 'main', text: 'contoh' }]); true`);
         assert.equal(await empty(), true, 'one entry: the message is gone');
         assert.equal(await val(page, `document.querySelectorAll('#log li').length`), 1);
@@ -266,7 +266,7 @@ module.exports = [
     },
   },
   {
-    name: 'responsive: phone folds the zone legend into one chip and picks a desk from "Fokus ke meja"',
+    name: 'responsive: phone folds the zone legend into one chip and picks a desk from "Focus on desk"',
     async run(page) {
       try {
         await phone(page);
@@ -280,7 +280,7 @@ module.exports = [
         assert.equal(await val(page, `document.querySelectorAll('#legend .zone-chip').length`), 7);
         await val(page, `document.getElementById('legend-toggle').click(); true`);
         assert.equal(await val(page, `getComputedStyle(document.getElementById('legend')).display`), 'none');
-        // "Fokus ke meja": a chip for every desk, each at least 44px
+        // "Focus on desk": a chip for every desk, each at least 44px
         const f = await rect(page, '.focus-chip');
         assert.ok(f.h >= 44, 'focus chip height ' + f.h);
         const names = await val(page, `JSON.stringify([...document.querySelectorAll('#focus-chips .focus-chip')].map((o) => o.textContent))`);
@@ -288,7 +288,7 @@ module.exports = [
         const mainLabel = await val(page, `ROLES.main.label`);
         assert.ok(JSON.parse(names).includes('CEO'), 'the main desk is on a chip under the text of its plate: ' + names);
         assert.match(names, /Lead QA/);
-        assert.equal(await val(page, `document.getElementById('focus-chips').querySelector('[data-desk=main]').getAttribute('aria-label')`), 'CEO, ' + mainLabel + ' (meja sendiri)');
+        assert.equal(await val(page, `document.getElementById('focus-chips').querySelector('[data-desk=main]').getAttribute('aria-label')`), 'CEO, ' + mainLabel + ' (own desk)');
         await val(page, `[...document.querySelectorAll('#focus-chips .focus-chip')].find((o) => o.textContent === 'Lead QA').click(); true`);
         await page.waitFor(`mainAgent().man`);
       } finally { await back(page); }

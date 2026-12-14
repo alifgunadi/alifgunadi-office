@@ -113,7 +113,7 @@ module.exports = [
     name: 'the AlifGunadi card follows the main desk',
     async run(page) {
       await page.post({ hook_event_name: 'UserPromptSubmit', session_id: 'b-card' });
-      await page.waitFor(`document.getElementById('me-state').textContent.startsWith('Berjalan')`);
+      await page.waitFor(`document.getElementById('me-state').textContent.startsWith('Working')`);
       assert.match(await val(page, `document.getElementById('me-load').textContent`), /^Agent aktif \d+ \/ \d+$/);
       await page.post({ hook_event_name: 'Stop', session_id: 'b-card' });
     },
@@ -128,7 +128,7 @@ module.exports = [
     },
   },
   {
-    name: 'a long Obrolan scrolls inside its list and never makes the page scroll (the hidden times stay inside the list)',
+    name: 'a long Chat scrolls inside its list and never makes the page scroll (the hidden times stay inside the list)',
     async run(page) {
       await page.viewport(1440, 900);
       await val(page, `document.getElementById('tab-chat').click(); for (let i = 0; i < 60; i++) logChat(i % 2 ? 'lead-ui' : 'main', i % 2 ? 'main' : 'lead-ui', 'emote', 'line ' + i); true`);

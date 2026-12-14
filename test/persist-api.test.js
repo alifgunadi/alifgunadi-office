@@ -32,7 +32,7 @@ describe('a restart', () => {
       const c = await login(s);
       const list = await tasksOf(s, c);
       assert.deepEqual(list.map((t) => [t.id, t.status]), [['t4', 'done'], ['t5', 'interrupted'], ['t6', 'interrupted']]);
-      assert.equal(list[1].error, 'server dimulai ulang');
+      assert.equal(list[1].error, 'server restarted');
       assert.equal(list.length, 3, 'nothing was started again');
       // a new prompt does not reuse an id
       const r = await s.request('POST', '/prompts', { body: { text: 'echo hi', workspaceId: 'w', runner: 'custom' }, headers: { ...GUARD, Cookie: c } });

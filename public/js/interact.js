@@ -4,7 +4,7 @@
 // The buttons live in the pop-up above the character (agent-card.js, popover.js, index.html): a wave, a high-five, coffee, a cheer, a hug, holding hands, coffee together, a flower and three questions. If he is not next to
 // the character yet he walks up to it first (control.js) and the action plays when he arrives. The character answers in a bubble above its
 // head, AlifGunadi shows the icon above his own. Passive: somebody who has him close glances up and waves now and then. What is said and
-// when: interact-logic.js. Every accepted action gives relationship points (relation.js: Asing/Kenal/Akrab/Sahabat); somebody closer answers warmer and glances
+// when: interact-logic.js. Every accepted action gives relationship points (relation.js: Stranger/Acquaintance/Close/Best friend); somebody closer answers warmer and glances
 // up from further away and more often. Nothing changes a desk or a status and nothing is sent to the server. Needs control.js, scene.js, agent-card.js, relation.js.
 
 const emotes = new Map();    // who shows it (a desk id, MAIN_ID for AlifGunadi) -> { icon, text, t0, ttl } (t0 may be in the future: the answer comes a moment later)
@@ -49,7 +49,7 @@ function playAction(id, actionId) {
   lastAct.set(id, now);
   const topic = INTERACT_TOPICS.some((t) => t.id === actionId);
   noteRelation(id, topic ? 'topic' : 'emote', actionId); // the action was accepted (interactReady in interactWith): relationship points
-  logChat(MAIN_ID, id, topic ? 'question' : 'action', topic ? act.label : act.icon + ' ' + act.label); // Obrolan tab (chatlog.js)
+  logChat(MAIN_ID, id, topic ? 'question' : 'action', topic ? act.label : act.icon + ' ' + act.label); // Chat tab (chatlog.js)
   logChat(id, MAIN_ID, 'reply', text);
   announce('AlifGunadi: ' + act.label + '. ' + roleOf(id).label + ': ' + text);
   requestRender();
