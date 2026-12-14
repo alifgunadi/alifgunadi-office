@@ -193,7 +193,7 @@ function syncFocusChips() {
 }
 
 // ---- reduced motion chosen on the page (on top of the system setting)
-const MOTION_OVERRIDE_NOTE = 'Gerak berkurang';
+const MOTION_OVERRIDE_NOTE = 'Reduce motion';
 function userReducesMotion() { try { return localStorage.getItem(MOTION_KEY) === '1'; } catch { return false; } }
 
 // ---- menu of the top bar (phone): the controls that no longer fit
@@ -222,11 +222,49 @@ function menuItem(label, onClick, { checked, danger } = {}) {
   return b;
 }
 
+// An On/Off setting as the gear menu has it: its name and a pair of radio items (markOnOff in chrome.js). `onChange(on)` applies the choice;
+// the pair is updated in place, so its thumb glides instead of the menu being rebuilt.
+function menuSetting(label, on, onChange) {
+  const li = document.createElement('li');
+  li.setAttribute('role', 'none');
+  li.className = 'menu-setting';
+  const name = document.createElement('span');
+  name.className = 'menu-setting-label';
+  name.id = 'menu-setting-' + menuList.children.length;
+  name.textContent = label;
+  const seg = document.createElement('span');
+  seg.className = 'tabs menu-seg';
+  seg.setAttribute('role', 'group');
+  seg.setAttribute('aria-labelledby', name.id);
+  for (const [value, text] of [['on', 'On'], ['off', 'Off']]) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab';
+    b.setAttribute('role', 'menuitemradio');
+    b.dataset.value = value;
+    b.textContent = text;
+    b.addEventListener('click', () => { const v = value === 'on'; onChange(v); markOnOff(seg.children, v); });
+    seg.append(b);
+  }
+  markOnOff(seg.children, on);
+  li.append(name, seg);
+  menuList.append(li);
+}
+
+function menuSeparator() {
+  const li = document.createElement('li');
+  li.setAttribute('role', 'separator');
+  li.className = 'menu-sep';
+  menuList.append(li);
+}
+
 // A phone shows no gear (the design: only the title and this menu), so this menu has Restart and Exit too; Exit asks first.
 function buildMenu() {
   menuList.textContent = '';
-  menuItem(MOTION_OVERRIDE_NOTE, () => { setUserReduce(!userReducesMotion()); buildMenu(); menuList.querySelector('[aria-checked]').focus(); }, { checked: userReducesMotion() });
-  menuItem('Tentang', () => { closeMenu(false); aboutDlg.showModal(); });
+  menuSetting(MOTION_OVERRIDE_NOTE, userReducesMotion(), (on) => setUserReduce(on));
+  menuSeparator();
+  menuItem('About', () => { closeMenu(false); aboutDlg.showModal(); });
+  menuSeparator();
   const restart = menuItem('Restart', () => { closeMenu(false); document.getElementById('btn-restart').click(); });
   const exit = menuItem('Exit', () => askStopIn(menuList, () => { buildMenu(); [...menuList.querySelectorAll('.menu-item')].pop().focus(); }, () => closeMenu(false)));
   restart.disabled = exit.disabled = document.getElementById('btn-restart').disabled; // not while the server is away (net.js)
@@ -236,7 +274,7 @@ function openMenu() {
   buildMenu();
   menuList.hidden = false;
   menuBtn.setAttribute('aria-expanded', 'true');
-  menuList.querySelector('.menu-item').focus();
+  menuList.querySelector('button').focus(); // the first item, the On of the motion setting
 }
 
 menuBtn.addEventListener('click', () => (menuList.hidden ? openMenu() : closeMenu(true)));
@@ -250,6 +288,12 @@ function menuKeys(list, close) {
     else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i + items.length - 1) % items.length].focus(); }
     else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
     else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
+    else if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && document.activeElement.closest('.menu-seg')) {
+      // between On and Off of a setting, as the row shows them side by side; Enter or Space picks it, as any menu item
+      e.preventDefault();
+      const to = e.key === 'ArrowRight' ? document.activeElement.nextElementSibling : document.activeElement.previousElementSibling;
+      if (to) to.focus();
+    }
     else if (e.key === 'Tab') close(false);
   });
 }
@@ -273,10 +317,10 @@ function closeGear(focus) {
   if (focus) gearBtn.focus();
 }
 
-// The gear has the motion choice and "Tentang" too above the phone width (the design); on a phone they are in the menu above.
-const gearMotion = document.getElementById('btn-motion');
-const syncGearMotion = () => gearMotion.setAttribute('aria-checked', String(userReducesMotion()));
-gearMotion.addEventListener('click', () => { setUserReduce(!userReducesMotion()); syncGearMotion(); });
+// The gear has the motion choice and "About" too above the phone width (the design); on a phone they are in the menu above.
+const gearMotion = [document.getElementById('btn-motion-on'), document.getElementById('btn-motion-off')];
+const syncGearMotion = () => markOnOff(gearMotion, userReducesMotion());
+for (const b of gearMotion) b.addEventListener('click', () => { setUserReduce(b.dataset.value === 'on'); syncGearMotion(); });
 document.getElementById('btn-about').addEventListener('click', () => { closeGear(false); aboutDlg.showModal(); });
 
 function openGear() {
@@ -287,21 +331,21 @@ function openGear() {
 }
 
 // Phone: Exit asks first, because it ends the office for every session until the next start. The question takes the place of the items of
-// `list` (the gear menu, or the bar's menu on a phone); Batal puts them back (`restore`), the Exit of the question stops the server.
+// `list` (the gear menu, or the bar's menu on a phone); Cancel puts them back (`restore`), the Exit of the question stops the server.
 function askStopIn(list, restore, close) {
   const li = document.createElement('li');
   li.setAttribute('role', 'none');
   const box = document.createElement('div');
   box.className = 'confirm-row';
   box.setAttribute('role', 'group');
-  box.setAttribute('aria-label', 'Konfirmasi Exit');
+  box.setAttribute('aria-label', 'Confirm exit');
   const text = document.createElement('span');
-  text.textContent = 'Keluar dan hentikan server? Tugas yang berjalan juga berhenti.';
+  text.textContent = 'Exit and stop the server? Running tasks stop too.';
   const row = document.createElement('div');
   const cancel = document.createElement('button');
   cancel.type = 'button';
   cancel.className = 'btn btn--secondary';
-  cancel.textContent = 'Batal';
+  cancel.textContent = 'Cancel';
   cancel.addEventListener('click', restore);
   const ok = document.createElement('button');
   ok.type = 'button';
@@ -325,6 +369,8 @@ gearBtn.addEventListener('click', () => (gearList.hidden ? openGear() : closeGea
 gearList.addEventListener('click', (e) => {
   const b = e.target.closest ? e.target.closest('button') : null;
   if (!b || b.closest('.confirm-row') || (b.id === 'btn-stop' && mqPhone.matches)) return; // the Stop question keeps the menu open
+  if (b.getAttribute('role') === 'menuitemradio') return; // an On/Off choice stays in view while its thumb glides over
+  if (b.classList.contains('is-armed')) return; // Reset relationships asks for a second click (relation.js): it must stay in view for it
   closeGear(false);
 });
 menuKeys(gearList, closeGear);

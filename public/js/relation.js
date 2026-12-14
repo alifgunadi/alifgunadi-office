@@ -8,7 +8,7 @@
 const RELATION_KEY = 'alifgunadi-office.relations';
 const RELATION_TOP_N = 3;
 const RELATION_RESET_ARM_MS = 4000;
-const RELATION_RESET_TEXT = 'Reset hubungan';
+const RELATION_RESET_TEXT = 'Reset relationships';
 
 let relationState = relationNew();
 try { relationState = relationParse(localStorage.getItem(RELATION_KEY)); } catch { /* storage blocked */ }
@@ -94,13 +94,14 @@ function resetRelations() {
 function relationDisarmReset() {
   clearTimeout(relationResetTimer);
   relationResetTimer = 0;
-  if (relationResetBtn) relationResetBtn.textContent = RELATION_RESET_TEXT;
+  if (relationResetBtn) { relationResetBtn.textContent = RELATION_RESET_TEXT; relationResetBtn.classList.remove('is-armed'); }
 }
 
 if (relationResetBtn) {
   relationResetBtn.addEventListener('click', () => {
     if (relationResetTimer) { relationDisarmReset(); resetRelations(); return; }
-    relationResetBtn.textContent = 'Yakin? Klik lagi';
+    relationResetBtn.textContent = 'Sure? Click again';
+    relationResetBtn.classList.add('is-armed'); // turns red (app.css), and the gear menu stays open for the second click (responsive.js)
     relationResetTimer = setTimeout(relationDisarmReset, RELATION_RESET_ARM_MS);
   });
 }

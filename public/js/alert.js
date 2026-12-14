@@ -8,7 +8,7 @@ const ALERT_BASE_TITLE = document.title;
 const alertSt = alertState();
 let alertOn = true;
 try { alertOn = localStorage.getItem(ALERT_KEY) !== '0'; } catch { /* storage blocked */ }
-const alertBtn = document.getElementById('btn-alert');
+const alertRadios = [document.getElementById('btn-alert-on'), document.getElementById('btn-alert-off')]; // the On/Off pair of the gear menu
 let alertCtx = null;      // AudioContext, made on the first click or key press (browsers refuse sound before that)
 let alertLastKind = null;
 
@@ -63,14 +63,16 @@ function updateAlert(desks) {
 }
 
 function alertRefreshItem() {
-  if (!alertBtn) return;
-  alertBtn.setAttribute('aria-checked', String(alertOn));
+  markOnOff(alertRadios, alertOn);
 }
 
-if (alertBtn) {
-  alertRefreshItem();
-  alertBtn.addEventListener('click', () => {
-    alertOn = !alertOn;
+alertRefreshItem();
+for (const b of alertRadios) {
+  if (!b) continue;
+  b.addEventListener('click', () => {
+    const on = b.dataset.value === 'on';
+    if (on === alertOn) return; // the choice that is already on: nothing changes
+    alertOn = on;
     try { localStorage.setItem(ALERT_KEY, alertOn ? '1' : '0'); } catch { /* storage blocked */ }
     alertRefreshItem();
     if (alertOn) {
