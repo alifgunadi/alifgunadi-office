@@ -115,10 +115,24 @@ describe('without a login nothing is readable or runnable', () => {
     }
   });
 
-  it('stop and restart need the login while the runner is on, because they end every running task', async () => {
-    assert.equal((await srv.request('POST', '/control/stop', { headers: GUARD })).status, 401);
-    assert.equal((await srv.request('POST', '/control/restart', { headers: GUARD })).status, 401);
-    assert.ok((await srv.request('GET', '/health')).status === 200, 'still running');
+  it('stop and restart need the login while a task is open with the runner on, because they end it', async () => {
+    const r = json(await prompt('slow @lead-qa'));
+    try {
+      await until(async () => (await task(r.tasks[0])).status === 'running');
+      assert.equal((await srv.request('POST', '/control/stop', { headers: GUARD })).status, 401);
+      assert.equal((await srv.request('POST', '/control/restart', { headers: GUARD })).status, 401);
+      assert.ok((await srv.request('GET', '/health')).status === 200, 'still running');
+    } finally {
+      await srv.request('POST', '/tasks/' + r.tasks[0] + '/cancel', { headers: asUser() });
+    }
+  });
+
+  it('with no open task stop works without the login, since a restart or an auto-stop ends every login of the page', async () => {
+    const s = await startServer({ ALIFGUNADI_OFFICE_RUNNER: 'custom', ALIFGUNADI_OFFICE_RUNNER_CMD: process.execPath, ALIFGUNADI_OFFICE_RUNNER_ARGS: JSON.stringify([FAKE]), ALIFGUNADI_OFFICE_WORKSPACES: 'w=' + work });
+    try {
+      assert.equal((await s.request('POST', '/control/stop', { headers: GUARD })).status, 202);
+      await sleep(300);
+    } finally { await s.stop(); }
   });
 
   it('writes still need the guard header even with a cookie', async () => {

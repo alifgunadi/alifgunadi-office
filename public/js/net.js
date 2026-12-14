@@ -23,12 +23,15 @@ function showNotice(text) {
 
 async function sendControl(action) {
   setButtons(false);
+  let status = 0;
   try {
     const res = await fetch('/control/' + action, { method: 'POST', headers: { 'X-AlifGunadi-Office': '1' } });
+    status = res.status;
     if (!res.ok) throw new Error('HTTP ' + res.status);
   } catch (err) {
     console.error('Control request failed', err);
-    showNotice('Failed to ' + action + ' the server.');
+    // 401: tasks are still open and this page has no login (server.js); a restart or an auto-stop ends every login
+    showNotice(status === 401 ? 'Tasks are still open, so this needs a login. Open the office through start-office.ps1 or the desktop app, then try again.' : 'Failed to ' + action + ' the server.');
     setButtons(true);
     return false;
   }
