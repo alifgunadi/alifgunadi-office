@@ -125,7 +125,7 @@ module.exports = [
     },
   },
   {
-    name: 'control: hovering a desk outlines it and shows pointer; hovering free floor shows a ring',
+    name: 'control: hovering a desk outlines it and shows pointer; hovering free floor shows only the pointer (no ring)',
     async run(page) {
       const f = await val(page, `deskFront(layout.byId.get('lead-dba'))`);
       await page.move(...(await client(page, f[0], f[1])));

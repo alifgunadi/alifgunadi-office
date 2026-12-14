@@ -268,7 +268,8 @@ function updateMain(a, dt, now) {
   return true;
 }
 
-// ---- drawing: the target ring, the remaining path, the desk under the pointer, a refused click. Called with the scene transform.
+// ---- drawing, with the scene transform. drawWalkMark lies on the floor (drawn before the people and the furniture, scene.js);
+// drawNavMarks draws over the scene: the desk under the pointer and a refused click. Nothing follows the pointer over free floor.
 
 function ringPoints(x, y, r) {
   const pts = [];
@@ -283,6 +284,19 @@ function strokeRing(x, y, r, color, width, fill) {
   ctx.closePath();
   if (fill) { ctx.fillStyle = fill; ctx.fill(); }
   ctx.strokeStyle = color; ctx.lineWidth = width / sc; ctx.stroke();
+}
+
+// AlifGunadi's mark while he is away from his desk under manual control, in the town look: a flat amber disc (--color-primary of
+// tokens.css) with the brown ink edge of the characters, under his feet where he stands, or at the end of his walk with an amber
+// ring in it that breathes. It lies on the floor, so his shoes, the dragon and the furniture in front of it are drawn over it.
+const MARK_R = 12, MARK_FILL = 'rgba(234,138,12,0.24)', MARK_RING = 'rgba(234,138,12,0.95)';
+function drawWalkMark(now) {
+  const a = layout && mainAgent(), m = a && a.man;
+  if (!m || !m.target || m.target.kind === 'own') return; // on his way back to his desk: no mark
+  const walking = m.mode === 'walking', x = walking ? m.target.x : a.x, y = walking ? m.target.y : a.y;
+  const k = walking && !reduced ? 1 + 0.08 * Math.sin(now / 240) : 1; // only while he walks, so the frame rate is already the busy one
+  strokeRing(x, y, MARK_R * k, TOWN.ink, 1.6, MARK_FILL);
+  if (walking) strokeRing(x, y, MARK_R * 0.55 * k, MARK_RING, 2.2);
 }
 
 function drawNavMarks(now) {
@@ -301,14 +315,6 @@ function drawNavMarks(now) {
       ctx.fillStyle = 'rgba(37,99,235,0.10)'; ctx.fill();
       ctx.strokeStyle = 'rgba(37,99,235,0.85)'; ctx.lineWidth = 2 / sc; ctx.stroke();
     }
-  } else if (hover && hover.kind === 'floor') {
-    strokeRing(hover.x, hover.y, 9, 'rgba(37,99,235,0.55)', 1.5);
-  }
-  // where his walk ends (the dashed path line was removed on purpose)
-  const a = mainAgent();
-  if (a && a.man) {
-    const m = a.man;
-    if (m.target && m.target.kind !== 'own') strokeRing(m.mode === 'walking' ? m.target.x : a.x, m.mode === 'walking' ? m.target.y : a.y, 13, 'rgba(37,99,235,0.95)', 2.4, 'rgba(37,99,235,0.14)');
   }
   // a refused click
   if (flash) {
@@ -342,7 +348,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (drag && drag.moved) return;
   const r = canvas.getBoundingClientRect();
   const next = hitTest(e.clientX - r.left, e.clientY - r.top);
-  const same = hover && next && hover.kind === next.kind && hover.id === next.id && (next.kind !== 'floor' || (Math.abs(hover.x - next.x) < 2 && Math.abs(hover.y - next.y) < 2));
+  const same = hover && next && hover.kind === next.kind && hover.id === next.id; // nothing is drawn at the pointer over free floor, so moving over it needs no redraw
   hover = next;
   if (!same) requestRender();
 });

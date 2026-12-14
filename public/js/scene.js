@@ -253,6 +253,7 @@ function render(t) {
 
   const cached = renderCacheStep(pw, ph); // the floors, the ground and the static furniture as bitmaps (render-cache.js)
   drawStaticBase(cached, pw, ph);
+  safe(() => drawWalkMark(t)); // on the floor, under the people and the furniture (control.js)
 
   const list = layout.items.slice();
   for (const a of agents.values()) {
