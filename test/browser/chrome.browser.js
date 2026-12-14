@@ -151,6 +151,7 @@ module.exports = [
       const r = JSON.parse(await val(page, `JSON.stringify({ gear: document.getElementById('btn-settings').getBoundingClientRect().height, tab: document.getElementById('tab-activity').getBoundingClientRect().height })`));
       assert.deepEqual([r.gear, r.tab], [44, 44]);
       await val(page, `document.getElementById('btn-settings').click(); true`);
+      await page.waitFor(`document.getElementById('gear-pop').getAnimations().length === 0`); // it grows in from .96: measure the settled size
       const items = await val(page, `[...document.querySelectorAll('#gear-pop [role=menuitem]')].map((b) => b.getBoundingClientRect().height)`);
       assert.ok(items.length >= 2 && items.every((h) => h >= 44), 'menu items ' + items);
       await val(page, `document.getElementById('btn-settings').click(); true`);
