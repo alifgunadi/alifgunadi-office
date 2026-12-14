@@ -12,6 +12,7 @@ const chatLogEl = document.getElementById('chat-log');
 const chatEmptyEl = document.getElementById('chat-empty');
 const chatClearEl = document.getElementById('chat-clear');
 const CHATLOG_NEAR_PX = 48;           // the list follows new lines only while it is scrolled to within this distance of the bottom
+const chatPanelEl = document.getElementById('panel-chat');
 let chatLines = 0;                    // lines in the DOM
 
 function chatSpeaker(id) {
@@ -50,7 +51,11 @@ function chatAppend(e) {
     turn.setAttribute('aria-label', 'Obrolan ' + chatSpeaker(e.from) + ' dan ' + chatSpeaker(e.to));
     chatLogEl.append(turn);
   }
-  turn.append(chatBuildLine(e));
+  const line = chatBuildLine(e);
+  // a new bubble pops up from its speaker's side while the tab shows (app.css .chat-line.is-new); scale only, so the list never grows from it;
+  // with reduced motion it only fades in
+  if (chatPanelEl && !chatPanelEl.hidden) line.classList.add('is-new');
+  turn.append(line);
   chatLines++;
   while (chatLines > CHATLOG_MAX) {
     const first = chatLogEl.firstElementChild;
@@ -90,5 +95,6 @@ if (chatLogEl && chatEmptyEl && chatClearEl) {
     chatSyncEmpty();
     chatLogEl.focus(); // the button is disabled now: keep the keyboard focus in the panel
   });
+  chatLogEl.addEventListener('animationend', (e) => e.target.classList.remove('is-new')); // a later tab switch must not replay it
   chatSyncEmpty();
 }

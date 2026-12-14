@@ -74,7 +74,7 @@ function closeAgentCard() {
   const row = cardId && cardRows.get(cardId);
   cardId = null;
   closeCharPop(agentPopEl);
-  if (row) { row.body.hidden = true; row.head.setAttribute('aria-expanded', 'false'); row.li.classList.remove('is-open'); }
+  if (row) { row.body.classList.remove('is-opening'); row.body.hidden = true; row.head.setAttribute('aria-expanded', 'false'); row.li.classList.remove('is-open'); }
 }
 
 // The head of the pop-up: colour dot, name and status as the rows of the Status tab show them, and which orders can be given now (orders.js).
@@ -118,6 +118,10 @@ function updateAgentCard() {
     const role = roleOf(id), d = agentDetail(log, desk, id, now);
     fillCardRow(r, id, desk, d, role);
     const open = id === cardId;
+    // a row that unfolds now grows open (app.css .agent-row-body.is-opening; with reduced motion it opens at once and fades in); later updates
+    // of an open row leave it alone
+    if (open && r.body.hidden) r.body.classList.add('is-opening');
+    else if (!open) r.body.classList.remove('is-opening');
     r.li.classList.toggle('is-open', open);
     r.head.setAttribute('aria-expanded', String(open));
     r.body.hidden = !open;
@@ -178,6 +182,13 @@ for (const t of cardTabs) {
 
 if (cardList && agentPopEl) {
   document.getElementById('agent-pop-close').addEventListener('click', closeAgentCard);
+  // once a row has grown open, bring the whole of it into view (openAgentCard could only see its folded size)
+  cardList.addEventListener('animationend', (e) => {
+    if (!e.target.classList.contains('is-opening')) return;
+    e.target.classList.remove('is-opening');
+    const li = e.target.parentElement;
+    if (li && li.dataset.id === cardId && li.scrollIntoView) li.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && cardId && !isTypingTarget(document.activeElement)) closeAgentCard(); });
   setInterval(() => { if (!document.hidden) updateAgentCard(); }, 5000); // "5 mnt" ages without new events
 }
