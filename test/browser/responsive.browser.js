@@ -230,31 +230,35 @@ module.exports = [
         assert.ok(btn.w >= 44 && btn.h >= 44, 'menu button size ' + JSON.stringify(btn));
         await val(page, `document.getElementById('btn-menu').click(); true`);
         assert.equal(await val(page, `document.getElementById('btn-menu').getAttribute('aria-expanded')`), 'true');
-        assert.deepEqual(await val(page, `[...document.querySelectorAll('#menu-pop .menu-item')].map((b) => b.textContent)`), ['Gerak berkurang', 'Tentang', 'Restart', 'Exit']);
-        assert.equal(await val(page, `document.activeElement.textContent`), 'Gerak berkurang');
+        assert.deepEqual(await val(page, `[...document.querySelectorAll('#menu-pop button')].map((b) => b.textContent)`), ['On', 'Off', 'About', 'Restart', 'Exit']);
+        assert.equal(await val(page, `document.querySelector('#menu-pop .menu-setting-label').textContent`), 'Reduce motion');
+        assert.equal(await val(page, `document.activeElement.textContent`), 'On');
         await page.key('ArrowDown');
-        assert.equal(await val(page, `document.activeElement.textContent`), 'Tentang');
-        // Exit asks first, and Batal comes back to the menu without stopping anything
+        assert.equal(await val(page, `document.activeElement.textContent`), 'Off');
+        await page.key('ArrowDown');
+        assert.equal(await val(page, `document.activeElement.textContent`), 'About');
+        // Exit asks first, and Cancel comes back to the menu without stopping anything
         await val(page, `window.__stopped = 0; window.__stop = stopServer; stopServer = async () => { window.__stopped++; }; [...document.querySelectorAll('#menu-pop .menu-item')].find((b) => b.textContent === 'Exit').click(); true`);
-        assert.match(await val(page, `document.querySelector('#menu-pop .confirm-row').textContent`), /Keluar dan hentikan server/);
+        assert.match(await val(page, `document.querySelector('#menu-pop .confirm-row').textContent`), /Exit and stop the server/);
         assert.equal(await val(page, `document.getElementById('menu-pop').hidden`), false);
         await val(page, `document.querySelector('#menu-pop .confirm-row .btn--secondary').click(); true`);
         assert.equal(await val(page, `window.__stopped`), 0);
-        assert.equal(await val(page, `document.activeElement.textContent`), 'Exit', 'Batal brings back the menu, on Exit');
+        assert.equal(await val(page, `document.activeElement.textContent`), 'Exit', 'Cancel brings back the menu, on Exit');
         await val(page, `document.activeElement.click(); document.querySelector('#menu-pop .confirm-row .btn--danger').click(); true`);
         assert.equal(await val(page, `window.__stopped`), 1, 'Stop after the confirmation');
         await val(page, `stopServer = window.__stop; true`);
         assert.equal(await val(page, `document.getElementById('menu-pop').hidden`), true);
         await val(page, `document.getElementById('btn-menu').click(); true`);
         // reduced motion on the page
-        await val(page, `[...document.querySelectorAll('#menu-pop .menu-item')].find((b) => b.textContent === 'Gerak berkurang').click(); true`);
+        await val(page, `document.querySelector('#menu-pop .menu-seg [data-value="on"]').click(); true`);
         assert.equal(await val(page, `document.documentElement.classList.contains('reduce-motion') && reduced === true && localStorage.getItem(MOTION_KEY)`), '1');
-        assert.equal(await val(page, `document.querySelector('#menu-pop [aria-checked]').getAttribute('aria-checked')`), 'true');
+        assert.deepEqual(await val(page, `[...document.querySelectorAll('#menu-pop .menu-seg [aria-checked]')].map((b) => b.getAttribute('aria-checked'))`), ['true', 'false']);
+        assert.equal(await val(page, `document.getElementById('menu-pop').hidden`), false, 'picking On or Off keeps the menu open');
         await page.key('Escape');
         assert.equal(await val(page, `document.getElementById('menu-pop').hidden`), true);
         assert.equal(await val(page, `document.activeElement.id`), 'btn-menu');
-        // Tentang
-        await val(page, `document.getElementById('btn-menu').click(); [...document.querySelectorAll('#menu-pop .menu-item')].find((b) => b.textContent === 'Tentang').click(); true`);
+        // About
+        await val(page, `document.getElementById('btn-menu').click(); [...document.querySelectorAll('#menu-pop .menu-item')].find((b) => b.textContent === 'About').click(); true`);
         await page.waitFor(`document.getElementById('about-dialog').open`);
         await page.key('Escape');
         await page.waitFor(`!document.getElementById('about-dialog').open`);

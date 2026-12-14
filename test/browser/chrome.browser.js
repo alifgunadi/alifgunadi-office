@@ -39,13 +39,24 @@ module.exports = [
         items: [...document.querySelectorAll('#gear-pop [role=menuitem]')].map((b) => b.textContent), focus: document.activeElement.id,
         stopColor: getComputedStyle(document.getElementById('btn-stop')).color, stopBg: getComputedStyle(document.getElementById('btn-stop')).backgroundColor })`));
       assert.deepEqual([m.exp, m.role], ['true', 'menu']);
-      assert.deepEqual(m.items, ['Reset hubungan', 'Tentang', 'Restart', 'Exit']);
-      assert.equal(m.focus, 'btn-replay'); // the menu of the design: replay, the switches, then Restart and Stop
+      assert.deepEqual(m.items, ['Reset relationships', 'About', 'Restart', 'Exit']);
+      assert.equal(m.focus, 'btn-replay'); // replay, the On/Off settings, then Restart and Stop
       assert.equal(m.stopBg, 'rgba(0, 0, 0, 0)', 'Exit is a plain row, as the design');
-      assert.equal(await val(page, `getComputedStyle(document.getElementById('btn-alert'), '::after').content.startsWith('": nyala"')`), true, 'a switch says its state in words');
-      // keys: arrows move (and wrap), Escape closes and gives the focus back to the gear
+      // an On/Off setting is a pair of radio items in a labelled group; picking one keeps the menu open
+      const seg = JSON.parse(await val(page, `JSON.stringify({ roles: [...document.querySelectorAll('#gear-pop .menu-seg [role]')].map((b) => b.getAttribute('role') + ':' + b.textContent),
+        group: document.querySelector('#gear-pop .menu-seg').getAttribute('aria-labelledby'), alert: ['btn-alert-on', 'btn-alert-off'].map((i) => document.getElementById(i).getAttribute('aria-checked')) })`));
+      assert.deepEqual(seg.roles, ['menuitemradio:On', 'menuitemradio:Off', 'menuitemradio:On', 'menuitemradio:Off']);
+      assert.equal(await val(page, `document.getElementById('${seg.group}').textContent`), 'Needs-you alert');
+      assert.deepEqual(seg.alert, ['true', 'false']);
+      await val(page, `document.getElementById('btn-alert-off').click(); true`);
+      assert.deepEqual(await val(page, `[document.getElementById('gear-pop').hidden, alertOn, document.getElementById('btn-alert-on').getAttribute('aria-checked'), document.getElementById('btn-alert-off').getAttribute('aria-checked')]`), [false, false, 'false', 'true']);
+      await val(page, `document.getElementById('btn-alert-on').click(); document.getElementById('btn-replay').focus(); true`);
+      assert.equal(await val(page, `alertOn`), true);
+      // keys: arrows move (and wrap), left and right move between On and Off, Escape closes and gives the focus back to the gear
       await page.key('ArrowDown');
-      assert.equal(await val(page, `document.activeElement.id`), 'btn-alert');
+      assert.equal(await val(page, `document.activeElement.id`), 'btn-alert-on');
+      await page.key('ArrowRight');
+      assert.equal(await val(page, `document.activeElement.id`), 'btn-alert-off');
       await page.key('End');
       assert.equal(await val(page, `document.activeElement.id`), 'btn-stop');
       await page.key('ArrowDown');

@@ -76,6 +76,12 @@ for (const tab of tabButtons) {
   });
 }
 
+// An On/Off setting of a menu is a pair of radio items (`data-value` "on" / "off") in a `.menu-seg`, whose thumb glides to the checked one
+// (app.css). Used by the gear menu (alert.js, responsive.js) and the menu of the phone bar (responsive.js).
+function markOnOff(buttons, on) {
+  for (const b of buttons) if (b) b.setAttribute('aria-checked', String((b.dataset.value === 'on') === on));
+}
+
 // Task filters: one pressed at a time.
 for (const chip of document.querySelectorAll('.filters .chip')) {
   chip.addEventListener('click', () => {

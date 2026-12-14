@@ -42,6 +42,10 @@
 :root {
   --stage-inset: var(--space-4);
   --stage-sb: 12px;   /* the stage's thin scrollbar: overlays on that side keep clear of it */
+  /* the motion of the side panel and the menus: short, and slowing down into place like the stage menu; reduced motion switches the movement
+     off (end of file) */
+  --motion-base: .2s;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
 }
 
 html {
@@ -490,9 +494,6 @@ aside {
   background: var(--color-paper);
   border-left: 1px solid var(--color-line);
   overflow-x: clip; /* a panel slides in from the side (side-panel-in): it must not widen the page meanwhile */
-  /* the motion of the side panel: short, and slowing down into place like the stage menu; reduced motion switches it all off (end of file) */
-  --motion-base: .2s;
-  --ease-out: cubic-bezier(.2, .8, .2, 1);
 }
 
 .panel {
@@ -909,6 +910,22 @@ aside .tabs.has-pill .tab[aria-selected="true"]::after {
   top: calc(100% + var(--space-1));
   min-width: 240px;
   z-index: 40;
+  /* it grows out of its button's corner and shrinks back into it; `hidden` keeps it rendered until the fade ends (allow-discrete), so the
+     attribute still changes at once for the scripts */
+  transform-origin: top right;
+  transition: opacity var(--motion-base) var(--ease-out), scale var(--motion-base) var(--ease-out), translate var(--motion-base) var(--ease-out),
+    display var(--motion-base) allow-discrete;
+}
+
+.menu-pop[hidden] {
+  opacity: 0;
+  scale: .97;
+  translate: 0 -4px;
+  pointer-events: none;
+}
+
+@starting-style {
+  .menu-pop:not([hidden]) { opacity: 0; scale: .96; translate: 0 -6px; }
 }
 
 .menu-item {
@@ -935,17 +952,120 @@ aside .tabs.has-pill .tab[aria-selected="true"]::after {
 .menu-item[aria-checked]::after { content: ""; width: 18px; height: 18px; border: 2px solid var(--color-control-border); border-radius: 4px; }
 .menu-item[aria-checked="true"]::after { background: var(--color-focus); border-color: var(--color-focus); }
 
-/* the gear menu of the design: 250px, rows of 40px with the text 16px in; a switch says its state in words, not with a box. The words are
-   left out of the accessible name (aria-checked says it). On a phone the motion choice and "Tentang" live in the menu of the bar. */
-#gear-pop { width: 250px; min-width: 0; max-height: none; padding: var(--space-2) 0; border-color: var(--color-line-strong); }
-#gear-pop .menu-item { min-height: 40px; padding: 0 var(--space-4); border-radius: 0; }
-#gear-pop .menu-item[aria-checked] { justify-content: flex-start; }
+/* the gear menu: a small "Settings" head, then groups split by thin lines; rows of 40px (44 with a coarse pointer) with rounded hover
+   inside the card. An On/Off setting is its name and a pair of radio items (.menu-setting below). On a phone the motion choice and
+   "About" live in the menu of the bar. */
+#gear-pop { width: 280px; min-width: 0; max-height: none; padding: var(--space-2); border-color: var(--color-line-strong); }
+#gear-pop .menu-item { min-height: 40px; }
 #gear-pop .menu-item[aria-checked]::after { content: none; }
-#gear-pop .menu-item--state[aria-checked]::after { width: auto; height: auto; border: 0; border-radius: 0; background: none; }
-#gear-pop .menu-item--state[aria-checked="true"]::after { content: ": nyala" / ""; }
-#gear-pop .menu-item--state[aria-checked="false"]::after { content: ": mati" / ""; }
 @media (pointer: coarse), (any-pointer: coarse) { #gear-pop .menu-item { min-height: var(--ctl-44); } }
 @media (max-width: 900px) { #gear-pop .gear-wide { display: none; } }
+
+.menu-head {
+  padding: var(--space-1) var(--space-3) var(--space-2);
+  font-size: var(--fs-12);
+  line-height: var(--lh-16);
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.menu-pop .menu-sep {
+  height: 1px;
+  margin: var(--space-1) var(--space-2);
+  background: var(--color-line);
+}
+
+/* Replay activity while it plays: a "Playing" pill (text, so the state is not told by colour; aria-checked says it to a screen reader) */
+#gear-pop #btn-replay[aria-checked="true"]::after {
+  content: "Playing" / "";
+  width: auto;
+  height: auto;
+  border: 0;
+  padding: 2px var(--space-2);
+  font-size: var(--fs-12);
+  line-height: var(--lh-16);
+  font-weight: 800;
+  color: var(--color-running-fg);
+  background: var(--color-running-bg);
+  border-radius: var(--radius-pill);
+}
+
+/* Reset relationships waiting for its second click (relation.js is-armed): red, fading over */
+#btn-reset-relations {
+  transition: color var(--motion-base) var(--ease-out), background-color var(--motion-base) var(--ease-out);
+}
+
+#btn-reset-relations.is-armed {
+  color: var(--color-danger-fg);
+  background: var(--color-danger-bg);
+}
+
+/* An On/Off setting: the name, and On | Off as radio items in the segmented control of the design (.tabs). One thumb under them glides to
+   the checked one (its width is half the track less the gaps, so no script measures it); it carries the bar under the choice that
+   .tab[aria-checked] draws in components.css, so the state never rests on colour alone. */
+.menu-pop .menu-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 40px;
+  padding: 0 0 0 var(--space-3);
+  font-size: var(--fs-13);
+  line-height: var(--lh-16);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.menu-setting-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-seg {
+  position: relative;
+  flex: none;
+  width: 108px;
+}
+
+.menu-seg::before {
+  content: "";
+  position: absolute;
+  top: var(--space-1);
+  bottom: var(--space-1);
+  left: var(--space-1);
+  width: calc((100% - 3 * var(--space-1)) / 2);
+  border-radius: var(--radius-8);
+  background: linear-gradient(var(--color-ink), var(--color-ink)) center bottom 3px / calc(100% - 2 * var(--space-3)) 2px no-repeat, var(--color-paper);
+  box-shadow: var(--shadow-card);
+  transition: translate var(--motion-base) var(--ease-out);
+}
+
+.menu-seg:has(> [aria-checked="true"]:last-child)::before {
+  translate: calc(100% + var(--space-1)) 0;
+}
+
+.menu-seg .tab {
+  transition: color var(--motion-base) var(--ease-out);
+}
+
+.menu-seg .tab:not([aria-checked="true"]):hover {
+  color: var(--color-ink);
+}
+
+.menu-seg .tab[aria-checked="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+
+.menu-seg .tab[aria-checked="true"]::after {
+  content: none;
+}
+
+.menu-seg .tab:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-paper);
+}
 
 .menu-pop .confirm-row {
   display: flex;
@@ -1367,6 +1487,28 @@ html.reduce-motion .agent-row-body.is-opening {
 }
 
 @keyframes side-fade-in { from { opacity: 0; } }
+
+/* the same for the gear menu and the menu of the phone bar: they fade in and out without growing or sliding (the On/Off thumb jumps) */
+html.reduce-motion .menu-pop {
+  transition: opacity .15s ease-out, display .15s allow-discrete !important;
+}
+
+html.reduce-motion .menu-pop[hidden] {
+  scale: none;
+  translate: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .menu-pop {
+    transition: opacity .15s ease-out, display .15s allow-discrete !important;
+  }
+
+  .menu-pop[hidden] {
+    scale: none;
+    translate: none;
+  }
+}
 
 /* ---------- dialogs (About) ---------- */
 
