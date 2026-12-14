@@ -2,8 +2,14 @@
 
 const logEl = document.getElementById('log');
 const activityEmptyEl = document.getElementById('activity-empty');
+const activityPanelEl = document.getElementById('panel-activity');
 const logKey = (e) => (e ? e.t + '|' + e.desk + '|' + e.text : '');
 let lastLogKey = '';
+// New entries grow in on top and push the others down (app.css #log li.is-new), but only a few at a time, while the list shows and sits at
+// its top: a rebuild, a burst or a hidden list just shows the result. The class goes when the animation ends, so a later tab switch does not
+// replay it (one cut short by a switch plays once more when the tab comes back).
+const LOG_ANIM_MAX = 3;
+logEl.addEventListener('animationend', (e) => e.target.classList.remove('is-new'));
 function renderLog(entries) {
   // The server sends the whole log each time, but normally only a few entries are new (oldest first).
   // Add just those on top and trim the tail; rebuild only when the previous newest entry is not found.
@@ -20,9 +26,11 @@ function renderLog(entries) {
   }
   if (!incremental) logEl.textContent = '';
   lastLogKey = newest;
+  const animate = incremental && entries.length - from <= LOG_ANIM_MAX && !reduced && !activityPanelEl.hidden && logEl.scrollTop < 1;
   for (const e of entries.slice(from)) {
     const role = roleOf(e.desk);
     const li = document.createElement('li');
+    if (animate) li.className = 'is-new';
     const time = document.createElement('span');
     time.className = 'time';
     const at = new Date(e.t), two = (n) => String(n).padStart(2, '0');

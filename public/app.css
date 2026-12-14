@@ -489,6 +489,10 @@ aside {
   padding: var(--space-3);
   background: var(--color-paper);
   border-left: 1px solid var(--color-line);
+  overflow-x: clip; /* a panel slides in from the side (side-panel-in): it must not widen the page meanwhile */
+  /* the motion of the side panel: short, and slowing down into place like the stage menu; reduced motion switches it all off (end of file) */
+  --motion-base: .2s;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
 }
 
 .panel {
@@ -500,6 +504,66 @@ aside {
 
 .panel[hidden] {
   display: none;
+}
+
+/* the panel of the selected tab comes in from that tab's side (chrome.js sets data-tab-dir) while the pill glides over */
+aside .panel {
+  animation: side-panel-in var(--motion-base) var(--ease-out);
+}
+
+aside[data-tab-dir="prev"] .panel {
+  animation-name: side-panel-in-prev;
+}
+
+@keyframes side-panel-in { from { opacity: 0; translate: 8px 0; } }
+@keyframes side-panel-in-prev { from { opacity: 0; translate: -8px 0; } }
+
+/* the selected tab: one pill under the tabs (chrome.js placeTabPill) instead of each tab's own background, shadow and bar */
+aside .tabs.has-pill {
+  position: relative;
+}
+
+aside .tabs.has-pill .tab {
+  transition: color var(--motion-base) var(--ease-out);
+}
+
+aside .tabs.has-pill .tab[aria-selected="true"] {
+  background: transparent;
+  box-shadow: none;
+}
+
+aside .tabs.has-pill .tab:focus-visible {
+  box-shadow: 0 0 0 2px var(--color-paper);
+}
+
+aside .tabs.has-pill .tab[aria-selected="true"]::after {
+  content: none;
+}
+
+.tabs-pill {
+  position: absolute;
+  top: var(--space-1);
+  bottom: var(--space-1);
+  left: 0;
+  border-radius: var(--radius-8);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
+  pointer-events: none;
+}
+
+.tabs-pill::after { /* the marker that does not depend on colour, as components.css draws it under a selected tab */
+  content: "";
+  position: absolute;
+  left: var(--space-3);
+  right: var(--space-3);
+  bottom: 3px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-ink);
+}
+
+.tabs-pill.is-gliding {
+  transition: transform var(--motion-base) var(--ease-out), width var(--motion-base) var(--ease-out);
 }
 
 .filters {
@@ -542,6 +606,24 @@ aside {
 
 #log li:first-child {
   background: var(--color-highlight);
+}
+
+/* a new entry comes in on top (log.js is-new): it eases down into place, and where the browser can animate to the row's own height it grows
+   from nothing, so the older rows slide down instead of jumping; the highlight fades off the row it leaves */
+#log li {
+  transition: background-color .4s ease;
+}
+
+#log li.is-new {
+  animation: log-row-in var(--motion-base) var(--ease-out);
+}
+
+@keyframes log-row-in { from { opacity: 0; translate: 0 -6px; } }
+
+@supports (interpolate-size: allow-keywords) {
+  #log { interpolate-size: allow-keywords; }
+  #log li.is-new { overflow: hidden; animation-name: log-row-grow; }
+  @keyframes log-row-grow { from { height: 0; padding-block: 0; opacity: 0; } to { height: auto; } }
 }
 
 #log .time {
@@ -622,6 +704,18 @@ aside {
 .chat-line--them {
   background: var(--color-wash);
 }
+
+/* a new line pops up from its speaker's side (chatlog.js is-new): scale and opacity only, so the list does not grow while it plays */
+.chat-line.is-new {
+  animation: chat-line-in var(--motion-base) var(--ease-out);
+  transform-origin: left bottom;
+}
+
+.chat-line--me.is-new {
+  transform-origin: right bottom;
+}
+
+@keyframes chat-line-in { from { opacity: 0; scale: .9; } }
 
 .chat-text {
   margin-top: 2px;
@@ -1391,6 +1485,16 @@ html.reduce-motion *::after {
 /* the open row of the design: a line, what it did (time, then the activity), how long in this status in its colour, "Buka interaksi" */
 .agent-row-body { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); margin: 0 var(--space-3); padding: 9px 0 13px; border-top: 1px solid var(--color-line); }
 .agent-row-body[hidden] { display: none; }
+/* a row that unfolds grows open (agent-card.js is-opening) and folds shut again where the browser can animate to and from the row's own
+   height (the other row moving the opposite way keeps the list steady); elsewhere it eases in and closes at once */
+.agent-row-body.is-opening { animation: agent-row-in var(--motion-base) var(--ease-out); }
+@keyframes agent-row-in { from { opacity: 0; translate: 0 -4px; } }
+@supports (interpolate-size: allow-keywords) {
+  .agent-row-body { interpolate-size: allow-keywords; transition: height .16s ease-in, padding-block .16s ease-in, opacity .12s ease-in, display .16s allow-discrete; }
+  .agent-row-body[hidden] { height: 0; padding-block: 0; opacity: 0; overflow: hidden; }
+  .agent-row-body.is-opening { overflow: hidden; animation-name: agent-row-grow; }
+  @keyframes agent-row-grow { from { height: 0; padding-block: 0; opacity: 0; } to { height: auto; } }
+}
 .agent-row-body .agent-card-log { align-self: stretch; gap: 2px; max-height: calc(5 * var(--lh-16) + 4 * 2px); font-weight: 600; }
 .agent-row-body .agent-card-ago { width: 60px; }
 .agent-row-body .agent-card-meta { margin-top: 2px; font-weight: 700; }

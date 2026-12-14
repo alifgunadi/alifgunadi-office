@@ -19,14 +19,44 @@ const LEGEND_ZONES = [['trainer', 'CEO Office'], ['product', 'Product'], ['eng',
 // still updated, so the activity log keeps filling while another tab is showing.
 const tabButtons = [document.getElementById('tab-tasks'), document.getElementById('tab-status'), document.getElementById('tab-activity'), document.getElementById('tab-chat')];
 const visibleTabs = () => tabButtons.filter((t) => !t.hidden); // the Tasks tab is hidden: the page has no way to start a task
+const sidePanelEl = document.getElementById('side-panel');
+
+// One pill marks the selected tab and glides from tab to tab (app.css .tabs-pill) instead of each tab drawing its own. It is placed when a tab
+// is selected and when a tab changes size (a resize, the web font, the Tasks tab showing), never per frame; a size change moves it at once,
+// only a change of tab glides. Without ResizeObserver it is left out and the tabs keep their own marker.
+const tabPill = document.createElement('span');
+tabPill.className = 'tabs-pill';
+tabPill.setAttribute('aria-hidden', 'true');
+function placeTabPill() {
+  const on = tabButtons.find((t) => t.getAttribute('aria-selected') === 'true');
+  if (!on || !on.offsetWidth) return; // nothing to measure while it is not shown
+  tabPill.style.width = on.offsetWidth + 'px';
+  tabPill.style.transform = 'translateX(' + on.offsetLeft + 'px)';
+}
+if (window.ResizeObserver) {
+  const tabList = tabButtons[0].parentElement;
+  tabList.prepend(tabPill);
+  tabList.classList.add('has-pill');
+  const ro = new ResizeObserver(() => {
+    tabPill.classList.remove('is-gliding');
+    placeTabPill();
+    requestAnimationFrame(() => tabPill.classList.add('is-gliding'));
+  });
+  ro.observe(tabList);
+  for (const tab of tabButtons) ro.observe(tab);
+}
 
 function selectTab(button, focus) {
+  // the panel that comes in slides from the side of its tab (app.css side-panel-in)
+  const was = tabButtons.findIndex((t) => t.getAttribute('aria-selected') === 'true'), now = tabButtons.indexOf(button);
+  if (was >= 0 && was !== now) sidePanelEl.dataset.tabDir = now > was ? 'next' : 'prev';
   for (const tab of tabButtons) {
     const on = tab === button;
     tab.setAttribute('aria-selected', String(on));
     tab.tabIndex = on ? 0 : -1;
     document.getElementById(tab.getAttribute('aria-controls')).hidden = !on;
   }
+  placeTabPill();
   if (button.id === 'tab-status' && typeof updateAgentCard === 'function') updateAgentCard(); // the cards are only kept up to date while the tab shows
   if (button.id === 'tab-chat' && typeof onChatTabShown === 'function') onChatTabShown(); // the transcript goes to its newest line
   if (focus) button.focus();
