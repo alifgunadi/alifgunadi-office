@@ -10,6 +10,7 @@ const STAGE_MENU_ITEMS = [
   { id: 'all-ceo', order: 'ceo', icon: '\u{1F3E2}', label: 'Call everyone to the CEO room' },
   { id: 'all-back', order: 'back', icon: '\u{1FA91}', label: 'Everyone back to their desks' },
   { id: 'main-ceo', order: '', icon: '\u{1F6B6}', label: 'Alif goes to the CEO room' },
+  { id: 'main-pantry', order: '', icon: '☕', label: 'Alif takes a pantry break' },
 ];
 
 const STAGE_MENU_STAGGER_MS = 140;  // the answers above the characters start this much apart, so they do not all pop up in the same frame
@@ -32,10 +33,17 @@ function stageMenuPlan(orderId, cands) {
   return { send, busy, total };
 }
 
-// Why an item does nothing right now ('' when it works). hasCeo: the CEO room and his desk exist in this layout.
-function stageMenuDisabled(itemId, cands, hasCeo) {
+// Why an item does nothing right now ('' when it works). hasCeo: the CEO room and his desk exist in this layout. main (for his pantry break):
+// { status: the state of his desk, lounge: the lounge and his desk exist, onBreak: he is on a pantry break or on his way to it }. Like the
+// orders, the break waits while his desk has real work, so the picture never lies.
+function stageMenuDisabled(itemId, cands, hasCeo, main) {
   const item = STAGE_MENU_ITEMS.find((i) => i.id === itemId);
   if (!item) return 'Unknown';
+  if (itemId === 'main-pantry') {
+    if (!main || !main.lounge) return 'No pantry';
+    if (main.onBreak) return 'Already on a break';
+    return orderBlocked('lounge', main.status, false);
+  }
   if (!item.order) return hasCeo ? '' : 'No CEO room';
   const plan = stageMenuPlan(item.order, cands);
   if (plan.total === 0) return 'No employees yet';
@@ -51,6 +59,27 @@ function stageMenuSummary(orderId, r) {
   const tail = (busy ? ', ' + busy + ' busy working' : '') + (failed ? ', ' + failed + ' found no way' : '');
   if (!sent) return 'Nobody could be called ' + where + tail;
   return stageMenuPeople(sent) + ' sent ' + where + tail;
+}
+
+// Which lounge slot he takes for a pantry break, or -1 when every one is taken. owners: the id of whoever has each slot (null = free),
+// groups: the conversation groups (slot indices, CHAT_GROUPS in agents.js), partners: ids of the people in the lounge or on their way there,
+// acts: the slots with something to do (the coffee machine, the TV, an arcade machine, a plant), start: where to start among them.
+// With people there, the free slot of the group with the most of them, so he can talk with them; else something to do; else any free slot.
+function stageMenuPantrySlot(owners, groups, partners, acts, start) {
+  const own = Array.isArray(owners) ? owners : [], n = own.length, who = new Set(Array.isArray(partners) ? partners : []);
+  const free = (i) => Number.isInteger(i) && i >= 0 && i < n && own[i] === null;
+  let best = -1, most = 0;
+  for (const g of Array.isArray(groups) ? groups : []) {
+    const seat = g.find(free);
+    if (seat === undefined) continue;
+    const k = g.filter((i) => who.has(own[i])).length;
+    if (k > most) { most = k; best = seat; }
+  }
+  if (best >= 0) return best;
+  const s = Math.abs(Math.floor(Number(start) || 0)), list = (Array.isArray(acts) ? acts : []).filter(free);
+  if (list.length) return list[s % list.length];
+  for (let i = 0; i < n; i++) if (free((s + i) % n)) return (s + i) % n;
+  return -1;
 }
 
 // Delay (ms) before the i-th answer shows; none with reduced motion.
