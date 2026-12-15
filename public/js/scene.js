@@ -296,7 +296,9 @@ function renderNow() {
   frame(performance.now());
 }
 function isBusy() {
-  for (const a of agents.values()) if (a.dir !== 0 || a.st || bowActive(a.bowAt, performance.now()) || actActive(a.act, performance.now())) return true; // walking, bowing or acting out an emote; a character that only types at its desk is drawn at the slow rate
+  // walking (a.dir/a.st on its route or stroll, a.man.moving under his control (control.js), which never sets a.dir), bowing or acting out an emote;
+  // a character that only types at its desk is drawn at the slow rate
+  for (const a of agents.values()) if (a.dir !== 0 || a.st || (a.man && a.man.moving) || bowActive(a.bowAt, performance.now()) || actActive(a.act, performance.now())) return true;
   return pet.moving || !!pet.ride || flights.length > 0 || emotes.size > 0 || pet.joy > performance.now() || petCareActive(performance.now());
 }
 function frame(t) {

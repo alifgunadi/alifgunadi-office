@@ -61,6 +61,8 @@ module.exports = [
         await page.click(...(await client(page, fx, fy)));
         await page.waitFor(`mainAgent().man && mainAgent().man.mode === 'walking'`);
         const total = await val(page, `mainAgent().man.path.total`);
+        // the busy frame rate (scene.js isBusy) must come from his own walk, not from the dragon flying with him
+        assert.equal(await val(page, `isBusy()`), true, 'walking on his own keeps the busy frame rate');
         await page.sleep(500);
         const d = await val(page, `mainAgent().man.d`);
         assert.ok(d > 20 && d < 140 * 0.9, `walked ${d.toFixed(0)} of ${total.toFixed(0)} units in half a second`);
