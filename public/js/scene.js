@@ -142,6 +142,8 @@ function drawOverlays(cssW) {
       // away from the desk: no marker above the head (the design); the look of each person tells them apart, a hover or focus shows the name
       if (a.man && a.man.mode === 'conversing' && !emotes.has(a.id)) {
         draws.push(() => speechIcon(cx, a.hy * sc - 60, '💬'));
+      } else if (emotes.has(a.id) && a.loc === 'in the lounge') {
+        // an answer is above the head (drawEmotes): no TV, arcade or chat icon in the same place
       } else if (a.loc === 'in the lounge' && a.slot >= 0 && layout.lounge.slots[a.slot] && /^(watch|game)$/.test(layout.lounge.slots[a.slot].anim || '') && (reduced || ((animT / 1000 + a.seed) % 9) < 3)) {
         const game = layout.lounge.slots[a.slot].anim === 'game';
         draws.push(() => speechIcon(cx, a.hy * sc - 60, game ? '🎮' : '📺')); // on the sofa in front of the TV, or at an arcade machine
@@ -249,6 +251,7 @@ function render(t) {
   try { updateReception(t); } catch (err) { warnOnce(err); }
   try { computeChat(animT); } catch (err) { warnOnce(err); }
   try { updateReactions(t); } catch (err) { warnOnce(err); }
+  try { updatePantryTalk(t); } catch (err) { warnOnce(err); } // his small talk on a pantry break (interact.js)
   refreshAria();
 
   const cached = renderCacheStep(pw, ph); // the floors, the ground and the static furniture as bitmaps (render-cache.js)

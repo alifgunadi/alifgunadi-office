@@ -189,7 +189,7 @@ function updateAgents(dt, now, big) {
         }
       } else if (!reduced && !big && L.cols !== 2) {
         if (!a.nextStroll) a.nextStroll = now + strollDelay(a);
-        else if (now >= a.nextStroll) startStroll(a, now);
+        else if (now >= a.nextStroll && !(a.id === MAIN_ID && a.order && a.chat)) startStroll(a, now); // on his pantry break he stays while he has somebody to talk with (computeChat)
       }
     } else if (!a.st) { a.nextStroll = 0; }
     if (a.st) {

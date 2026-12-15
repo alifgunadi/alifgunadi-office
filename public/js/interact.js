@@ -98,6 +98,30 @@ function updateBows(m, now) {
   }
 }
 
+// Every frame (scene.js): on his pantry break (a.order of kind 'pantry', stage-menu.js) he talks now and then with the person nearest to him in the lounge
+// (pantryTalk, interact-logic.js): his line and the answer in bubbles and in the Chat tab. Returns at once unless he sits in the lounge on a break and an
+// exchange is due; nobody near means a look again in two seconds. No relationship points: nobody chose this action.
+function updatePantryTalk(now) {
+  const m = mainAgent(), b = m && m.order && m.order.kind === 'pantry' ? m.order : null;
+  if (!b || m.man || m.loc !== 'in the lounge' || now < b.talkAt || b.talks >= PANTRY_TALK_MAX || emotes.has(MAIN_ID)) return;
+  if (typeof replayActive !== 'undefined' && replayActive) return;
+  let best = null, bd = PANTRY_TALK_RADIUS;
+  for (const o of agents.values()) {
+    if (o === m || o.loc !== 'in the lounge' || emotes.has(o.id)) continue;
+    const d = Math.hypot(o.x - m.x, o.y - m.y);
+    if (d <= bd) { bd = d; best = o; }
+  }
+  if (!best) { b.talkAt = now + 2000; return; }
+  const [line, reply] = pantryTalk(++b.talks, b.seed), delay = reduced ? 0 : PANTRY_TALK_REPLY_MS;
+  emotes.set(MAIN_ID, { icon: '💬', text: line, t0: now, ttl: EMOTE_MS });
+  emotes.set(best.id, { icon: '💬', text: reply, t0: now + delay, ttl: EMOTE_MS });
+  logChat(MAIN_ID, best.id, 'question', line); // Chat tab (chatlog.js)
+  logChat(best.id, MAIN_ID, 'reply', reply);
+  b.talkAt = now + PANTRY_TALK_GAP_MS;
+  requestRender();
+  setTimeout(requestRender, delay + EMOTE_MS + 80); // clears the answer when nothing else is redrawing (reduced motion)
+}
+
 // Screen space (css px), called from drawOverlays after the other bubbles: the answer above the status bubble of a desk, or above the colour dot of a character away from it.
 function drawEmotes(cssW) {
   if (!emotes.size) return;

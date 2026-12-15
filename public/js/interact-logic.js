@@ -125,6 +125,35 @@ const INTERACT_WARM = [
   ['Best friends, thank you!', "You're the best", 'You made my day, boss'],
 ];
 
+// His pantry break (stage-menu.js): what he and the person nearest to him in the lounge say to each other (updatePantryTalk in interact.js). The first
+// exchange of a break is a greeting, then small talk in turn. Every line fits a bubble (32 characters).
+const PANTRY_TALK_FIRST_MS = 1500;   // the greeting comes this long after he sits down...
+const PANTRY_TALK_GAP_MS = 14000;    // ...then one exchange every this long...
+const PANTRY_TALK_MAX = 6;           // ...at most this many in one break
+const PANTRY_TALK_REPLY_MS = 1200;   // the answer shows this long after his line
+const PANTRY_TALK_RADIUS = 200;      // he talks with somebody in the lounge this close to him (world units)
+const PANTRY_GREETINGS = [
+  ['Mind if I join you?', 'Sure, boss! Have a seat'],
+  ['Room for one more?', 'Always! Come sit with us'],
+  ['Break time, huh?', 'Yes! Join us, boss'],
+];
+const PANTRY_SMALL_TALK = [
+  ['How is the coffee today?', 'Strong, just how you like it'],
+  ['Any plans for the weekend?', 'Hiking, if it does not rain'],
+  ['Seen a good film lately?', 'A sci-fi one, loved it'],
+  ['I really needed this break', 'Same here, busy week'],
+  ['Who stocked the fridge?', 'The devops crew, as always'],
+  ['Tea or coffee for you?', 'Coffee, always coffee'],
+  ['How is the team doing?', 'Good vibes all around'],
+];
+
+// The n-th exchange of a break (n from 1) as [his line, the answer]; seed varies the lines from one break to the next.
+function pantryTalk(n, seed) {
+  const k = Math.max(1, Math.floor(Number(n) || 1)), s = Math.abs(Math.floor(Number(seed) || 0));
+  if (k === 1) return PANTRY_GREETINGS[s % PANTRY_GREETINGS.length];
+  return PANTRY_SMALL_TALK[(s + k - 2) % PANTRY_SMALL_TALK.length];
+}
+
 function interactActionById(id) {
   return INTERACT_EMOTES.concat(INTERACT_TOPICS).find((a) => a.id === id) || null;
 }

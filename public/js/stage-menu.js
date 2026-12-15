@@ -2,7 +2,8 @@
 
 // ---------- the right-click menu of the stage ----------
 // A right click (the contextmenu event on the stage; the browser's own menu stays everywhere else) or Shift+F10 / the menu key with the stage focused
-// opens #stage-menu at the pointer: orders for all the employees (the lounge/pantry, the CEO room, back to the desks), AlifGunadi into the CEO room, and
+// opens #stage-menu at the pointer: orders for all the employees (the lounge/pantry, the CEO room, back to the desks), AlifGunadi into the CEO room or on a
+// pantry break, and
 // one item for what is under the pointer ("Walk here" on the floor, the character's pop-up on a desk or a character). Which characters can be sent,
 // the texts and the place of the menu are the pure stage-menu-logic.js (tested in Node); the orders themselves are the machinery of orders.js
 // (orderLounge, orderCeo, orderGoBack: a desk that is working or waiting is never sent) and control.js (sendMain). Local to the page: nothing goes to
@@ -109,6 +110,80 @@ function stageMenuMainToCeo() {
   showToast(NO_ROUTE_TEXT);
 }
 
+// ---- his pantry break: he walks to a free place in the lounge (beside the people there, so he can talk with them, else the coffee machine, the TV,
+// an arcade machine or a plant: stageMenuPantrySlot) and takes it like anybody on a break: the ordinary lounge state of agents.js with a.order of kind
+// 'pantry' for ORDER_LOUNGE_MS. So he sits or does what the place is for, moves to another place now and then while nobody is there to talk with,
+// talks with the person near him (updatePantryTalk, interact.js) and goes back to his desk when the break is over or work arrives. Any other walk
+// ends it (beginManual clears a.order).
+let pantryBreaks = 0;
+
+// His state for the menu item (stageMenuDisabled).
+function stageMenuMainState() {
+  const a = mainAgent(), m = a && a.man;
+  return {
+    status: a ? statusOf(a) : 'idle',
+    lounge: !!(a && layout && layout.lounge && layout.byId.get(MAIN_ID)),
+    onBreak: !!a && (!!(a.order && a.order.kind === 'pantry') || !!(m && m.mode === 'walking' && m.target && m.target.kind === 'pantry')),
+  };
+}
+
+function pantrySlotFor(a) {
+  const S = layout.lounge.slots, n = S.length;
+  if (slotOwner.length !== n) slotOwner = new Array(n).fill(null); // as assignSlot (agents.js)
+  const partners = [];
+  for (const o of agents.values()) if (o !== a && o.slot >= 0 && !o.man) partners.push(o.id);
+  const acts = [];
+  S.forEach((s, i) => { if (/^(coffee|watch|game|stretch)$/.test(s.anim || '')) acts.push(i); });
+  return stageMenuPantrySlot(slotOwner.map((id) => (id === a.id ? null : id)), CHAT_GROUPS, partners, acts, hashStr(MAIN_ID) + pantryBreaks);
+}
+
+function pantryBreakStart(a, now) {
+  a.hold = 0;
+  a.order = { kind: 'pantry', until: now + ORDER_LOUNGE_MS, talkAt: now + PANTRY_TALK_FIRST_MS, talks: 0, seed: pantryBreaks };
+}
+
+// He reaches the place picked for him (finishWalk, control.js) and takes it. Returns false when there is no free place any more (he stands where he is).
+function pantryArrive(a, idx) {
+  const S = layout.lounge && layout.lounge.slots, now = performance.now();
+  if (!S) return false;
+  if (slotOwner.length !== S.length) slotOwner = new Array(S.length).fill(null);
+  if (!(idx >= 0 && idx < S.length) || (slotOwner[idx] !== null && slotOwner[idx] !== a.id)) idx = pantrySlotFor(a); // taken while he walked: the next best place
+  if (idx < 0) return false;
+  releaseSlot(a);
+  slotOwner[idx] = a.id; a.slot = idx;
+  if (!buildRoute(a, S[idx])) { releaseSlot(a); return false; } // the route from his desk: the way back when the break is over
+  a.man = null; a.st = null; a.s = a.total; a.chair = 1; a.dir = 0;
+  a.nextStroll = now + strollDelay(a);
+  pantryBreakStart(a, now);
+  return true;
+}
+
+function stageMenuMainToPantry() {
+  const a = mainAgent(), g = layout && layout.lounge, now = performance.now();
+  if (!a || !g || !layout.byId.get(MAIN_ID)) return showToast(NO_ROUTE_TEXT);
+  pantryBreaks++;
+  const say = () => {
+    emotes.set(MAIN_ID, { icon: '☕', text: '', t0: now, ttl: 1800 });
+    logChat(MAIN_ID, MAIN_ID, 'order', '☕ Pantry break');
+    announce('AlifGunadi takes a pantry break');
+    requestRender();
+  };
+  if (!a.man && a.slot >= 0) { pantryBreakStart(a, now); say(); return; } // already in the lounge (or on his way) by himself: the break starts there
+  const idx = pantrySlotFor(a);
+  if (idx < 0) return showToast('The pantry is full');
+  const sl = g.slots[idx], path = pathTo(a, g.hub.x, g.hub.y);
+  if (!path) return showToast(NO_ROUTE_TEXT);
+  for (const q of slotVia(sl).concat([[sl.x, sl.y]])) { // from the hub as the lounge route does: round the furniture, then into the place (a sofa seat is not free floor)
+    const l = path.pts[path.pts.length - 1];
+    path.total += Math.hypot(q[0] - l[0], q[1] - l[1]);
+    path.pts.push(q); path.cum.push(path.total);
+  }
+  const m = beginManual(a);
+  m.path = path; m.d = 0; m.target = { kind: 'pantry', x: sl.x, y: sl.y, slot: idx }; m.mode = 'walking'; m.moving = true; m.last = now;
+  say();
+  if (reduced) finishWalk(a); // no walking with reduced motion: he is simply there
+}
+
 // ---- open / close
 
 function openStageMenu(clientX, clientY, hit, fromKeyboard) {
@@ -121,8 +196,8 @@ function openStageMenu(clientX, clientY, hit, fromKeyboard) {
   stageMenu.act = act;
   stageMenu.ctxItem.li.hidden = stageMenu.ctxSep.hidden = !act;
   if (act) stageMenuSet(stageMenu.ctxItem, act.label, '', act.icon);
-  const cands = stageMenuCands(), hasCeo = stageMenuHasCeo();
-  for (const d of STAGE_MENU_ITEMS) stageMenuSet(stageMenu.items.get(d.id), d.label, stageMenuDisabled(d.id, cands, hasCeo), d.icon);
+  const cands = stageMenuCands(), hasCeo = stageMenuHasCeo(), main = stageMenuMainState();
+  for (const d of STAGE_MENU_ITEMS) stageMenuSet(stageMenu.items.get(d.id), d.label, stageMenuDisabled(d.id, cands, hasCeo, main), d.icon);
   stageMenu.fromKeyboard = !!fromKeyboard;
   stageMenu.opener = fromKeyboard ? document.activeElement : null;
   clearTimeout(stageMenu.closeT); stageMenuEl.classList.remove('is-closing'); // opened again while it was still fading out
@@ -160,6 +235,7 @@ function stageMenuRun(act) {
     if (ctx.kind === 'walk') { if (!commandMove(ctx.x, ctx.y)) refuse([ctx.x, ctx.y], BLOCKED_TEXT); }
     else if (typeof openAgentCard === 'function') openAgentCard(ctx.id, kb);
   } else if (act === 'main-ceo') stageMenuMainToCeo();
+  else if (act === 'main-pantry') stageMenuMainToPantry();
   else {
     const d = STAGE_MENU_ITEMS.find((i) => i.id === act);
     if (d && d.order) stageMenuOrderAll(d.order);

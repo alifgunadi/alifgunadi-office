@@ -133,6 +133,7 @@ function beginManual(a) {
   if (a.man) return a.man;
   cancelStroll(a);
   releaseSlot(a);
+  a.order = null; // a walk of his own ends a pantry break (stage-menu.js); otherwise he would go back to the lounge once he sits down at his desk
   a.route = null; a.total = 0; a.prefix = 0;
   a.s = 1;            // anything above 0.5 means "away from the desk": the chair slides out, the bubble gives way to a dot
   a.man = { mode: 'standing', path: null, d: 0, dist: 0, moving: false, target: null, facing: [0, 1], last: performance.now(), key: layoutKey(layout) };
@@ -228,6 +229,7 @@ function finishWalk(a) {
     announce('AlifGunadi goes back to his desk');
     return;
   }
+  if (t.kind === 'pantry' && typeof pantryArrive === 'function' && pantryArrive(a, t.slot)) return; // he takes his place in the lounge (stage-menu.js); a.man is gone
   if (t.kind === 'desk') {
     m.mode = 'conversing';
     m.facing = [0, -1]; // looks at the owner behind the desk
@@ -292,7 +294,7 @@ function strokeRing(x, y, r, color, width, fill) {
 const MARK_R = 12, MARK_FILL = 'rgba(234,138,12,0.24)', MARK_RING = 'rgba(234,138,12,0.95)';
 function drawWalkMark(now) {
   const a = layout && mainAgent(), m = a && a.man;
-  if (!m || !m.target || m.target.kind === 'own') return; // on his way back to his desk: no mark
+  if (!m || !m.target || m.target.kind === 'own' || m.target.kind === 'pantry') return; // on his way to a seat (his desk, a place in the lounge): no mark
   const walking = m.mode === 'walking', x = walking ? m.target.x : a.x, y = walking ? m.target.y : a.y;
   const k = walking && !reduced ? 1 + 0.08 * Math.sin(now / 240) : 1; // only while he walks, so the frame rate is already the busy one
   strokeRing(x, y, MARK_R * k, TOWN.ink, 1.6, MARK_FILL);
