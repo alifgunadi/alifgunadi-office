@@ -12,7 +12,7 @@ const parse = (o) => run(`(() => { const s = battleStoreParse(${J(typeof o === '
 
 describe('loading', () => {
   it('restores a valid blob', () => {
-    const blob = { v: 1, exp: { main: 120, lead-security: 40 }, rec: { lead-security: { w: 2, l: 1, d: 0, f: 3, t: T } }, day: '2026-12-16', n: { lead-security: 3 }, streak: { cur: 2, best: 5 } };
+    const blob = { v: 1, exp: { main: 120, 'lead-security': 40 }, rec: { 'lead-security': { w: 2, l: 1, d: 0, f: 3, t: T } }, day: '2026-12-16', n: { 'lead-security': 3 }, streak: { cur: 2, best: 5 } };
     assert.deepEqual(parse(blob), blob);
   });
   it('starts fresh for text that cannot be used', () => {
