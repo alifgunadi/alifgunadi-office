@@ -69,7 +69,7 @@ function battleResultLines(res, names) {
     for (const u of p.unlocks) if (u.level === lv) lines.push('Learned ' + battleSkillById(u.skillId).name + '!');
   }
   if (a.gain > 0) lines.push(names[1] + ' gained ' + a.gain + ' EXP.');
-  if (res.result === 'win' || res.streak.cur > 0) lines.push('Win streak ' + res.streak.cur + ' (best ' + res.streak.best + ')');
+  if (res.result === 'win') lines.push('Win streak ' + res.streak.cur + ' (best ' + res.streak.best + ')');
   return lines;
 }
 
