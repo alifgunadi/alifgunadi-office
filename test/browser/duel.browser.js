@@ -220,4 +220,30 @@ module.exports = [
       } finally { await reset(page); }
     },
   },
+  {
+    name: 'duel: on a phone (upright and on its side) the panels, the text box and the menu do not cover each other, every button is 44px, and the side sheet stays behind',
+    async run(page) {
+      try {
+        await quick(page);
+        for (const [w, h] of [[390, 800], [844, 390], [768, 1024]]) {
+          await page.viewport(w, h, { touch: true });
+          await val(page, `duelStart('lead-devops'); true`);
+          await inBattle(page);
+          const r = await val(page, `(() => {
+            const box = (q) => { const e = document.querySelector(q), b = e.getBoundingClientRect(); return { x0: b.left, y0: b.top, x1: b.right, y1: b.bottom }; };
+            const hit = (a, b) => a.x0 < b.x1 - 1 && b.x0 < a.x1 - 1 && a.y0 < b.y1 - 1 && b.y0 < a.y1 - 1;
+            const foe = box('.battle-panel--foe'), me = box('.battle-panel--me'), text = box('.battle-text'), menu = box('.battle-menu');
+            const small = [...document.querySelectorAll('#battle-menu button')].filter((b) => b.getBoundingClientRect().height < 44).length;
+            const top = document.elementFromPoint((menu.x0 + menu.x1) / 2, (menu.y0 + menu.y1) / 2);
+            return { overlaps: [hit(foe, me), hit(foe, text), hit(me, text), hit(foe, menu), hit(me, menu), hit(text, menu)], small, menuOnTop: !!top.closest('#battle-menu'), inside: menu.x1 <= innerWidth + 1 && menu.y1 <= innerHeight + 1 && text.x1 <= innerWidth + 1 };
+          })()`);
+          assert.deepEqual(r.overlaps, [false, false, false, false, false, false], w + 'x' + h + ' overlaps');
+          assert.equal(r.small, 0, w + 'x' + h + ' small buttons');
+          assert.equal(r.menuOnTop, true, w + 'x' + h + ' the menu is the topmost');
+          assert.equal(r.inside, true, w + 'x' + h + ' inside the screen');
+          await reset(page); await quick(page);
+        }
+      } finally { await page.viewport(1440, 900, { touch: false }); await reset(page); }
+    },
+  },
 ];
