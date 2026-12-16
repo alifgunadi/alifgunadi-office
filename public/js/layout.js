@@ -92,6 +92,7 @@ function loungeWide(g) {
   g.plants = []; g.seats = [];
   g.sofa = { back: [X + 39, Y + 25, X + 263, Y + 47], cushions: [[42, 112], [115, 185], [189, 259]].map(([a, b]) => [X + a, Y + 47, X + b, Y + 97]) };
   g.rug = [X + 54, Y + 234, X + 398, Y + 422];
+  g.arena = { me: [X + 96, Y + 336], foe: [X + 356, Y + 336] }; // the two duel places on the rug (the four chat slots on it stay where they were)
   g.pantry = { counter: [X + 39, Y + 487, X + 488, Y + 547], machine: [X + 69, Y + 466, X + 108, Y + 500], fridge: [X + 428, Y + 453, X + 479, Y + 547] };
   const tvVia = (x) => [[X + 425, row], [X + 425, Y + 90], [X + x, Y + 90]], gameVia = [[X + 640, row], [X + 640, Y + 130]];
   g.tv = { screen: [X + 458, Y + 28, X + 602, Y + 44], couch: [X + 446, Y + 119, X + 614, Y + 166], seats: [[X + 452, Y + 125, X + 527, Y + 159], [X + 533, Y + 125, X + 608, Y + 159]] };
@@ -585,6 +586,10 @@ function addLoungeWide(L) {
   L.ground.push(() => {
     const [r0, r1, r2, r3] = g.rug;
     townRect(r0, r1, r2, r3, 24, '#d6b77c', 3, TOWN.trim);
+    townEllipse(r0 + 14, r1 + 14, r2 - 14, r3 - 14, '#c9a869', 1.5, TOWN.trim); // the duel arena: a ring on the rug, a middle line and a mark for each pet
+    const ar = g.arena, mid = pjr((r0 + r2) / 2, r1 + 20, 0), mid2 = pjr((r0 + r2) / 2, r3 - 20, 0);
+    for (const m of [ar.me, ar.foe]) townEllipse(m[0] - 17, m[1] - 9, m[0] + 17, m[1] + 9, '#b98f4d', 1.2, TOWN.trim);
+    ctx.save(); ctx.strokeStyle = TOWN.trim; ctx.lineWidth = 1.5; ctx.setLineDash([6, 5]); ctx.beginPath(); ctx.moveTo(mid[0], mid[1]); ctx.lineTo(mid2[0], mid2[1]); ctx.stroke(); ctx.restore();
     townRect(...g.sofa.back, 7.5, '#6d5bb8', 1);
     for (const c of g.sofa.cushions) townRect(...c, 9, '#8b7bd8', 1);
     townRect(...g.tv.couch, 12, '#8b7bd8', 1); // one plain cushion, as the design shows it (its seats are only places to sit)

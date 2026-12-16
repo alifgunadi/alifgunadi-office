@@ -7,7 +7,7 @@
 // A duel never changes a desk status and nothing is sent to the server. Needs the battle-* scripts, battle-scene.js, battle-ui.js, agents.js, orders.js, replay.js.
 
 const DUEL_WATCH_MS = 500;
-const duel = { phase: 'idle', agentId: '', d: null, levels: [1, 1], token: 0, layoutKey: '', watch: 0, decided: false, names: ['', ''], opener: null, rideAtStart: false, fromKeyboard: false };
+const duel = { phase: 'idle', agentId: '', d: null, levels: [1, 1], token: 0, layoutKey: '', watch: 0, decided: false, names: ['', ''], opener: null, rideAtStart: false, fromKeyboard: false, marks: null, phaseAt: 0 };
 const duelCooldown = new Map(); // agent id -> when its last duel ended (memory only)
 let duelStore = null, duelSaveWarned = false;
 
@@ -157,6 +157,7 @@ function duelExit() {
   duel.token++;
   duel.phase = 'exit';
   clearInterval(duel.watch); duel.watch = 0;
+  if (typeof duelWalkFinish === 'function') duelWalkFinish(duel.agentId);
   battleUiClose();
   battleSceneClose();
   duelCoversOffice = false;
@@ -202,6 +203,7 @@ function duelWatch() {
   if (typeof replayActive !== 'undefined' && replayActive) return duelCancel('replay');
   if (a && (duel.phase === 'transition' || duel.phase === 'battle') && (a.order || (a.man && !a.man.duel))) return duelCancel('order');
   if ((duel.phase === 'approach' || duel.phase === 'walk') && layout && layoutKey(layout) !== duel.layoutKey) return duelCancel('layout');
+  if ((duel.phase === 'approach' || duel.phase === 'walk') && typeof duelWalkTick === 'function') duelWalkTick();
 }
 function duelOnState() { if (duel.phase !== 'idle') duelWatch(); }
 function duelOnOrder(id) { if (duel.phase !== 'idle' && id === duel.agentId && !(agents.get(id) && agents.get(id).man && agents.get(id).man.duel)) duelCancel('order'); }
