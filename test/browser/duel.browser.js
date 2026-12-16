@@ -246,4 +246,34 @@ module.exports = [
       } finally { await page.viewport(1440, 900, { touch: false }); await reset(page); }
     },
   },
+  {
+    name: 'duel: an error in the middle of a turn ends the duel as cancelled and gives the office back',
+    async run(page) {
+      try {
+        await quick(page);
+        await val(page, `window.__ai = battleAiChoose; battleAiChoose = () => { throw new Error('boom'); }; duelStart('lead-devops'); true`);
+        await inBattle(page);
+        await val(page, `document.querySelector('#battle-menu [data-id="run"]').click(); true`);
+        await page.waitFor(`duel.phase === 'result'`, 5000);
+        assert.equal(await val(page, `document.getElementById('battle-result-title').textContent`), 'Duel cancelled.');
+        await val(page, `document.getElementById('battle-result-close').click(); true`);
+        assert.equal(await val(page, `duel.phase === 'idle' && duelCoversOffice === false && document.getElementById('battle').hidden`), true);
+      } finally { await val(page, `if (window.__ai) battleAiChoose = window.__ai; true`); await reset(page); }
+    },
+  },
+  {
+    name: 'duel: a failed save is said on the result screen, and keys do not reach the page behind the duel',
+    async run(page) {
+      try {
+        await quick(page);
+        await val(page, `window.__sv = duelStoreSave; duelStoreSave = () => false; window.__keys = 0; window.__kl = () => { window.__keys++; }; document.addEventListener('keydown', window.__kl); duelStart('lead-devops'); true`);
+        await inBattle(page);
+        await page.key('ArrowRight');
+        assert.equal(await val(page, `window.__keys`), 0, 'the page behind gets no keys');
+        await val(page, `document.querySelector('#battle-menu [data-id="run"]').click(); true`);
+        await page.waitFor(`duel.phase === 'result'`, 8000);
+        assert.ok((await val(page, `document.getElementById('battle-result-lines').textContent`)).includes('Progress could not be saved.'));
+      } finally { await val(page, `if (window.__sv) duelStoreSave = window.__sv; document.removeEventListener('keydown', window.__kl); true`); await reset(page); }
+    },
+  },
 ];
