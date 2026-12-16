@@ -126,6 +126,7 @@ function rebuildDesks() {
     updateAlert(desks);
     updateAgentCard();
     if (typeof updateAttention === 'function') updateAttention(desks); // the "Needs attention" strip (attention.js)
+    if (typeof duelOnState === 'function') duelOnState(); // work arriving at the desk of the agent he is dueling ends the duel (battle-duel.js)
     if (!desks.length) { ariaKey = ''; canvas.setAttribute('aria-label', 'Office floorplan. No agents yet.'); }
     dirty = true;
   } catch (err) {
@@ -159,7 +160,7 @@ function connect() {
   };
   source.onmessage = (msg) => {
     pendingData = msg.data;
-    if (document.hidden) applyPending(); // no animation frames while hidden, but the alert (alert.js) still has to see the new status
+    if (document.hidden || duelCoversOffice) applyPending(); // no animation frames while hidden, but the alert (alert.js) still has to see the new status
     requestRender();
   };
 }
