@@ -207,7 +207,7 @@ The hook fails silently in a few milliseconds. Claude Code is not affected.
 
 Open an agent's card and pick the **Duel** tab to challenge its pet. AlifGunadi walks up to the agent, both walk to the arena on the lounge rug, and a turn-based battle opens between his dragon (Obsidrake) and the agent's pet: SKILL, BAG, PET and RUN, by mouse, touch or keyboard (arrow keys, Enter, Escape).
 
-- Winning gives EXP; levels unlock stronger skills. Progress and the record per agent are kept in this browser (, key ) and shown under **Duel record** in the Status tab.
+- Winning gives EXP; levels unlock stronger skills. Progress and the record per agent are kept in this browser (localStorage, key alifgunadi-office.pet-battle) and shown under **Duel record** in the Status tab.
 - An agent that is working or waiting cannot be challenged, and if work arrives while a duel is on, the duel ends at once with no EXP and the record unchanged. A finished duel is followed by a short rest for that agent.
 - It is only a game on the page: nothing is sent to the server, and no desk or status changes.
 
