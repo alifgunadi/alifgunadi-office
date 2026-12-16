@@ -164,6 +164,7 @@ function buiVisibleButtons() {
 
 function buiKey(e) {
   if (!bui.open) return;
+  e.stopPropagation(); // the page behind the duel screen gets no keys (zoom, camera, lists); the default action of a focused button stays
   const btns = buiVisibleButtons(), cur = btns.indexOf(document.activeElement);
   if (e.key === 'Tab') { // focus stays inside the duel screen
     if (!btns.length) { e.preventDefault(); return; }

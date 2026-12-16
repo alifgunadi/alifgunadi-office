@@ -7,7 +7,7 @@
 // A duel never changes a desk status and nothing is sent to the server. Needs the battle-* scripts, battle-scene.js, battle-ui.js, agents.js, orders.js, replay.js.
 
 const DUEL_WATCH_MS = 500;
-const duel = { phase: 'idle', agentId: '', d: null, levels: [1, 1], token: 0, layoutKey: '', watch: 0, decided: false, names: ['', ''], opener: null, rideAtStart: false };
+const duel = { phase: 'idle', agentId: '', d: null, levels: [1, 1], token: 0, layoutKey: '', watch: 0, decided: false, names: ['', ''], opener: null, rideAtStart: false, fromKeyboard: false };
 const duelCooldown = new Map(); // agent id -> when its last duel ended (memory only)
 let duelStore = null, duelSaveWarned = false;
 
@@ -19,7 +19,9 @@ function duelStoreLoad() {
 function duelStoreSave() {
   try { localStorage.setItem(BATTLE_STORE_KEY, battleStoreSerialize(duelStore)); } catch (e) {
     if (!duelSaveWarned) { duelSaveWarned = true; showToast('Duel progress could not be saved'); }
+    return false;
   }
+  return true;
 }
 duelStoreLoad();
 
@@ -52,6 +54,7 @@ function duelStart(agentId) {
   duel.layoutKey = layout ? layoutKey(layout) : '';
   duel.rideAtStart = !!pet.ride; // the dragon carries him by itself whenever he moves, so only boarding after the start counts
   duel.opener = document.activeElement;
+  duel.fromKeyboard = !!(duel.opener && duel.opener.matches && duel.opener.matches(':focus-visible'));
   closeAgentCard();
   duelBeginWatch();
   if (typeof duelWalkTogether === 'function' && duelWalkTogether(agentId)) return true; // approach and walk to the arena (duel-walk.js), which ends in duelEnterTransition()
@@ -89,14 +92,24 @@ function duelRefreshPanels() {
   battleUiSetPanels([d.sides[0].hp, d.sides[1].hp], [d.sides[0].stats.maxHp, d.sides[1].stats.maxHp], [d.sides[0].energy, d.sides[1].energy]);
 }
 
+// Something threw in the middle of a duel: end it as cancelled so the office never stays covered (the toast would be hidden behind the screen).
+function duelFail(token) {
+  if (token !== duel.token || duel.phase === 'idle' || duel.phase === 'exit') return;
+  try { duelCancel('error'); } catch (e) { /* fall through to the plain exit */ }
+  if (duel.phase !== 'result' || !duelHasResultScreen()) duelExit();
+}
+const duelHasResultScreen = () => !document.getElementById('battle-result').hidden;
+
 async function duelIntro() {
   const token = duel.token;
   duel.phase = 'battle';
-  await battleUiSay(battleIntroText(duelAgentName(duel.agentId)));
-  if (token !== duel.token) return;
-  await battleUiSay('Go, ' + duel.names[0] + '!');
-  if (token !== duel.token) return;
-  duelPlayerTurn();
+  try {
+    await battleUiSay(battleIntroText(duelAgentName(duel.agentId)));
+    if (token !== duel.token) return;
+    await battleUiSay('Go, ' + duel.names[0] + '!');
+    if (token !== duel.token) return;
+    duelPlayerTurn();
+  } catch (e) { duelFail(token); }
 }
 
 function duelPlayerTurn() {
@@ -112,15 +125,17 @@ function duelPlayerTurn() {
 // One turn: the engine decides everything, then the steps are played in order (animation and text together, then the numbers).
 async function duelPlay(action) {
   const token = duel.token, d = duel.d;
-  const events = battleResolveTurn(d, [action, battleAiChoose(d, 1)]);
-  for (const st of battleStepsFor(events, duel.names)) {
-    await Promise.all([new Promise((res) => battleSceneAnim(st.anim, res)), st.text ? battleUiSay(st.text) : Promise.resolve()]);
+  try {
+    const events = battleResolveTurn(d, [action, battleAiChoose(d, 1)]);
+    for (const st of battleStepsFor(events, duel.names)) {
+      await Promise.all([new Promise((res) => battleSceneAnim(st.anim, res)), st.text ? battleUiSay(st.text) : Promise.resolve()]);
+      if (token !== duel.token) return;
+      battleUiSetPanels([st.hp[0], st.hp[1]], [d.sides[0].stats.maxHp, d.sides[1].stats.maxHp], [st.energy[0], st.energy[1]]);
+    }
     if (token !== duel.token) return;
-    battleUiSetPanels([st.hp[0], st.hp[1]], [d.sides[0].stats.maxHp, d.sides[1].stats.maxHp], [st.energy[0], st.energy[1]]);
-  }
-  if (token !== duel.token) return;
-  if (d.over) duelResult(d.result, '');
-  else duelPlayerTurn();
+    if (d.over) duelResult(d.result, '');
+    else duelPlayerTurn();
+  } catch (e) { duelFail(token); }
 }
 
 // The duel is decided (or cancelled): apply EXP and the record once, save, show the result.
@@ -128,10 +143,11 @@ function duelResult(result, why) {
   if (duel.decided) return;
   duel.decided = true; duel.phase = 'result';
   const res = battleStoreFinish(duelStore, { agentId: duel.agentId, result, playerLevel: duel.levels[0], oppLevel: duel.levels[1], now: Date.now() });
-  duelStoreSave();
+  const saved = duelStoreSave();
   if (result !== 'interrupted') duelCooldown.set(duel.agentId, performance.now());
   const heading = result === 'interrupted' && why !== 'work' ? 'Duel cancelled.' : battleResultHeading(result, duelAgentName(duel.agentId));
   const lines = battleResultLines(res, duel.names);
+  if (!saved) lines.push('Progress could not be saved.'); // a toast would be hidden behind this screen
   announce(heading);
   battleUiShowResult(heading, lines, duelExit);
 }
@@ -144,12 +160,21 @@ function duelExit() {
   battleUiClose();
   battleSceneClose();
   duelCoversOffice = false;
+  duelRestoreFocus();
   lastT = 0;
   duel.phase = 'idle'; duel.d = null; duel.agentId = '';
   requestRender();
 }
 
-// The single cancel point. reason: 'work' | 'dragon' | 'order' | 'rest' | 'replay' | 'layout'. Before the battle starts it only walks back; during it the duel
+// The opener of the duel (a button of the agent card) is hidden by now: after a keyboard start the focus goes to that agent in the keyboard list, not to the page.
+function duelRestoreFocus() {
+  const ae = document.activeElement;
+  if (!duel.fromKeyboard || (ae && ae !== document.body && ae.isConnected)) return;
+  const li = [...document.querySelectorAll('#agent-list [data-id]')].find((e) => e.dataset.id === duel.agentId);
+  if (li && li.focus) li.focus();
+}
+
+// The single cancel point. reason: 'work' | 'dragon' | 'order' | 'rest' | 'replay' | 'layout' | 'error'. Before the battle starts it only walks back; during it the duel
 // ends as interrupted (0 EXP, the record unchanged); once the result is shown it is left as it is.
 function duelCancel(reason) {
   if (duel.phase === 'idle' || duel.phase === 'exit' || duel.phase === 'result') return;
