@@ -99,3 +99,15 @@ function battleInfoLines(pet, level, exp) {
 }
 
 function battleSkillRowText(sk) { return sk.name + '  ' + BATTLE_ELEMENT_LABELS[sk.element] + '  ' + (sk.energy ? sk.energy + ' Energy' : 'Free'); }
+
+// The record per agent for the Status tab: those with at least one finished duel, most wins first (then fewest losses, then the id), at most n.
+function battleLeaderboard(store, n) {
+  const rows = [];
+  for (const id of Object.keys(store.rec)) {
+    const r = store.rec[id], total = r.w + r.l + r.d + r.f;
+    if (total > 0) rows.push({ id, w: r.w, l: r.l, d: r.d, f: r.f });
+  }
+  rows.sort((a, b) => b.w - a.w || a.l - b.l || (a.id < b.id ? -1 : 1));
+  return rows.slice(0, n);
+}
+const battleRecordText = (r) => r.w + 'W ' + r.l + 'L ' + r.d + 'D ' + r.f + 'F';

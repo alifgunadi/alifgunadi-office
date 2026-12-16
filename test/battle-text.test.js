@@ -68,4 +68,10 @@ describe('duel texts', () => {
     assert.ok(lines.includes('Obsidrake reached Lv 2!') && lines.includes('Learned Clay Slam!'));
     assert.ok(lines.some((l) => l.startsWith('Win streak 1')));
   });
+  it('lists the record per agent, best first, and skips agents with no duel', () => {
+    raw('S = battleStoreNew(); S.rec["a"] = { w: 1, l: 2, d: 0, f: 0, t: 0 }; S.rec["b"] = { w: 3, l: 0, d: 1, f: 0, t: 0 }; S.rec["c"] = { w: 0, l: 0, d: 0, f: 0, t: 0 }; S.rec["d"] = { w: 1, l: 1, d: 0, f: 0, t: 0 };');
+    assert.deepEqual(run('battleLeaderboard(S, 5).map((r) => r.id)'), ['b', 'd', 'a']);
+    assert.equal(run('battleLeaderboard(S, 2).length'), 2);
+    assert.equal(run('battleRecordText({ w: 3, l: 0, d: 1, f: 2 })'), '3W 0L 1D 2F');
+  });
 });
