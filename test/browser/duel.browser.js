@@ -201,4 +201,23 @@ module.exports = [
       } finally { await reset(page); }
     },
   },
+  {
+    name: 'duel: the Status tab lists the record after a duel, only rebuilt when something changed, and the intro names the agent',
+    async run(page) {
+      try {
+        await quick(page);
+        assert.equal(await val(page, `battleIntroText('Lead UI')`), 'Lead UI is up for a duel!');
+        await val(page, `selectTab(document.getElementById('tab-status')); duelBoardDirty = true; renderDuelBoard(); true`);
+        assert.equal(await val(page, `document.getElementById('duel-board-wrap').hidden`), true);
+        await val(page, `duelStart('lead-devops'); true`);
+        await inBattle(page);
+        await val(page, `document.querySelector('#battle-menu [data-id="run"]').click(); true`);
+        await page.waitFor(`duel.phase === 'result'`, 8000);
+        assert.equal(await val(page, `document.getElementById('duel-board-wrap').hidden`), false);
+        assert.match(await val(page, `document.querySelector('#duel-board li').textContent`), /0W 0L 0D 1F$/);
+        await val(page, `window.__li = document.querySelector('#duel-board li'); updateAgentCard(); true`);
+        assert.equal(await val(page, `window.__li === document.querySelector('#duel-board li')`), true, 'not rebuilt without a change');
+      } finally { await reset(page); }
+    },
+  },
 ];

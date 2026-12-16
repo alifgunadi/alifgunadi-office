@@ -1609,6 +1609,7 @@ html.reduce-motion .menu-pop[hidden] {
 .relation-card .status-heading { margin: 0; }
 .relation-top { counter-reset: rel; margin: var(--space-1) 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-12); line-height: var(--lh-16); font-weight: 700; color: var(--color-ink); }
 .relation-top li { counter-increment: rel; position: relative; display: flex; align-items: center; gap: var(--space-2); min-height: 20px; }
+.duel-board-streak { margin: 0; font-size: var(--fs-12); line-height: var(--lh-16); color: var(--color-muted); }
 .rel-top-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rel-top-name::before { content: counter(rel) ". "; }
 .rel-pill { flex: none; display: inline-flex; align-items: center; gap: var(--space-1); height: 20px; padding: 0 var(--space-2) 0 7px; border-radius: var(--radius-pill); color: var(--color-muted); background: var(--color-queued-bg); white-space: nowrap; }

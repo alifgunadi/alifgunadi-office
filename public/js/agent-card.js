@@ -109,6 +109,7 @@ function updateAgentCard() {
   if (cardId && agentPopEl) updateAgentPop(); // the pop-up is kept up to date whatever tab shows
   if (!cardList || cardPanel.hidden) return;
   if (typeof renderRelationTop === 'function') renderRelationTop(); // does nothing unless the progress changed
+  if (typeof renderDuelBoard === 'function') renderDuelBoard(); // the same for the duel record
   const now = Date.now(), log = serverState ? serverState.log : [];
   const ids = [];
   for (const [id, desk] of deskMap) {

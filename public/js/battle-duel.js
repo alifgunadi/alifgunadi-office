@@ -16,6 +16,26 @@ function duelStoreLoad() {
   try { text = localStorage.getItem(BATTLE_STORE_KEY); } catch (e) { text = null; }
   duelStore = battleStoreParse(text);
 }
+let duelBoardDirty = true; // the record in the Status tab must be rebuilt (only after a duel ended, and only while that tab shows)
+const DUEL_BOARD_N = 5;
+function renderDuelBoard() {
+  const wrap = document.getElementById('duel-board-wrap'), list = document.getElementById('duel-board'), panel = document.getElementById('panel-status');
+  if (!duelBoardDirty || !wrap || !list || !panel || panel.hidden) return;
+  duelBoardDirty = false;
+  const rows = battleLeaderboard(duelStore, DUEL_BOARD_N);
+  list.textContent = '';
+  wrap.hidden = !rows.length;
+  document.getElementById('duel-board-streak').textContent = rows.length ? 'Win streak ' + duelStore.streak.cur + ' (best ' + duelStore.streak.best + ')' : '';
+  for (const r of rows) {
+    const li = document.createElement('li');
+    const name = document.createElement('span'); name.className = 'rel-top-name'; name.textContent = duelAgentName(r.id);
+    const pill = document.createElement('span'); pill.className = 'rel-pill'; pill.textContent = battleRecordText(r);
+    li.title = duelAgentName(r.id) + ': ' + battleRecordText(r);
+    li.append(name, pill);
+    list.append(li);
+  }
+}
+
 function duelStoreSave() {
   try { localStorage.setItem(BATTLE_STORE_KEY, battleStoreSerialize(duelStore)); } catch (e) {
     if (!duelSaveWarned) { duelSaveWarned = true; showToast('Duel progress could not be saved'); }
@@ -129,6 +149,7 @@ function duelResult(result, why) {
   duel.decided = true; duel.phase = 'result';
   const res = battleStoreFinish(duelStore, { agentId: duel.agentId, result, playerLevel: duel.levels[0], oppLevel: duel.levels[1], now: Date.now() });
   duelStoreSave();
+  duelBoardDirty = true; renderDuelBoard();
   if (result !== 'interrupted') duelCooldown.set(duel.agentId, performance.now());
   const heading = result === 'interrupted' && why !== 'work' ? 'Duel cancelled.' : battleResultHeading(result, duelAgentName(duel.agentId));
   const lines = battleResultLines(res, duel.names);
