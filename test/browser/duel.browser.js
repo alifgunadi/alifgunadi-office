@@ -4,7 +4,8 @@
 const assert = require('node:assert/strict');
 
 const val = (page, expr) => page.evaluate(expr);
-const reset = (page) => val(page, `(() => { if (duel.phase !== 'idle') { duel.token++; duelExit(); } duelStore = battleStoreNew(); duelCooldown.clear(); try { localStorage.removeItem(BATTLE_STORE_KEY); } catch (e) {} setUserReduce(false); try { localStorage.removeItem(MOTION_KEY); } catch (e) {} return true; })()`);
+const quick = (page) => val(page, `window.__walkOrig = window.__walkOrig || duelWalkTogether; duelWalkTogether = () => false; true`); // these cases are about the duel itself, not the walk to the arena
+const reset = (page) => val(page, `(() => { if (window.__walkOrig) duelWalkTogether = window.__walkOrig; if (duel.phase !== 'idle') { duel.token++; duelExit(); } duelStore = battleStoreNew(); duelCooldown.clear(); try { localStorage.removeItem(BATTLE_STORE_KEY); } catch (e) {} setUserReduce(false); try { localStorage.removeItem(MOTION_KEY); } catch (e) {} return true; })()`);
 const inBattle = (page) => page.waitFor(`duel.phase === 'battle' && !document.getElementById('battle-menu').hidden`, 12000);
 
 module.exports = [
@@ -12,6 +13,7 @@ module.exports = [
     name: 'duel: the Duel tab of the agent pop-up starts a duel and the overlay shows both pets with a four-button menu',
     async run(page) {
       try {
+        await quick(page);
         await val(page, `openAgentCard('lead-ui', false); selectCardTab(document.getElementById('acard-tab-duel'), false); true`);
         await page.waitFor(`!document.querySelector('#agent-card-duel button[data-duel]').disabled`);
         assert.ok((await val(page, `document.querySelector('#agent-card-duel .agent-card-duel-note').textContent`)).startsWith('Pixifly'));
@@ -31,6 +33,7 @@ module.exports = [
     name: 'duel: the Duel tab is hidden for AlifGunadi and the placeholder guest, and a blocked agent shows its reason',
     async run(page) {
       try {
+        await quick(page);
         await val(page, `updateDuelChips('main'); true`);
         assert.equal(await val(page, `document.getElementById('acard-tab-duel').hidden`), true);
         await val(page, `updateDuelChips('guest:tamu'); true`);
@@ -48,6 +51,7 @@ module.exports = [
     name: 'duel: keyboard moves between buttons, Enter chooses, Escape goes back, Tab stays inside, and every target is 44px high',
     async run(page) {
       try {
+        await quick(page);
         await val(page, `duelStart('lead-business-analyst'); true`);
         await inBattle(page);
         assert.equal(await val(page, `document.activeElement.textContent`), 'SKILL');
@@ -75,6 +79,7 @@ module.exports = [
     name: 'duel: a skill without Energy says why and a locked skill is not offered; BAG shows the Snack and its reason',
     async run(page) {
       try {
+        await quick(page);
         await val(page, `duelStart('lead-system-analyst'); true`);
         await inBattle(page);
         await val(page, `duel.d.sides[0].energy = 0; battleUiPlayerTurn({ actions: battleActionList(duel.d, 0), snackCount: 2, petLines: [], onAction: () => {} }); true`);
@@ -92,6 +97,7 @@ module.exports = [
     name: 'duel: while the overlay is open the office is not drawn, but work arriving still ends the duel as interrupted (0 EXP, record unchanged)',
     async run(page) {
       try {
+        await quick(page);
         await val(page, `window.__renders = 0; if (!window.__renderWrapped) { window.__renderWrapped = true; const o = render; render = function (t) { window.__renders++; return o(t); }; } true`);
         await val(page, `duelStart('lead-dba'); true`);
         await inBattle(page);
@@ -114,12 +120,14 @@ module.exports = [
     name: 'duel: reduced motion fades in (no flash, no wipe) and the transition lasts at most 1.5 seconds otherwise',
     async run(page) {
       try {
+        await quick(page);
         assert.ok(await val(page, `BSCENE_FLASH_MS + BSCENE_WIPE_MS + BSCENE_SLIDE_MS <= 1500`));
         await val(page, `setUserReduce(true); duelStart('lead-ui'); true`);
         assert.equal(await val(page, `document.getElementById('battle-fx').className`), 'battle-fx fx-fade');
         await inBattle(page);
         assert.equal(await val(page, `document.getElementById('battle-fx').className`), 'battle-fx');
         await reset(page);
+        await quick(page);
         const t0 = Date.now();
         await val(page, `duelStart('lead-ui'); true`);
         assert.equal(await val(page, `document.getElementById('battle-fx').className`), 'battle-fx fx-flash');
@@ -132,6 +140,7 @@ module.exports = [
     name: 'duel: a whole duel updates and saves progress once at the end, and the agent rests afterwards',
     async run(page) {
       try {
+        await quick(page);
         await val(page, `window.__saves = 0; if (!window.__saveWrapped) { window.__saveWrapped = true; const o = duelStoreSave; duelStoreSave = function () { window.__saves++; return o(); }; } window.__saves = 0; duelStart('lead-solution-engineer'); true`);
         await inBattle(page);
         await val(page, `(async () => { let g = 0; while (duel.phase !== 'result' && g++ < 600) { await new Promise((r) => setTimeout(r, 120)); const menu = document.getElementById('battle-menu'), sub = document.getElementById('battle-sub'); if (!sub.hidden) { const b = [...sub.querySelectorAll('button')].find((x) => !x.dataset.back && x.getAttribute('aria-disabled') !== 'true'); if (b) b.click(); else sub.querySelector('[data-back]').click(); } else if (!menu.hidden) menu.querySelector('[data-id="fight"]').click(); else document.getElementById('battle-text').click(); } window.__done = true; })(); true`);
@@ -152,6 +161,7 @@ module.exports = [
     name: 'duel: RUN ends as fled and a reload does not bring the duel back',
     async run(page) {
       try {
+        await quick(page);
         await val(page, `duelStart('lead-devops'); true`);
         await inBattle(page);
         await val(page, `document.querySelector('#battle-menu [data-id="run"]').click(); true`);
@@ -160,6 +170,34 @@ module.exports = [
         assert.equal(await val(page, `duelStore.rec['lead-devops'].f`), 1);
         assert.equal(await val(page, `duelStore.exp.main || 0`), 0);
         assert.equal(await val(page, `localStorage.getItem(BATTLE_STORE_KEY).includes('"f":1')`), true);
+      } finally { await reset(page); }
+    },
+  },
+  {
+    name: 'duel: both walk to their marks on the lounge rug before the battle, and walk back when it is over',
+    async run(page) {
+      try {
+        await val(page, `duelStart('lead-devops'); true`);
+        await page.waitFor(`duel.phase === 'approach' || duel.phase === 'walk'`, 3000);
+        await page.waitFor(`duel.phase === 'walk'`, 20000);
+        await inBattle(page);
+        const on = await val(page, `(() => { const a = agents.get('lead-devops'), m = mainAgent(), k = duel.marks; return [Math.hypot(a.x - k.foe[0], a.y - k.foe[1]), Math.hypot(m.x - k.me[0], m.y - k.me[1])]; })()`);
+        assert.ok(on[0] <= 14 && on[1] <= 14, 'both stand on their marks: ' + on);
+        await val(page, `duel.token++; duelExit(); true`);
+        await page.waitFor(`!agents.get('lead-devops').man && !mainAgent().man`, 30000);
+      } finally { await reset(page); }
+    },
+  },
+  {
+    name: 'duel: work arriving while they walk cancels the duel and sends them back without a result',
+    async run(page) {
+      try {
+        await val(page, `duelStart('lead-software-engineer'); true`);
+        await page.waitFor(`duel.phase === 'approach' || duel.phase === 'walk'`, 3000);
+        await page.post({ hook_event_name: 'PreToolUse', session_id: 's-duel-walk', agent_id: 'lead-software-engineer', agent_type: 'lead-software-engineer', tool_name: 'Read', tool_input: { file_path: 'a.js' } });
+        await page.waitFor(`duel.phase === 'idle'`, 3000);
+        assert.equal(await val(page, `JSON.stringify(duelStore.rec['lead-software-engineer'] || null)`), 'null');
+        assert.equal(await val(page, `document.getElementById('battle').hidden`), true);
       } finally { await reset(page); }
     },
   },
