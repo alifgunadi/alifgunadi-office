@@ -97,10 +97,12 @@
                 <button class="agent-card-tab" id="acard-tab-emotes" role="tab" type="button" aria-selected="true" aria-controls="agent-card-emotes">Interact</button>
                 <button class="agent-card-tab" id="acard-tab-topics" role="tab" type="button" aria-selected="false" aria-controls="agent-card-topics" tabindex="-1">Talk</button>
                 <button class="agent-card-tab" id="acard-tab-orders" role="tab" type="button" aria-selected="false" aria-controls="agent-card-orders" tabindex="-1">Order</button>
+                <button class="agent-card-tab" id="acard-tab-duel" role="tab" type="button" aria-selected="false" aria-controls="agent-card-duel" tabindex="-1">Duel</button>
               </div>
               <div class="agent-card-chips" id="agent-card-emotes" role="tabpanel" aria-labelledby="acard-tab-emotes"></div>
               <div class="agent-card-chips" id="agent-card-topics" role="tabpanel" aria-labelledby="acard-tab-topics" hidden></div>
               <div class="agent-card-chips" id="agent-card-orders" role="tabpanel" aria-labelledby="acard-tab-orders" hidden></div>
+              <div class="agent-card-chips" id="agent-card-duel" role="tabpanel" aria-labelledby="acard-tab-duel" hidden></div>
             </div>
             <span class="char-pop-tail" aria-hidden="true"></span>
           </div>
@@ -214,6 +216,42 @@
       <div class="dialog-foot"><button class="btn btn--primary" id="about-close" type="button">Close</button></div>
     </form>
   </dialog>
+  <div class="battle" id="battle" role="dialog" aria-modal="true" aria-labelledby="battle-title" hidden>
+    <div class="battle-frame" id="battle-frame">
+      <h2 class="battle-sr" id="battle-title">Duel</h2>
+      <div class="battle-scene" id="battle-scene">
+        <canvas id="battle-canvas" width="480" height="320" aria-hidden="true"></canvas>
+        <div class="battle-panel battle-panel--foe" id="battle-foe">
+          <div class="bp-head"><span class="bp-name"></span><span class="bp-lv"></span></div>
+          <div class="bp-hp" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bp-hp-fill"></div></div>
+          <div class="bp-energy" aria-hidden="true"></div>
+        </div>
+        <div class="battle-panel battle-panel--me" id="battle-me">
+          <div class="bp-head"><span class="bp-name"></span><span class="bp-lv"></span></div>
+          <div class="bp-hp" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="bp-hp-fill"></div></div>
+          <div class="bp-nums"></div>
+          <div class="bp-energy" aria-hidden="true"></div>
+        </div>
+        <div class="battle-fx" id="battle-fx" aria-hidden="true"></div>
+      </div>
+      <div class="battle-bottom" id="battle-bottom">
+        <div class="battle-text" id="battle-text"></div>
+        <div class="battle-menu" id="battle-menu" role="menu" aria-label="Duel actions" hidden>
+          <button class="battle-btn" type="button" role="menuitem" data-id="fight">SKILL</button>
+          <button class="battle-btn" type="button" role="menuitem" data-id="bag">BAG</button>
+          <button class="battle-btn" type="button" role="menuitem" data-id="pet">PET</button>
+          <button class="battle-btn" type="button" role="menuitem" data-id="run">RUN</button>
+        </div>
+        <div class="battle-sub" id="battle-sub" role="menu" hidden></div>
+      </div>
+      <div class="battle-result" id="battle-result" hidden>
+        <h3 class="battle-result-title" id="battle-result-title"></h3>
+        <ul class="battle-result-lines" id="battle-result-lines"></ul>
+        <button class="battle-btn battle-btn--primary" id="battle-result-close" type="button">Close</button>
+      </div>
+    </div>
+    <div class="battle-sr" id="battle-sr" aria-live="polite"></div>
+  </div>
   <script src="/js/roles-shared.js"></script>
   <script src="/js/mentions.js"></script>
   <script src="/js/tasks.js"></script>
@@ -278,6 +316,9 @@
   <script src="/js/battle-store-logic.js"></script>
   <script src="/js/battle-art.js"></script>
   <script src="/js/battle-text-logic.js"></script>
+  <script src="/js/battle-scene.js"></script>
+  <script src="/js/battle-ui.js"></script>
+  <script src="/js/battle-duel.js"></script>
   <script src="/js/responsive.js"></script>
   <script src="/js/net.js"></script>
 </body>

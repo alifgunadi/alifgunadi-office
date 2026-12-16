@@ -87,6 +87,7 @@ function updateAgentPop() {
   if (agentPopBadge.textContent !== text) agentPopBadge.textContent = text;
   agentPopBadge.className = 'badge badge--' + (CARD_BADGE[status] || 'queued');
   if (typeof updateOrderChips === 'function') updateOrderChips(cardId);
+  if (typeof updateDuelChips === 'function') updateDuelChips(cardId);
   if (typeof updateRelationChip === 'function') updateRelationChip(cardId);
 }
 
