@@ -87,6 +87,7 @@ function updateAgentPop() {
   if (agentPopBadge.textContent !== text) agentPopBadge.textContent = text;
   agentPopBadge.className = 'badge badge--' + (CARD_BADGE[status] || 'queued');
   if (typeof updateOrderChips === 'function') updateOrderChips(cardId);
+  if (typeof updateDuelChips === 'function') updateDuelChips(cardId);
   if (typeof updateRelationChip === 'function') updateRelationChip(cardId);
 }
 
@@ -108,6 +109,7 @@ function updateAgentCard() {
   if (cardId && agentPopEl) updateAgentPop(); // the pop-up is kept up to date whatever tab shows
   if (!cardList || cardPanel.hidden) return;
   if (typeof renderRelationTop === 'function') renderRelationTop(); // does nothing unless the progress changed
+  if (typeof renderDuelBoard === 'function') renderDuelBoard(); // the same for the duel record
   const now = Date.now(), log = serverState ? serverState.log : [];
   const ids = [];
   for (const [id, desk] of deskMap) {

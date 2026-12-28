@@ -286,13 +286,15 @@ function render(t) {
 // (a state change, resize, pointer move) plus a slow tick for the idle-to-lounge timer. When no agent is working
 // or walking the animation is light (the people are bitmaps that change four times a second), so it is drawn at about 10 fps; while something moves at about 30 fps.
 let rafId = 0, lastDraw = 0, dirty = true, lastBusy = true;
+let duelCoversOffice = false; // the duel screen is open (battle-duel.js): the office is not drawn, but state messages are still applied
 const FRAME_MS_NOW = 15, FRAME_MS_BUSY = 30, FRAME_MS_IDLE = 90; // least time between two frames (a frame is drawn on the first display refresh after it)
 function requestRender() {
   dirty = true;
   if (!booted) return;
-  if (!rafId && !document.hidden) rafId = requestAnimationFrame(frame);
+  if (!rafId && !document.hidden && !duelCoversOffice) rafId = requestAnimationFrame(frame);
 }
 function renderNow() {
+  if (duelCoversOffice) return;
   if (!booted || document.hidden) { requestRender(); return; }
   dirty = true;
   if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
@@ -308,6 +310,7 @@ function frame(t) {
   rafId = 0;
   if (!booted || document.hidden) return;
   applyPending();
+  if (duelCoversOffice) return;
   if (reduced && !dirty) return;
   // ~30 fps while something moves (a click, a resize or a state change draws at once), ~10 fps when nothing does
   if (!reduced && t - lastDraw < (dirty ? FRAME_MS_NOW : lastBusy ? FRAME_MS_BUSY : FRAME_MS_IDLE)) { rafId = requestAnimationFrame(frame); return; }

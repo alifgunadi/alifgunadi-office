@@ -29,6 +29,7 @@ function takenSpots(except) {
 
 // He gives an order. Returns false when it was refused (the reason is shown).
 function orderTo(id, orderId) {
+  if (typeof duelOnOrder === 'function') duelOnOrder(id); // an order to the agent he is dueling ends the duel (battle-duel.js)
   const a = agents.get(id), ord = orderById(orderId);
   if (!a || !ord || id === MAIN_ID || !layout || !layout.byId.get(id)) return false;
   const why = orderBlocked(orderId, statusOf(a), agentOrdered(a));
