@@ -247,6 +247,33 @@ module.exports = [
     },
   },
   {
+    name: 'duel: the screen fills the window and the canvas follows its size, and no menu changes the height of the bar below it',
+    async run(page) {
+      const fit = () => val(page, `(() => { const f = document.getElementById('battle-frame').getBoundingClientRect(), s = document.getElementById('battle-scene'), c = document.getElementById('battle-canvas'); return { frame: [f.left, f.top, f.width - innerWidth, f.height - innerHeight].map(Math.round), canvas: [c.width - Math.round(s.clientWidth * bscene.view.k), c.height - Math.round(s.clientHeight * bscene.view.k)] }; })()`);
+      const want = { frame: [0, 0, 0, 0], canvas: [0, 0] };
+      try {
+        await quick(page);
+        await val(page, `duelStart('lead-ui'); true`);
+        await inBattle(page);
+        assert.deepEqual(await fit(), want);
+        for (const [w, h] of [[1920, 1080], [390, 800], [844, 390]]) {
+          await page.viewport(w, h);
+          assert.deepEqual(await fit(), want, w + 'x' + h + ' after a resize');
+          const bar = `document.getElementById('battle-bottom').getBoundingClientRect().height`, h0 = await val(page, bar);
+          await val(page, `battleUiPlayerTurn({ actions: BATTLE_PETS[0].moves.map((m) => ({ action: { type: 'skill', skillId: m.skillId }, label: battleSkillById(m.skillId).name, blocked: '' })).concat({ action: { type: 'snack' }, label: 'Snack', blocked: '' }), snackCount: 2, petLines: battleInfoLines(BATTLE_PETS[0], 1, 0), onAction: () => {} }); true`);
+          for (const id of ['fight', 'bag', 'pet']) {
+            await val(page, `document.querySelector('#battle-menu [data-id="${id}"]').click(); true`);
+            const r = await val(page, `(() => { const t = document.getElementById('battle-text'); return { bar: ${bar}, small: [...document.querySelectorAll('#battle-sub button')].filter((b) => b.getBoundingClientRect().height < 44).length, scrolls: t.scrollHeight > t.clientHeight + 1 }; })()`);
+            assert.deepEqual(r, { bar: h0, small: 0, scrolls: false }, w + 'x' + h + ' ' + id);
+            await val(page, `document.querySelector('#battle-sub [data-back]').click(); true`);
+          }
+        }
+        await reset(page);
+        assert.equal(await val(page, `battleArtCache.size === 0 && bscene.observer === null`), true, 'nothing is kept after the duel');
+      } finally { await page.viewport(1440, 900, { touch: false }); await reset(page); }
+    },
+  },
+  {
     name: 'duel: an error in the middle of a turn ends the duel as cancelled and gives the office back',
     async run(page) {
       try {

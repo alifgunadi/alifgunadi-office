@@ -27,7 +27,7 @@ function battleUiOpen(info, onClose) {
     e.textContent = '';
     for (let i = 0; i < BATTLE_CONST.ENERGY_MAX; i++) { const pip = document.createElement('span'); pip.className = 'bp-pip'; e.appendChild(pip); }
   }
-  buiEl('battle-text').textContent = '';
+  buiEl('battle-text').textContent = ''; buiEl('battle-text').classList.remove('is-info');
   buiEl('battle-sr').textContent = '';
   buiEl('battle-result').hidden = true;
   buiHideMenus();
@@ -79,7 +79,7 @@ function battleUiSay(text) {
   });
 }
 
-function battleUiSetText(text) { buiEl('battle-text').textContent = text; buiEl('battle-sr').textContent = text; }
+function battleUiSetText(text) { buiEl('battle-text').classList.remove('is-info'); buiEl('battle-text').textContent = text; buiEl('battle-sr').textContent = text; }
 
 function buiHideMenus() { buiEl('battle-menu').hidden = true; buiEl('battle-sub').hidden = true; bui.mode = 'busy'; }
 
@@ -120,7 +120,7 @@ function buiBackButton(sub) {
   sub.appendChild(b);
 }
 
-// A list of rows (skills or the Snack). A row that cannot be chosen says why and stays focusable.
+// A list of rows (skills or the Snack), two beside each other, with Back at the right of them. A row that cannot be chosen says why and stays focusable.
 function buiShowRows(mode, rows, textOf) {
   const sub = buiEl('battle-sub');
   buiEl('battle-menu').hidden = true;
@@ -151,7 +151,7 @@ function buiShowInfo(lines) {
   buiBackButton(sub);
   battleUiSetText(lines.join(' | '));
   const box = buiEl('battle-text');
-  box.textContent = '';
+  box.textContent = ''; box.classList.add('is-info'); // two columns, so eight lines fit
   for (const l of lines) { const d = document.createElement('div'); d.textContent = l; box.appendChild(d); }
   buiEl('battle-sr').textContent = lines.join('. ');
   buiFocusFirst(sub);
@@ -160,6 +160,15 @@ function buiShowInfo(lines) {
 function buiVisibleButtons() {
   const root = !buiEl('battle-result').hidden ? buiEl('battle-result') : !buiEl('battle-sub').hidden ? buiEl('battle-sub') : !buiEl('battle-menu').hidden ? buiEl('battle-menu') : null;
   return root ? [...root.querySelectorAll('button')] : [];
+}
+
+// Where an arrow key goes in a sub-menu: the rows 0..back-1 lie two beside each other, Back (the last button) is at the right of them.
+function buiSubMove(key, cur, back) {
+  if (cur === back) return key === 'ArrowLeft' && back > 0 ? Math.min(1, back - 1) : cur;
+  if (key === 'ArrowRight') return cur % 2 === 0 && cur + 1 < back ? cur + 1 : back;
+  if (key === 'ArrowLeft') return cur % 2 === 1 ? cur - 1 : cur;
+  if (key === 'ArrowDown') return cur + 2 < back ? cur + 2 : cur;
+  return cur >= 2 ? cur - 2 : cur;
 }
 
 function buiKey(e) {
@@ -180,9 +189,10 @@ function buiKey(e) {
     return;
   }
   if (!btns.length || cur < 0) return;
-  const cols = !buiEl('battle-menu').hidden ? 2 : 1;
+  const cols = !buiEl('battle-menu').hidden ? 2 : 1, sub = !buiEl('battle-sub').hidden && buiEl('battle-result').hidden;
   let n = cur;
-  if (e.key === 'ArrowRight') n = cols === 2 ? (cur % 2 === 0 ? cur + 1 : cur) : cur;
+  if (sub && e.key.startsWith('Arrow')) n = buiSubMove(e.key, cur, btns.length - 1);
+  else if (e.key === 'ArrowRight') n = cols === 2 ? (cur % 2 === 0 ? cur + 1 : cur) : cur;
   else if (e.key === 'ArrowLeft') n = cols === 2 ? (cur % 2 === 1 ? cur - 1 : cur) : cur;
   else if (e.key === 'ArrowDown') n = Math.min(btns.length - 1, cur + cols);
   else if (e.key === 'ArrowUp') n = Math.max(0, cur - cols);

@@ -23,7 +23,7 @@ function allStrings() {
       }
     }
     for (const p of BATTLE_PETS) for (const l of battleInfoLines(p, 4, 100)) out.push(l);
-    for (const k of Object.keys(BATTLE_SKILLS)) out.push(battleSkillRowText(BATTLE_SKILLS[k]));
+    for (const k of Object.keys(BATTLE_SKILLS)) out.push(BATTLE_SKILLS[k].name, battleSkillRowText(BATTLE_SKILLS[k]));
     out.push(battleBlockedReason({ status: 'working' }), battleBlockedReason({ status: 'waiting' }), battleBlockedReason({ active: true }), battleBlockedReason({ cooldownLeft: 5 }), battleBlockedReason({ replay: true }), battleBlockedReason({ dragonResting: true }));
     return out;
   })()`);
